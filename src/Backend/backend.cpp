@@ -9,7 +9,6 @@
 #include <imgui/imgui_impl_opengl3.h>
 #include <AL/alext.h>
 //#include <stb/stb_image.h>
-#include <filesystem>
 #include <iostream>
 
 Backend::Backend()

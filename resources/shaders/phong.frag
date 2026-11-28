@@ -1,10 +1,17 @@
 #version 450 core
 
-in vec4 color_;
-in vec2 texcoord_;
-in vec3 normal_;
+in VertOut
+{
+	vec3 position_;
+	vec3 normal_;
+	vec2 texcoord_;
+	vec4 color_;
+} frag_in_;
+
 in vec3 world_position_;
+
 out vec4 out_color_;
+
 
 //uniform sampler2D texture_sampler0_;
 
@@ -18,7 +25,7 @@ vec4 point_light(vec3 light_position)
 {
 	float distance = length(light_position - world_position_); //longueur du vecteur position "light_position - world_position_" en partant de (0, 0, 0)
 	float attenuation = 1.0 / (1.0 + 0.07 * distance + 0.017 * (distance * distance)); //TODO : hardcodé
-	vec3 normalized_normal = normalize(normal_);
+	vec3 normalized_normal = normalize(frag_in_.normal_);
 	vec3 light_color = vec3(1.0);
 
 	//ambient
@@ -52,5 +59,5 @@ void main()
 
 	//out_color_ = texture(texture_sampler0_, texcoord_);
 	//out_color_ = color_;
-	out_color_ = result * color_;
+	out_color_ = result * frag_in_.color_;
 }

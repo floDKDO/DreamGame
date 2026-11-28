@@ -1,17 +1,23 @@
 #version 450 core
 
-in vec4 color_;
-in vec2 texcoord_;
+in VertOut
+{
+	vec3 position_;
+	vec3 normal_;
+	vec2 texcoord_;
+	vec4 color_;
+} frag_in_;
+
 out vec4 out_color_;
 
 uniform sampler2D texture_sampler0_;
 
 void main()
 {
-	vec4 texture_color = texture(texture_sampler0_, texcoord_);
+	vec4 texture_color = texture(texture_sampler0_, frag_in_.texcoord_);
 	if(texture_color.a < 0.1)
 	{
 		discard;
 	}
-	out_color_ = texture_color * color_;
+	out_color_ = texture_color * frag_in_.color_;
 }
