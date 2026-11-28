@@ -116,12 +116,26 @@ void Surface::convert_to_rgba8()
 
 int Surface::get_width() const
 {
-	return surface_->w;
+	if(surface_ != nullptr)
+	{
+		return surface_->w;
+	}
+	else
+	{
+		return 0;
+	}
 }
 
 int Surface::get_height() const
 {
-	return surface_->h;
+	if(surface_ != nullptr)
+	{
+		return surface_->h;
+	}
+	else
+	{
+		return 0;
+	}
 }
 
 void* Surface::get_pixels() const

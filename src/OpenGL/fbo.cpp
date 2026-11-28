@@ -3,6 +3,8 @@
 #include "Common/utils.h"
 #include "Logging/logging.h"
 
+//TODO : manque un appel à glDeleteRenderbuffers()
+
 FBO::FBO(Backend& backend, int width, int height)
 	: backend_(backend), width_(width), height_(height)
 {
@@ -15,7 +17,7 @@ FBO::FBO(Backend& backend, int width, int height)
 	glCreateFramebuffers(1, &fbo_id_);
 	glNamedFramebufferTexture(fbo_id_, GL_COLOR_ATTACHMENT0, resource::get_texture(texture_id_)->info_.id_, 0);
 	glNamedFramebufferRenderbuffer(fbo_id_, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo_id_);
-
+	
 	if(glCheckNamedFramebufferStatus(fbo_id_, GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 	{
 		logging::log("Framebuffer not complete!", logging::Severity::WARNING);

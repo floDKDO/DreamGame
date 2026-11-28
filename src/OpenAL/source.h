@@ -1,7 +1,6 @@
 #pragma once
 
-#include "glm/vec3.hpp"
-
+#include <glm/vec3.hpp>
 #include <AL/al.h>
 #include <string_view>
 

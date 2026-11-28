@@ -21,8 +21,6 @@ InGameState::InGameState(const input::InputManager& input_manager, Backend& back
 	music_source->play();*/
 
 	mesh_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), {}});
-	resource::bind_shader("Color");
-	resource::get_currently_bound_shader()->set_uniform_1f("alpha_", 0.0f);
 }
 
 void InGameState::on_show()

@@ -1,11 +1,9 @@
 #include "backend.h"
 #include "Common/utils.h"
-#include "Common/constants.h"
 #include "Resource/resource_manager.h"
 #include "Logging/logging.h"
 #include "Projection/projection.h"
 
-#include <glm/gtc/type_ptr.hpp>
 #include <imgui/imgui.h>
 #include <imgui/imgui_impl_sdl3.h>
 #include <imgui/imgui_impl_opengl3.h>
@@ -42,7 +40,7 @@ void Backend::handle_events(const SDL_Event& e)
 	if(e.type == SDL_EVENT_WINDOW_RESIZED)
 	{
 		glViewport(0, 0, e.window.data1, e.window.data2);
-		glNamedBufferSubData(ubo_projection_matrix_, 0, sizeof(glm::mat4), glm::value_ptr(projection::get_perspective_matrix())); //mise à jour en cas de redimensionnement de la fenêtre
+		ubo_projection_matrix_.set_uniform_variable(projection::get_perspective_matrix(), 0); //mise à jour en cas de redimensionnement de la fenêtre
 	}
 }
 
@@ -82,12 +80,9 @@ void Backend::init_viewport() const
 
 void Backend::init_ubos()
 {
-	//TODO : ensapsuler code UBO
-	glCreateBuffers(1, &ubo_projection_matrix_);
-	glNamedBufferStorage(ubo_projection_matrix_, 2 * sizeof(glm::mat4), nullptr, GL_DYNAMIC_STORAGE_BIT); //TODO : voir pour le dernier argument
-	glNamedBufferSubData(ubo_projection_matrix_, 0, sizeof(glm::mat4), glm::value_ptr(projection::get_perspective_matrix())); //doit être mise à jour en cas de redimensionnement de la fenêtre
-	glNamedBufferSubData(ubo_projection_matrix_, sizeof(glm::mat4), sizeof(glm::mat4), glm::value_ptr(projection::get_orthographic_matrix()));
-	glBindBufferBase(GL_UNIFORM_BUFFER, 0, ubo_projection_matrix_); //ce "0" doit être le même que dans "binding = 0" des shaders
+	ubo_projection_matrix_.init(0, 2 * sizeof(glm::mat4));
+	ubo_projection_matrix_.set_uniform_variable(projection::get_perspective_matrix(), 0);
+	ubo_projection_matrix_.set_uniform_variable(projection::get_orthographic_matrix(), sizeof(glm::mat4));
 }
 
 void Backend::init_debug() const

@@ -3,8 +3,6 @@
 #include "Render/mesh.h"
 #include "Resource/resource_manager.h"
 
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtx/io.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 

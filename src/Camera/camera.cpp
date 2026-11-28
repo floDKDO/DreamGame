@@ -1,7 +1,6 @@
 #include "camera.h"
 #include "Resource/resource_manager.h"
 
-#include <glm/gtc/type_ptr.hpp>
 #include <algorithm>
 #include <iostream>
 
@@ -13,20 +12,16 @@ Camera::Camera(const input::InputManager& input_manager, const glm::vec3& target
 	target_position_(target_position), target_to_camera_offset_(0.0f, 2.5f, 0.0f), //TODO : hardcodé
 	camera_position_(target_position + target_to_camera_offset_),
 	view_matrix_(1.0f),
-	euler_angles_()
+	euler_angles_(), ubo_camera_(1, sizeof(glm::mat4))
 {
-	//TODO : ensapsuler code UBO
-	glCreateBuffers(1, &ubo_camera_);
-	glNamedBufferStorage(ubo_camera_, sizeof(glm::mat4), nullptr, GL_DYNAMIC_STORAGE_BIT); //TODO : voir pour le dernier argument
-	glNamedBufferSubData(ubo_camera_, 0, sizeof(glm::mat4), glm::value_ptr(view_matrix_));
-	glBindBufferBase(GL_UNIFORM_BUFFER, 1, ubo_camera_); //ce "1" doit être le même que dans "binding = 1" des shaders
+	ubo_camera_.set_uniform_variable(view_matrix_, 0);
 }
 
 void Camera::update(float delta_time)
 {
 	compute_euler_angles(delta_time);
 	view_matrix_ = look_at(camera_position_, target_position_ + target_to_camera_offset_, get_camera_up());
-	glNamedBufferSubData(ubo_camera_, 0, sizeof(glm::mat4), glm::value_ptr(view_matrix_));
+	ubo_camera_.set_uniform_variable(view_matrix_, 0);
 
 	if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr) //Positionner la variable uniforme du shader "Phong"
 	{
@@ -36,17 +31,18 @@ void Camera::update(float delta_time)
 
 glm::vec3 Camera::get_camera_forward() const
 {
-	return glm::vec3(-view_matrix_[0][2], -view_matrix_[1][2], -view_matrix_[2][2]);
+	return glm::vec3(-view_matrix_[0][2], -view_matrix_[1][2], -view_matrix_[2][2]); //je prend la ligne d'indice 2 et non la colonne car la matrice a été transposée
 }
 
 glm::vec3 Camera::get_camera_left() const
 {
-	return glm::vec3(-view_matrix_[0][0], -view_matrix_[1][0], -view_matrix_[2][0]);
+	return glm::vec3(-view_matrix_[0][0], -view_matrix_[1][0], -view_matrix_[2][0]); //je prend la ligne d'indice 0 et non la colonne car la matrice a été transposée
 }
 
 glm::vec3 Camera::get_camera_up() const
 {
-	return glm::vec3(0.0f, 1.0f, 0.0f); //valeur fixe car la caméra ne permet pas le roll
+	//std::cout << view_matrix_[0][1] << ", " << view_matrix_[1][1] << ", " << view_matrix_[2][1] << std::endl;
+	return glm::vec3(0.0f, 1.0f, 0.0f); //valeur fixe car la caméra ne permet pas le roll //TODO : utiliser la ligne d'indice 1 dans la view_matrix_ à la place ?
 }
 
 glm::mat4 Camera::get_view_matrix() const

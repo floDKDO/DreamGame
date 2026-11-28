@@ -1,5 +1,6 @@
 #include "title_screen_state.h"
-#include "state_machine.h"
+
+#include <iostream>
 
 TitleScreenState::TitleScreenState(const input::InputManager& input_manager, Backend& backend)
 	: State(input_manager, backend)

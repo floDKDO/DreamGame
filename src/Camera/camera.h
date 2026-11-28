@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Input/input_manager.h"
+#include "OpenGL/ubo.h"
 
-#include <GL/glew.h>
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
 
@@ -39,5 +39,5 @@ class Camera
 		glm::vec3 camera_position_;
 		glm::mat4 view_matrix_;
 		EulerAngles euler_angles_;
-		GLuint ubo_camera_;
+		UBO ubo_camera_;
 };

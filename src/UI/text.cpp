@@ -1,7 +1,6 @@
 #include "text.h"
 #include "Resource/resource_manager.h"
 #include "Common/constants.h"
-#include "Common/utils.h"
 
 #include <glm/gtc/type_ptr.hpp>
 
@@ -11,6 +10,7 @@ Text::Text(std::string_view text, glm::vec4 color, int wrap_length)
 	surface_(), text_(text), position_(glm::vec2(0.0f)), angle_(0.0f)
 {
 	init_surface_from_text();
+	size_ = glm::vec2(surface_.get_width(), surface_.get_height());
 	mesh_id_ = resource::add_2d_text(text, surface_, color);
 }
 
@@ -44,6 +44,13 @@ void Text::init_surface_from_text()
 	}
 }
 
+void Text::recreate_text()
+{
+	init_surface_from_text();
+	size_ = glm::vec2(surface_.get_width(), surface_.get_height());
+	resource::get_mesh(mesh_id_)->edit_text_texture(int(size_.x), int(size_.y), surface_.get_pixels());
+}
+
 //convention : l'origine est en haut à gauche de l'écran
 void Text::set_position(glm::vec2 position)
 {
@@ -53,8 +60,7 @@ void Text::set_position(glm::vec2 position)
 void Text::set_font_size(float font_size)
 {
 	font_id_ = resource::add_font(constants::default_text_font_, font_size);
-	init_surface_from_text();
-	resource::get_mesh(mesh_id_)->edit_text_texture(surface_.get_width(), surface_.get_height(), surface_.get_pixels());
+	recreate_text();
 }
 
 void Text::set_angle(float angle)
@@ -65,28 +71,23 @@ void Text::set_angle(float angle)
 void Text::edit_text(std::string_view new_text)
 {
 	text_ = new_text;
-	init_surface_from_text();
-	resource::get_mesh(mesh_id_)->edit_text_texture(surface_.get_width(), surface_.get_height(), surface_.get_pixels());
+	recreate_text();
 }
 
 void Text::add_char(char c)
 {
 	text_ += c;
-	init_surface_from_text();
-	resource::get_mesh(mesh_id_)->edit_text_texture(surface_.get_width(), surface_.get_height(), surface_.get_pixels());
+	recreate_text();
 }
 
 glm::mat4 Text::get_model_matrix() const
 {
-	float width = float(surface_.get_width());
-	float height = float(surface_.get_height());
-
 	glm::mat4 model_matrix(1.0f);
 	model_matrix = glm::translate(model_matrix, glm::vec3(position_, 0.0f));
-	model_matrix = glm::translate(model_matrix, glm::vec3(0.5f * width, 0.5f * height, 0.0f));
+	model_matrix = glm::translate(model_matrix, glm::vec3(0.5f * size_.x, 0.5f * size_.y, 0.0f));
 	model_matrix = glm::rotate(model_matrix, glm::radians(angle_), glm::vec3(0.0f, 0.0f, 1.0f));
-	model_matrix = glm::translate(model_matrix, glm::vec3(-0.5f * width, -0.5f * height, 0.0f));
-	model_matrix = glm::scale(model_matrix, glm::vec3(width, height, 0.0f));
+	model_matrix = glm::translate(model_matrix, glm::vec3(-0.5f * size_.x, -0.5f * size_.y, 0.0f));
+	model_matrix = glm::scale(model_matrix, glm::vec3(size_, 0.0f));
 	return model_matrix;
 }
 

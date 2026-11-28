@@ -3,6 +3,7 @@
 #include "RAII_SDL3/sdl.h"
 #include "RAII_SDL3/window.h"
 #include "RAII_SDL3/sdl_ttf.h"
+#include "OpenGL/ubo.h"
 
 #include <glm/vec2.hpp>
 #include <GL/glew.h>
@@ -68,7 +69,7 @@ class Backend
 		ALCcontext* context_;
 		PixelProcessingState pixel_processing_state_;
 		bool texture_cubemap_seamless_;
-		GLuint ubo_projection_matrix_; //TODO : à placer autre part
+		UBO ubo_projection_matrix_; //TODO : à placer autre part
 };
 
 void AL_APIENTRY openal_message_callback(ALenum source, ALenum type, ALuint id, ALenum severity, ALsizei length, const ALchar* message, [[maybe_unused]] void* user_param) noexcept; //doit être noexcept sinon la fonction ne sera pas acceptée par alDebugMessageCallbackEXT()

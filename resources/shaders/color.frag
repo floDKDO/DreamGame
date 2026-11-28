@@ -10,7 +10,7 @@ in VertOut
 
 out vec4 out_color_;
 
-uniform float alpha_;
+uniform float alpha_ = 0.0f;
 
 void main()
 { 

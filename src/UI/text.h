@@ -28,6 +28,7 @@ class Text
 	private:
 		glm::mat4 get_model_matrix() const;
 		void init_surface_from_text();
+		void recreate_text();
 
 		bool is_wrapped_;
 		int wrap_length_;
@@ -36,7 +37,7 @@ class Text
 		std::size_t font_id_;
 		sdl::Surface surface_;
 		std::string text_;
-		glm::vec2 position_;
+		glm::vec2 position_, size_;
 		float angle_;
 		std::size_t mesh_id_;
 };

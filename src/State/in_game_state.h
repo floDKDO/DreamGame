@@ -5,7 +5,7 @@
 #include "Map/map_file.h"
 #include "Image/image.h"
 #include "Render/cubemap.h"
-//#include "Render/fbo.h"
+//#include "OpenGL/fbo.h"
 #include "UI/textbox.h"
 #include "Backend/backend.h"
 #include "Camera/camera.h"

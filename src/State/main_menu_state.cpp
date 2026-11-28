@@ -1,5 +1,6 @@
 #include "main_menu_state.h"
-#include "state_machine.h"
+
+#include <iostream>
 
 MainMenuState::MainMenuState(const input::InputManager& input_manager, Backend& backend)
 	: State(input_manager, backend)
