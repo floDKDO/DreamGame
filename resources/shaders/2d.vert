@@ -14,11 +14,16 @@ out VertOut
 } vert_out_;
 
 uniform mat4 model_matrix_;
-uniform mat4 projection_matrix_;
+
+layout(std140, binding = 0) uniform ProjectionMatrix
+{
+	mat4 perspective_;
+	mat4 orthographic_;
+} projection_matrix_;
 
 void main()
 {
-	gl_Position = projection_matrix_ * model_matrix_ * vec4(position_attribute_, 1.0);
+	gl_Position = projection_matrix_.orthographic_ * model_matrix_ * vec4(position_attribute_, 1.0);
 	vert_out_.position_ = position_attribute_;
 	vert_out_.normal_ = normal_attribute_;
 	vert_out_.texcoord_ = texcoord_attribute_;

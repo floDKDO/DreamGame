@@ -54,6 +54,7 @@ class Backend
 		void init_viewport() const;
 		void init_debug() const;
 		void init_shaders() const;
+		void init_ubos();
 		void init_others();
 		void init_imgui() const;
 		void destroy_imgui() const;
@@ -67,6 +68,7 @@ class Backend
 		ALCcontext* context_;
 		PixelProcessingState pixel_processing_state_;
 		bool texture_cubemap_seamless_;
+		GLuint ubo_projection_matrix_; //TODO : à placer autre part
 };
 
 void AL_APIENTRY openal_message_callback(ALenum source, ALenum type, ALuint id, ALenum severity, ALsizei length, const ALchar* message, [[maybe_unused]] void* user_param) noexcept; //doit être noexcept sinon la fonction ne sera pas acceptée par alDebugMessageCallbackEXT()

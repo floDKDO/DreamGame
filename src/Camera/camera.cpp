@@ -14,24 +14,23 @@ Camera::Camera(const input::InputManager& input_manager, const glm::vec3& target
 	camera_position_(target_position + target_to_camera_offset_),
 	view_matrix_(1.0f),
 	euler_angles_()
-{}
+{
+	//TODO : ensapsuler code UBO
+	glCreateBuffers(1, &ubo_camera_);
+	glNamedBufferStorage(ubo_camera_, sizeof(glm::mat4), nullptr, GL_DYNAMIC_STORAGE_BIT); //TODO : voir pour le dernier argument
+	glNamedBufferSubData(ubo_camera_, 0, sizeof(glm::mat4), glm::value_ptr(view_matrix_));
+	glBindBufferBase(GL_UNIFORM_BUFFER, 1, ubo_camera_); //ce "1" doit être le même que dans "binding = 1" des shaders
+}
 
 void Camera::update(float delta_time)
 {
 	compute_euler_angles(delta_time);
 	view_matrix_ = look_at(camera_position_, target_position_ + target_to_camera_offset_, get_camera_up());
+	glNamedBufferSubData(ubo_camera_, 0, sizeof(glm::mat4), glm::value_ptr(view_matrix_));
 
-	ShaderProgram* shader_program;
-	if(shader_program = resource::bind_shader("Phong"); shader_program != nullptr) //Positionner les deux variables uniformes du shader "Phong"
+	if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr) //Positionner la variable uniforme du shader "Phong"
 	{
-		shader_program->set_uniform_matrix_4fv("view_matrix_", glm::value_ptr(view_matrix_));
 		shader_program->set_uniform_3f("view_position_", camera_position_);
-	}
-	if(shader_program = resource::bind_shader("Skybox"); shader_program != nullptr) //Positionner la variable uniforme du shader "Skybox"
-	{
-		glm::mat4 view_matrix_without_translation = view_matrix_;
-		view_matrix_without_translation[3] = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f); //on retire la partie "translation" de la view_matrix
-		shader_program->set_uniform_matrix_4fv("view_matrix_", glm::value_ptr(view_matrix_without_translation));
 	}
 }
 

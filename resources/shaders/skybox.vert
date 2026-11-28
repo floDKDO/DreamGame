@@ -4,11 +4,21 @@ layout (location = 0) in vec3 position_attribute_;
 
 out vec3 texcoord_;
 
-uniform mat4 projection_matrix_;
-uniform mat4 view_matrix_;
+layout(std140, binding = 0) uniform ProjectionMatrix
+{
+	mat4 perspective_;
+	mat4 orthographic_;
+} projection_matrix_;
+
+layout(std140, binding = 1) uniform Camera
+{
+	mat4 view_matrix_;
+	vec3 view_position_;
+} camera_;
 
 void main()
 {
-	gl_Position = projection_matrix_ * view_matrix_ * vec4(position_attribute_, 1.0);
+	mat4 view_matrix_without_translation = mat4(camera_.view_matrix_[0], camera_.view_matrix_[1], camera_.view_matrix_[2], vec4(0.0, 0.0, 0.0, 1.0)); //on retire la partie "translation" de la view_matrix
+	gl_Position = projection_matrix_.perspective_ * view_matrix_without_translation * vec4(position_attribute_, 1.0);
 	texcoord_ = position_attribute_;
 }

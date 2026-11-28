@@ -15,13 +15,22 @@ out VertOut
 
 out vec3 world_position_;
 
+layout(std140, binding = 0) uniform ProjectionMatrix
+{
+	mat4 perspective_;
+	mat4 orthographic_;
+} projection_matrix_;
+
+layout(std140, binding = 1) uniform Camera
+{
+	mat4 view_matrix_;
+} camera_;
+
 uniform mat4 model_matrix_;
-uniform mat4 view_matrix_;
-uniform mat4 projection_matrix_;
 
 void main()
 {
-	gl_Position = projection_matrix_ * view_matrix_ * model_matrix_ * vec4(position_attribute_, 1.0);
+	gl_Position = projection_matrix_.perspective_ * camera_.view_matrix_ * model_matrix_ * vec4(position_attribute_, 1.0);
 	vert_out_.position_ = position_attribute_;
 	vert_out_.normal_ = mat3(transpose(inverse(model_matrix_))) * normal_attribute_;
 	vert_out_.texcoord_ = texcoord_attribute_;

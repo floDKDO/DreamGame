@@ -32,7 +32,6 @@ class ShaderProgram
 	private:
 		void create_shader(GLenum shader_type, std::string_view shader_path);
 		void link() const;
-		void set_projection_matrix();
 
 		GLuint shader_program_id_;
 		std::string shader_program_name_;
