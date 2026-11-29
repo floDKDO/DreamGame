@@ -80,7 +80,7 @@ void Backend::init_viewport() const
 
 void Backend::init_ubos()
 {
-	ubo_projection_matrix_.init(0, 2 * sizeof(glm::mat4));
+	ubo_projection_matrix_.init(0, 2 * sizeof(glm::mat4)); //TODO : construction ici et non dans la member initializer list car à ce moment là, GLEW n'est pas encore initialisé
 	ubo_projection_matrix_.set_uniform_variable(projection::get_perspective_matrix(), 0);
 	ubo_projection_matrix_.set_uniform_variable(projection::get_orthographic_matrix(), sizeof(glm::mat4));
 }

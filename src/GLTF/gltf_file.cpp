@@ -335,7 +335,7 @@ std::unique_ptr<gltf::Node> get_node(std::string_view path, glm::mat4 parent_mat
 	}
 	for(uint32_t i = 0; i < node_tg3.children_count; ++i)
 	{
-		node->add_child(get_node(path, node->compute_model(), model_tg3, model_tg3.nodes[node_tg3.children[i]]));
+		node->add_child(get_node(path, node->get_model_matrix(), model_tg3, model_tg3.nodes[node_tg3.children[i]]));
 	}
 	return node;
 }

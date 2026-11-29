@@ -12,6 +12,7 @@ class Image
 		glm::vec2 get_position() const;
 		float get_width() const;
 		float get_height() const;
+		glm::mat4 get_model_matrix() const;
 
 		void set_position(glm::vec2 position);
 		void set_angle(float angle);
@@ -19,8 +20,6 @@ class Image
 		void render() const;
 
 	private:
-		glm::mat4 get_model_matrix() const;
-		
 		int original_texture_width_, original_texture_height_;
 		glm::vec2 position_, size_;
 		float angle_;

@@ -20,7 +20,7 @@ class Model
 
 		const glm::vec3& get_position() const; //retourne une référence car la position est utilisée en tant que membre (const ref) dans la classe Camera
 		std::string get_name() const; //get name of root_node_
-		const gltf::Node* get_root_node();
+		const gltf::Node* get_root_node() const;
 
 		void add_translation(glm::vec3 position);
 		void add_translation_x(float x);

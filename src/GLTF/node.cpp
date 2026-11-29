@@ -10,10 +10,10 @@ namespace gltf
 {
 
 Node::Node(std::string_view name, const Info& node_info)
-	: name_(name), node_info_(node_info)
+	: name_(name), node_info_(node_info), model_matrix_(compute_model_matrix())
 {}
 
-glm::mat4 Node::compute_model() const
+glm::mat4 Node::compute_model_matrix() const
 {
 	glm::mat4 transformation_matrix = get_transformation_matrix(node_info_.parent_matrix_, node_info_.transform_.position_, node_info_.transform_.rotation_, node_info_.transform_.scale_);
 	/*
@@ -28,6 +28,11 @@ glm::mat4 Node::compute_model() const
 	}
 
 	return transformation_matrix;
+}
+
+glm::mat4 Node::get_model_matrix() const
+{
+	return model_matrix_;
 }
 
 glm::mat4 Node::get_parent_matrix() const
@@ -49,7 +54,7 @@ void Node::render() const
 {
 	if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr)
 	{
-		shader_program->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(compute_model()));
+		shader_program->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(model_matrix_));
 	}
 
 	if(!node_info_.is_empty_node_)
@@ -148,18 +153,20 @@ void Node::add_scale(glm::vec3 scale)
 
 void Node::update_parent_matrix_of_root_children()
 {
+	model_matrix_ = compute_model_matrix(); //màj de la model matrix du root node
 	for(const std::unique_ptr<Node>& child_node : children_nodes_)
 	{
-		child_node->node_info_.parent_matrix_ = compute_model();
+		child_node->node_info_.parent_matrix_ = model_matrix_;
 		update_parent_matrix_of_children(child_node);
 	}
 }
 
 void Node::update_parent_matrix_of_children(const std::unique_ptr<Node>& node)
 {
+	node->model_matrix_ = node->compute_model_matrix(); //màj de la model matrix du noeud
 	for(const std::unique_ptr<Node>& child_node : node->children_nodes_)
 	{
-		child_node->node_info_.parent_matrix_ = node->compute_model();
+		child_node->node_info_.parent_matrix_ = node->model_matrix_;
 		update_parent_matrix_of_children(child_node);
 	}
 }
@@ -183,7 +190,7 @@ std::vector<glm::vec3> Node::get_aabb_from_position() const
 
 	for(const glm::vec3& aabb_point : aabb_points)
 	{
-		glm::vec3 world_position_attribute = glm::vec3(glm::vec4(aabb_point, 1.0f) * compute_model());
+		glm::vec3 world_position_attribute = glm::vec3(glm::vec4(aabb_point, 1.0f) * model_matrix_);
 		min_values = glm::min(world_position_attribute, min_values);
 		max_values = glm::max(world_position_attribute, max_values);
 	}

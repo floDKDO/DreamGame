@@ -58,7 +58,7 @@ std::string Model::get_name() const
 	return model_info_.name_;
 }
 
-const gltf::Node* Model::get_root_node()
+const gltf::Node* Model::get_root_node() const
 {
 	return root_node_.get();
 }
