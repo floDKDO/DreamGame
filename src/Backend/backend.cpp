@@ -102,8 +102,6 @@ void Backend::init_shaders() const
 	resource::add_shader("NDC",    {"resources/shaders/ndc.vert",    "resources/shaders/texture.frag"});
 	resource::add_shader("Color",  {"resources/shaders/ndc.vert",    "resources/shaders/color.frag"});
 	resource::add_shader("Skybox", {"resources/shaders/skybox.vert", "resources/shaders/skybox.frag"});
-
-	resource::bind_shader("Phong");
 }
 
 void Backend::init_others()

@@ -13,6 +13,7 @@ class Image
 		float get_width() const;
 		float get_height() const;
 		glm::mat4 get_model_matrix() const;
+		std::size_t get_mesh_id() const;
 
 		void set_position(glm::vec2 position);
 		void set_angle(float angle);

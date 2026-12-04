@@ -2,6 +2,7 @@
 #include "Common/utils.h"
 #include "Logging/logging.h"
 
+#include <glm/gtc/type_ptr.hpp>
 #include <filesystem>
 #include <iostream>
 
@@ -165,4 +166,10 @@ void ShaderProgram::set_uniform_4f(const GLchar* name, glm::vec4 v)
 {
 	insert_uniform(name);
 	glUniform4f(uniforms_.at(std::string(name)), v.x, v.y, v.z, v.a);
+}
+
+void ShaderProgram::set_uniform_3fv(const GLchar* name, GLsizei count, glm::vec3 v)
+{
+	insert_uniform(name);
+	glUniform3fv(uniforms_.at(std::string(name)), 1, glm::value_ptr(v));
 }

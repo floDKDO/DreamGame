@@ -114,3 +114,18 @@ void Textbox::update([[maybe_unused]] float delta_time)
 		last_time_ = now;
 	}
 }
+
+const Image& Textbox::get_textbox_image() const
+{
+	return textbox_;
+}
+
+const Image& Textbox::get_end_dialogue_indicator_image() const
+{
+	return end_dialogue_indicator_;
+}
+
+const Text& Textbox::get_textbox_text() const
+{
+	return text_;
+}

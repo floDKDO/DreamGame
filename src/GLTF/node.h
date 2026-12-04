@@ -25,8 +25,9 @@ class Node
 
 		Node(std::string_view name, const Info& node_info);
 
-		void render() const;
+		void render() const; //TODO : à supprimer
 		void add_child(std::unique_ptr<Node> child_node);
+		std::size_t get_mesh_id() const;
 		glm::mat4 get_model_matrix() const;
 		glm::mat4 get_parent_matrix() const;
 		std::string get_name() const;

@@ -30,6 +30,11 @@ glm::mat4 Node::compute_model_matrix() const
 	return transformation_matrix;
 }
 
+std::size_t Node::get_mesh_id() const
+{
+	return node_info_.mesh_id_;
+}
+
 glm::mat4 Node::get_model_matrix() const
 {
 	return model_matrix_;
@@ -50,13 +55,9 @@ bool Node::is_empty_node() const
 	return node_info_.is_empty_node_;
 }
 
+//TODO : à supprimer
 void Node::render() const
 {
-	if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr)
-	{
-		shader_program->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(model_matrix_));
-	}
-
 	if(!node_info_.is_empty_node_)
 	{
 		if(const Mesh* mesh = resource::get_mesh(node_info_.mesh_id_); mesh != nullptr)
@@ -68,7 +69,7 @@ void Node::render() const
 		{
 			if(const Mesh* aabb_mesh = resource::get_aabb_mesh(node_info_.aabb_info_.mesh_id_); aabb_mesh != nullptr)
 			{
-				aabb_mesh->render(GL_LINE);//affichage wireframe pour AABB
+				aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
 			}
 		}
 	}

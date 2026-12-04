@@ -22,11 +22,11 @@ void Camera::update(float delta_time)
 	compute_euler_angles(delta_time);
 	view_matrix_ = look_at(camera_position_, target_position_ + target_to_camera_offset_, get_camera_up());
 	ubo_camera_.set_uniform_variable(view_matrix_, 0);
+}
 
-	if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr) //Positionner la variable uniforme du shader "Phong"
-	{
-		shader_program->set_uniform_3f("view_position_", camera_position_);
-	}
+glm::vec3 Camera::get_camera_position() const
+{
+	return camera_position_;
 }
 
 glm::vec3 Camera::get_camera_forward() const

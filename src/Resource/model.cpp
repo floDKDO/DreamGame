@@ -22,6 +22,7 @@ Model::Model(Info model_info)
 	}
 }
 
+//TODO : à supprimer
 void Model::render()
 {
 	if(get_name() == "Light source") //TODO : hardcodé
@@ -29,6 +30,7 @@ void Model::render()
 		if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr)
 		{
 			shader_program->set_uniform_3f("light_position_", get_position());
+			shader_program->set_uniform_3fv("light_positions_[0]", 1, get_position());
 		}
 	}
 	if(get_name() == "Light source.001") //TODO : hardcodé
@@ -36,6 +38,7 @@ void Model::render()
 		if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr)
 		{
 			shader_program->set_uniform_3f("light_position2_", get_position());
+			shader_program->set_uniform_3fv("light_positions_[1]", 1, get_position());
 		}
 	}
 	if(get_name() == "Light source.002") //TODO : hardcodé
@@ -43,6 +46,7 @@ void Model::render()
 		if(ShaderProgram* shader_program = resource::bind_shader("Phong"); shader_program != nullptr)
 		{
 			shader_program->set_uniform_3f("light_position3_", get_position());
+			shader_program->set_uniform_3fv("light_positions_[2]", 1, get_position());
 		}
 	}
 	root_node_->render();

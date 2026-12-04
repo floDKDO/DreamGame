@@ -13,6 +13,7 @@ class Camera
 
 		void update(float delta_time);
 
+		glm::vec3 get_camera_position() const;
 		glm::vec3 get_camera_forward() const;
 		glm::vec3 get_camera_left() const;
 		glm::vec3 get_camera_up() const;

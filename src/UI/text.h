@@ -24,9 +24,10 @@ class Text
 		void edit_text(std::string_view new_text);
 		void add_char(char c);
 		void render() const;
+		glm::mat4 get_model_matrix() const;
+		std::size_t get_mesh_id() const;
 
 	private:
-		glm::mat4 get_model_matrix() const;
 		void init_surface_from_text();
 		void recreate_text();
 

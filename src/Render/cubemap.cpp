@@ -13,3 +13,8 @@ void Cubemap::render() const
 		mesh->render();
 	}
 }
+
+std::size_t Cubemap::get_mesh_id() const
+{
+	return mesh_id_;
+}

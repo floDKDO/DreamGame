@@ -28,6 +28,7 @@ class ShaderProgram
 		void set_uniform_matrix_4fv(const GLchar* name, const GLfloat* value);
 		void set_uniform_3f(const GLchar* name, glm::vec3 v);
 		void set_uniform_4f(const GLchar* name, glm::vec4 v);
+		void set_uniform_3fv(const GLchar* name, GLsizei count, glm::vec3 v);
 
 	private:
 		void create_shader(GLenum shader_type, std::string_view shader_path);

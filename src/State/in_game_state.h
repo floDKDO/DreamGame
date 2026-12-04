@@ -11,6 +11,8 @@
 #include "Camera/camera.h"
 #include "Player/player.h"
 
+class Mesh;
+
 class InGameState : public State
 {
 	public:
@@ -21,11 +23,30 @@ class InGameState : public State
 		void update([[maybe_unused]] float delta_time) override;
 
 	private:
+		struct RenderInfo
+		{
+			std::string node_name_;
+			glm::mat4 model_matrix_;
+			Mesh* mesh_;
+		};
+
+		struct RenderQueue
+		{
+			std::vector<RenderInfo> render_queue_phong_;
+			std::vector<RenderInfo> render_queue_2d_;
+		};
+
+		void build_render_queue();
+		void compute_node_render_info(const gltf::Node* node);
+		void compute_textbox_render_info(const Textbox& textbox);
+		RenderQueue render_queue_;
+
 		Player player_;
 		Camera camera_;
 		MapFile test_map_;
 		Model* gizmo_;
 		Image test_image_;
+		Text test_text_;
 		Textbox textbox_;
 		Cubemap skybox_;
 		//FBO fbo_;

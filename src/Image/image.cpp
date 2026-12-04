@@ -54,6 +54,11 @@ glm::mat4 Image::get_model_matrix() const
 	return model_matrix;
 }
 
+std::size_t Image::get_mesh_id() const
+{
+	return mesh_id_;
+}
+
 void Image::render() const
 {
 	if(const Mesh* mesh = resource::get_mesh(mesh_id_); mesh != nullptr)

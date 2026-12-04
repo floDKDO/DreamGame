@@ -15,11 +15,15 @@ out vec4 out_color_;
 
 //uniform sampler2D texture_sampler0_;
 
-//TODO : hardcodé
 uniform vec3 view_position_;
+
+//TODO : hardcodé
 uniform vec3 light_position_;
 uniform vec3 light_position2_;
 uniform vec3 light_position3_;
+
+#define MAX_LIGHTS 10
+uniform vec3 light_positions_[MAX_LIGHTS];
 
 vec4 point_light(vec3 light_position)
 {
@@ -53,9 +57,12 @@ vec4 point_light(vec3 light_position)
 
 void main()
 {
-	vec4 result = point_light(light_position_);
-	result += point_light(light_position2_);
-	result += point_light(light_position3_);
+	vec4 result;
+	for(int i = 0; i < MAX_LIGHTS; ++i)
+	{
+		result += point_light(light_positions_[i]);
+	}
+	
 
 	//out_color_ = texture(texture_sampler0_, texcoord_);
 	//out_color_ = color_;

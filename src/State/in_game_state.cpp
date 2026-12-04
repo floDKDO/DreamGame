@@ -4,11 +4,15 @@
 #include "Common/constants.h"
 #include "Common/utils.h"
 
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/io.hpp>
+
 InGameState::InGameState(const input::InputManager& input_manager, Backend& backend)
 	: State(input_manager, backend), player_(input_manager_),
 	camera_(input_manager_, player_.get_model()->get_position()),
 	test_map_(std::string(constants::maps_path_) + "corridor_multiple_lights.gltf"), gizmo_(nullptr),
 	test_image_(std::string(constants::images_path_) + "yuri_tea.png"),
+	test_text_("Ceci est un texte de test !"),
 	textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/")
 	//,fbo_(backend, constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
 {
@@ -35,29 +39,84 @@ void InGameState::on_hide()
 	std::cout << "ON HIDE! (in game)\n";
 }
 
+void InGameState::compute_node_render_info(const gltf::Node* node)
+{
+	if(!node->is_empty_node())
+	{
+		render_queue_.render_queue_phong_.push_back(RenderInfo{node->get_name(), node->get_model_matrix(), resource::get_mesh(node->get_mesh_id())});
+	}
+	for(const std::unique_ptr<gltf::Node>& child_node : node->get_children_nodes())
+	{
+		compute_node_render_info(child_node.get());
+	}
+}
+
+void InGameState::compute_textbox_render_info(const Textbox& textbox)
+{
+	const Image& textbox_image = textbox.get_textbox_image();
+	const Image& end_dialogue_indicator_image = textbox.get_end_dialogue_indicator_image();
+	const Text& textbox_text = textbox.get_textbox_text();
+
+	//TODO : nom ?
+	render_queue_.render_queue_2d_.push_back(RenderInfo{"text", textbox_text.get_model_matrix(), resource::get_mesh(textbox_text.get_mesh_id())});
+	render_queue_.render_queue_2d_.push_back(RenderInfo{"image", end_dialogue_indicator_image.get_model_matrix(), resource::get_mesh(end_dialogue_indicator_image.get_mesh_id())});
+	render_queue_.render_queue_2d_.push_back(RenderInfo{"image", textbox_image.get_model_matrix(), resource::get_mesh(textbox_image.get_mesh_id())});
+}
+
+void InGameState::build_render_queue()
+{
+	render_queue_.render_queue_phong_.clear();
+	render_queue_.render_queue_2d_.clear();
+	for(auto& [model_id, model] : resource::get_models())
+	{
+		compute_node_render_info(model.get_root_node());
+	}
+
+	//TODO : nom ?
+	render_queue_.render_queue_2d_.push_back(RenderInfo{"image", test_image_.get_model_matrix(), resource::get_mesh(test_image_.get_mesh_id())});
+	render_queue_.render_queue_2d_.push_back(RenderInfo{"text", test_text_.get_model_matrix(), resource::get_mesh(test_text_.get_mesh_id())});
+
+	compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
+}
+
 void InGameState::display()
 {
 	//fbo_.bind();
 
+	//Skybox pass
 	backend_.depth_write(false); //comme les depth values de la skybox sont sûrement plus petites que celles des modèles, on désactive l'écriture dans le depth buffer (il reste rempli de 1.0 donc les modèles pourront s'afficher)
 	resource::bind_shader("Skybox");
-	skybox_.render();
+	RenderInfo render_info_skybox{"skybox", glm::mat4(1.0f), resource::get_mesh(skybox_.get_mesh_id())}; //TODO : pas de model matrix (matrice identité)
+	render_info_skybox.mesh_->render();
 	backend_.depth_write(true);
 
-	resource::bind_shader("2d");
-	textbox_.render();
-	test_image_.render();
-
+	//phong pass
 	glEnable(GL_CULL_FACE);
 	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
-	resource::bind_shader("Phong");
-	for(auto& [model_id, model] : resource::get_models())
+	build_render_queue();
+	if(ShaderProgram* shader_program_phong = resource::bind_shader("Phong"); shader_program_phong != nullptr)
 	{
-		model.render();
+		shader_program_phong->set_uniform_3f("view_position_", camera_.get_camera_position());
+		for(const RenderInfo& render_info : render_queue_.render_queue_phong_)
+		{
+			shader_program_phong->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
+			render_info.mesh_->render();
+		}
 	}
 	glDisable(GL_CULL_FACE);
 
+	//2d pass
+	if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
+	{
+		for(const RenderInfo& render_info : render_queue_.render_queue_2d_)
+		{
+			shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
+			render_info.mesh_->render();
+		}
+	}
+	
+	//post-processing pass
 	//fbo_.render();
 
 	/*glDisable(GL_DEPTH_TEST);
@@ -69,7 +128,7 @@ void InGameState::display()
 	static Uint64 then = SDL_GetTicks() + 5000;
 	float div = std::clamp(float(SDL_GetTicks()) / float(then), 0.0f, 1.0f);
 	resource::bind_shader("Color");
-	resource::get_currently_bound_shader()->set_uniform_1f("alpha_", alpha);
+	resource::get_currently_bound_shader()->set_uniform_1f("alpha_", alpha); //TODO : utiliser la valeur retournée par bind_shader() à la place de get_currently_bound_shader()
 	resource::get_mesh(mesh_id_)->render();
 	alpha = utils::lerp(0.0f, 1.0f, div);
 	glDisable(GL_BLEND);
@@ -84,5 +143,5 @@ void InGameState::update([[maybe_unused]] float delta_time)
 
 	al::set_listener_position(player_.get_model()->get_position());
 	al::set_listener_orientation(camera_.get_camera_forward(), camera_.get_camera_up());
-	al::set_listener_velocity(glm::vec3(0.0f));
+	al::set_listener_velocity(glm::vec3(0.0f)); //TODO : utilité de le mettre dans une boucle
 }

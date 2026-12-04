@@ -91,6 +91,11 @@ glm::mat4 Text::get_model_matrix() const
 	return model_matrix;
 }
 
+std::size_t Text::get_mesh_id() const
+{
+	return mesh_id_;
+}
+
 void Text::render() const
 {
 	if(!text_.empty())

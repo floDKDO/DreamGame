@@ -28,6 +28,10 @@ class Textbox
 		void render();
 		void update([[maybe_unused]] float delta_time);
 
+		const Image& get_textbox_image() const;
+		const Image& get_end_dialogue_indicator_image() const;
+		const Text& get_textbox_text() const;
+
 	private:
 		void show_next_dialogue();
 		void set_members_to_start_condition();
