@@ -1,13 +1,14 @@
 #pragma once
 
 #include "shader_program.h"
+#include "model_instance.h"
 #include "Render/mesh.h"
 #include "Render/texture.h"
 #include "RAII_SDL3/font.h"
 #include "RAII_SDL3/surface.h"
 #include "OpenAL/source.h"
 #include "OpenAL/buffer.h"
-#include "Resource/model.h"
+#include "glTF/model.h"
 
 #include <string_view>
 #include <unordered_map>
@@ -37,9 +38,10 @@ Mesh* get_mesh(std::size_t id);
 std::size_t add_aabb_mesh(std::string_view file_name, Mesh::Info aabb_mesh_info, int32_t mesh_index);
 Mesh* get_aabb_mesh(std::size_t id);
 
-std::size_t add_model(Model::Info model_info);
-Model* get_model(std::size_t id); //ne retourne pas de const cat la classe Player a besoin de modifier le modèle du joueur
-std::unordered_map<std::size_t, Model>& get_models();
+std::size_t add_model_instance(ModelInstance::Info model_info);
+gltf::Model* get_model(std::size_t id); //ne retourne pas de const car la classe Player a besoin de modifier le modèle du joueur
+ModelInstance* get_model_instance(std::size_t id);
+std::unordered_map<std::size_t, ModelInstance>& get_all_model_instances();
 
 std::size_t add_shader(std::string_view name, std::vector<std::string> shader_paths);
 ShaderProgram* bind_shader(std::size_t id); //ne retourne pas de const car les méthodes d'ajout et de modification de variables uniformes ne sont pas const

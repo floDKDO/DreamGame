@@ -10,6 +10,16 @@
 namespace utils
 {
 
+glm::mat4 get_model_matrix(Transform transform, glm::mat4 parent_matrix)
+{
+	glm::mat4 matrix_mat4(1.0f);
+	matrix_mat4 *= parent_matrix; //cette multiplication doit être effectuée en première
+	matrix_mat4 = glm::translate(matrix_mat4, transform.position_);
+	matrix_mat4 *= glm::mat4_cast(transform.rotation_);
+	matrix_mat4 = glm::scale(matrix_mat4, transform.scale_);
+	return matrix_mat4;
+}
+
 SDL_Color get_sdl_color_from_vec4(glm::vec4 color)
 {
 	return SDL_Color{static_cast<unsigned char>(color.r), static_cast<unsigned char>(color.g), static_cast<unsigned char>(color.b), static_cast<unsigned char>(color.a)};

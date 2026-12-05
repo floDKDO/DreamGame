@@ -1,10 +1,11 @@
 #pragma once
 
 #include "state.h"
-#include "Resource/model.h"
+#include "Resource/model_instance.h"
 #include "Map/map_file.h"
 #include "Image/image.h"
 #include "Render/cubemap.h"
+#include "glTF/node.h"
 //#include "OpenGL/fbo.h"
 #include "UI/textbox.h"
 #include "Backend/backend.h"
@@ -28,6 +29,7 @@ class InGameState : public State
 			std::string node_name_;
 			glm::mat4 model_matrix_;
 			Mesh* mesh_;
+			Mesh* aabb_mesh_;
 		};
 
 		struct RenderQueue
@@ -37,14 +39,14 @@ class InGameState : public State
 		};
 
 		void build_render_queue();
-		void compute_node_render_info(const gltf::Node* node);
+		void compute_node_render_info(const gltf::Node* node, glm::mat4 model_matrix);
 		void compute_textbox_render_info(const Textbox& textbox);
 		RenderQueue render_queue_;
 
 		Player player_;
 		Camera camera_;
 		MapFile test_map_;
-		Model* gizmo_;
+		ModelInstance* gizmo_;
 		Image test_image_;
 		Text test_text_;
 		Textbox textbox_;

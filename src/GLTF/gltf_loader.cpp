@@ -1,12 +1,12 @@
-#include "gltf_file.h"
-#include "gltf.h"
+#include "gltf_loader.h"
+#include "gltf_utils.h"
 #include "node.h"
-#include "Common/utils.h"
 #include "Common/constants.h"
+#include "Common/utils.h"
 #include "Logging/logging.h"
 #include "Resource/resource_manager.h"
 
-#include <iostream>
+#include <tinygltf/tiny_gltf_v3.h>
 
 namespace
 {
@@ -28,100 +28,69 @@ AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_n
 std::vector<std::size_t> get_textures(const tg3_model& model_tg3);
 std::vector<GLushort> get_ebo_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 std::vector<glm::vec4> get_vec4_color_attribute(const tg3_model& model_tg3, const tg3_str_int_pair& attribute_tg3);
-bool has_textures(const tg3_model& model_tg3);
 
 }
+
 
 namespace gltf
 {
 
-glTFFile::glTFFile(std::string_view path)
-	: path_(path)
+void open(std::string_view path, tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
 {
-	open();
-	//print_info(); //TODO
-}
-
-glTFFile::glTFFile(glTFFile&& gltf_file)
-	: path_(gltf_file.path_), model_tg3_(gltf_file.model_tg3_)
-{
-	tg3_error_stack_init(&error_stack_tg3_); //reset de la stack d'erreurs
-	std::memset(&gltf_file.model_tg3_, 0, sizeof(tg3_model)); //mise à 0 car la fonction tg3_model_free ne supprime rien si le champ arena_ est à 0
-}
-
-glTFFile& glTFFile::operator=(glTFFile&& gltf_file)
-{
-	if(this == &gltf_file)
+	std::string path_str = std::string(path);
+	if(path_str.find(constants::models_path_) == std::string::npos)
 	{
-		return *this;
-	}
-
-	close();
-	model_tg3_ = gltf_file.model_tg3_;
-	tg3_error_stack_init(&error_stack_tg3_); //reset de la stack d'erreurs
-	std::memset(&gltf_file.model_tg3_, 0, sizeof(tg3_model)); //mise à 0 car la fonction tg3_model_free ne supprime rien si le champ arena_ est à 0
-
-	return *this;
-}
-
-glTFFile::~glTFFile()
-{
-	close();
-}
-
-void glTFFile::open()
-{
-	if(path_.find(constants::models_path_) == std::string::npos)
-	{
-		logging::log("The glTF file '" + path_ + "' is not a model. Exiting!", logging::Severity::CRITICAL);
+		logging::log("The glTF file '" + path_str + "' is not a model. Exiting!", logging::Severity::CRITICAL);
 		exit(EXIT_FAILURE);
 	}
 
 	tg3_parse_options options_tg3;
 	tg3_parse_options_init(&options_tg3);
-	tg3_error_stack_init(&error_stack_tg3_);
+	tg3_error_stack_init(&error_stack_tg3);
 
-	if(tg3_parse_file(&model_tg3_, &error_stack_tg3_, path_.c_str(), uint32_t(path_.size()), &options_tg3) != TG3_OK)
+	if(tg3_parse_file(&model_tg3, &error_stack_tg3, path_str.c_str(), uint32_t(path_str.size()), &options_tg3) != TG3_OK)
 	{
-		for(uint32_t i = 0; i < error_stack_tg3_.count; i++)
+		for(uint32_t i = 0; i < error_stack_tg3.count; i++)
 		{
-			tg3_error_entry error_entry_tg3 = error_stack_tg3_.entries[i];
+			tg3_error_entry error_entry_tg3 = error_stack_tg3.entries[i];
 			std::string str = error_entry_tg3.message ? error_entry_tg3.message : "(null)";
 			logging::log("**TG3 Error** => severity: " + std::to_string(int(error_entry_tg3.severity)) + ", message: " + str, logging::Severity::CRITICAL);
 
 			if(error_entry_tg3.code == TG3_ERR_FILE_NOT_FOUND || error_entry_tg3.code == TG3_ERR_FILE_READ)
 			{
-				logging::log("Exiting the program because the file \"" + path_ + "\" does not exist or could not be read!", logging::Severity::CRITICAL);
+				logging::log("Exiting the program because the file \"" + path_str + "\" does not exist or could not be read!", logging::Severity::CRITICAL);
 				exit(EXIT_FAILURE);
 			}
 		}
 	}
 }
 
-void glTFFile::close()
+void close(tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
 {
-	tg3_error_stack_free(&error_stack_tg3_);
-	tg3_model_free(&model_tg3_);
+	tg3_error_stack_free(&error_stack_tg3);
+	tg3_model_free(&model_tg3);
 }
 
-void glTFFile::print_info() const
+void print_info(std::string_view path, const tg3_model& model_tg3)
 {
+	std::string path_str = std::string(path);
+
 	std::cout << std::endl;
 	logging::log("**** Info on the glTF file ****", logging::Severity::DEBUG);
 	logging::log("- General information: ", logging::Severity::DEBUG);
 
-	logging::log("    - File name: " + path_, logging::Severity::DEBUG);
-	logging::log("    - The file contains " + std::to_string(model_tg3_.scenes->nodes_count) + " root node(s).", logging::Severity::DEBUG);
-	logging::log("    - There are " + std::to_string(model_tg3_.scenes_count) + " scene(s), " + std::to_string(model_tg3_.nodes_count) + " node(s), "
-		+ std::to_string(model_tg3_.meshes_count) + " mesh(es), " + std::to_string(model_tg3_.accessors_count) + " accessor(s), " 
-		+ std::to_string(model_tg3_.buffer_views_count) + " buffer view(s), " + std::to_string(model_tg3_.buffers_count) + " buffer(s), "
-		+ std::to_string(model_tg3_.textures_count) + " texture(s), " + std::to_string(model_tg3_.samplers_count) + " sampler(s) and " + std::to_string(model_tg3_.images_count) + " image(s).", logging::Severity::DEBUG);
+	logging::log("    - File name: " + path_str, logging::Severity::DEBUG);
+	logging::log("    - The file contains " + std::to_string(model_tg3.scenes->nodes_count) + " root node(s).", logging::Severity::DEBUG);
+	logging::log("    - There are " + std::to_string(model_tg3.scenes_count) + " scene(s), " + std::to_string(model_tg3.nodes_count) + " node(s), "
+		+ std::to_string(model_tg3.meshes_count) + " mesh(es), " + std::to_string(model_tg3.accessors_count) + " accessor(s), "
+		+ std::to_string(model_tg3.buffer_views_count) + " buffer view(s), " + std::to_string(model_tg3.buffers_count) + " buffer(s), "
+		+ std::to_string(model_tg3.textures_count) + " texture(s), " + std::to_string(model_tg3.samplers_count) + " sampler(s) and " + std::to_string(model_tg3.images_count) + " image(s).", logging::Severity::DEBUG);
 
 	logging::log("- File content: ", logging::Severity::DEBUG);
 	logging::log("    - Node(s) and mesh(es): ", logging::Severity::DEBUG);
-	for(uint32_t i = 0; i < model_tg3_.nodes_count; ++i)
+	for(uint32_t i = 0; i < model_tg3.nodes_count; ++i)
 	{
-		tg3_node node_tg3 = model_tg3_.nodes[i];
+		tg3_node node_tg3 = model_tg3.nodes[i];
 		logging::log("        - Node " + std::to_string(i) + ": ", logging::Severity::DEBUG);
 
 		if(node_tg3.ext.extras != nullptr)
@@ -133,15 +102,15 @@ void glTFFile::print_info() const
 			}
 		}
 
-		logging::log("           .Mesh index: " + std::to_string(node_tg3.mesh) + ", rotation: (" + std::to_string(node_tg3.rotation[0]) + ", " + std::to_string(node_tg3.rotation[1]) 
+		logging::log("           .Mesh index: " + std::to_string(node_tg3.mesh) + ", rotation: (" + std::to_string(node_tg3.rotation[0]) + ", " + std::to_string(node_tg3.rotation[1])
 			+ ", " + std::to_string(node_tg3.rotation[2]) + ", " + std::to_string(node_tg3.rotation[3]) + "), scale: (" + std::to_string(node_tg3.scale[0]) + ", " + std::to_string(node_tg3.scale[1])
 			+ ", " + std::to_string(node_tg3.scale[2]) + "), translation: (" + std::to_string(node_tg3.translation[0]) + ", " + std::to_string(node_tg3.translation[1])
 			+ ", " + std::to_string(node_tg3.translation[2]) + ")", logging::Severity::DEBUG);
 
 		if(node_tg3.mesh != -1)
 		{
-			tg3_mesh mesh_tg3 = model_tg3_.meshes[node_tg3.mesh];
-			logging::log("        - Mesh " + std::to_string(model_tg3_.nodes->mesh) + ": ", logging::Severity::DEBUG);
+			tg3_mesh mesh_tg3 = model_tg3.meshes[node_tg3.mesh];
+			logging::log("        - Mesh " + std::to_string(model_tg3.nodes->mesh) + ": ", logging::Severity::DEBUG);
 			for(uint32_t j = 0; j < mesh_tg3.primitives_count; ++j)
 			{
 				tg3_primitive primitive_tg3 = mesh_tg3.primitives[j];
@@ -159,54 +128,54 @@ void glTFFile::print_info() const
 	}
 
 	logging::log("    - Accessor(s): ", logging::Severity::DEBUG);
-	for(uint32_t i = 0; i < model_tg3_.accessors_count; ++i)
+	for(uint32_t i = 0; i < model_tg3.accessors_count; ++i)
 	{
-		tg3_accessor accessor_tg3 = model_tg3_.accessors[i];
+		tg3_accessor accessor_tg3 = model_tg3.accessors[i];
 		logging::log("        - Accessor " + std::to_string(i) + ": ", logging::Severity::DEBUG);
 		logging::log("           .Buffer view (index = " + std::to_string(accessor_tg3.buffer_view) + ", offset = " + std::to_string(accessor_tg3.byte_offset) + ")", logging::Severity::DEBUG);
-		logging::log("           .Type = " + get_type_str(accessor_tg3.type) + ", count = " + std::to_string(accessor_tg3.count) + ", component type = " 
+		logging::log("           .Type = " + get_type_str(accessor_tg3.type) + ", count = " + std::to_string(accessor_tg3.count) + ", component type = "
 			+ get_component_type_str(accessor_tg3.component_type), logging::Severity::DEBUG);
 	}
 
 	logging::log("    - Buffer view(s): ", logging::Severity::DEBUG);
-	for(uint32_t i = 0; i < model_tg3_.buffer_views_count; ++i)
+	for(uint32_t i = 0; i < model_tg3.buffer_views_count; ++i)
 	{
-		tg3_buffer_view buffer_view_tg3 = model_tg3_.buffer_views[i];
+		tg3_buffer_view buffer_view_tg3 = model_tg3.buffer_views[i];
 		logging::log("        - Buffer view " + std::to_string(i) + ": ", logging::Severity::DEBUG);
 		logging::log("           .Buffer indice = " + std::to_string(buffer_view_tg3.buffer), logging::Severity::DEBUG);
-		logging::log("           .Length = " + std::to_string(buffer_view_tg3.byte_length) + ", offset = " + std::to_string(buffer_view_tg3.byte_offset) + ", target = " 
+		logging::log("           .Length = " + std::to_string(buffer_view_tg3.byte_length) + ", offset = " + std::to_string(buffer_view_tg3.byte_offset) + ", target = "
 			+ get_target_str(buffer_view_tg3.target), logging::Severity::DEBUG);
 	}
 
 	logging::log("    - Buffer(s): ", logging::Severity::DEBUG);
-	for(uint32_t i = 0; i < model_tg3_.buffers_count; ++i)
+	for(uint32_t i = 0; i < model_tg3.buffers_count; ++i)
 	{
-		tg3_buffer buffer_tg3 = model_tg3_.buffers[i];
+		tg3_buffer buffer_tg3 = model_tg3.buffers[i];
 		logging::log("        - Buffer " + std::to_string(i) + ": ", logging::Severity::DEBUG);
 		logging::log("           .Length = " + std::to_string(buffer_tg3.data.count), logging::Severity::DEBUG);
 	}
 
 	logging::log("    - Texture(s): ", logging::Severity::DEBUG);
-	for(uint32_t i = 0; i < model_tg3_.textures_count; ++i)
+	for(uint32_t i = 0; i < model_tg3.textures_count; ++i)
 	{
-		tg3_texture texture_tg3 = model_tg3_.textures[i];
+		tg3_texture texture_tg3 = model_tg3.textures[i];
 		logging::log("        - Texture " + std::to_string(i) + ": ", logging::Severity::DEBUG);
 		logging::log("           .Source = " + std::to_string(texture_tg3.source) + ", sampler = " + std::to_string(texture_tg3.sampler), logging::Severity::DEBUG);
 	}
 
 	logging::log("    - Sampler(s): ", logging::Severity::DEBUG);
-	for(uint32_t i = 0; i < model_tg3_.samplers_count; ++i)
+	for(uint32_t i = 0; i < model_tg3.samplers_count; ++i)
 	{
-		tg3_sampler sampler_tg3 = model_tg3_.samplers[i];
+		tg3_sampler sampler_tg3 = model_tg3.samplers[i];
 		logging::log("        - Sampler " + std::to_string(i) + ": ", logging::Severity::DEBUG);
 		logging::log("           .MagFilter = " + get_filter_str(sampler_tg3.mag_filter) + ", minFilter = " + get_filter_str(sampler_tg3.min_filter)
 			+ ", wrapS = " + get_wrap_str(sampler_tg3.wrap_s) + ", wrapT = " + get_wrap_str(sampler_tg3.wrap_t), logging::Severity::DEBUG);
 	}
 
 	logging::log("    - Image(s): ", logging::Severity::DEBUG);
-	for(uint32_t i = 0; i < model_tg3_.images_count; ++i)
+	for(uint32_t i = 0; i < model_tg3.images_count; ++i)
 	{
-		tg3_image image_tg3 = model_tg3_.images[i];
+		tg3_image image_tg3 = model_tg3.images[i];
 		logging::log("        - Image " + std::to_string(i) + ": ", logging::Severity::DEBUG);
 		if(image_tg3.uri.len > 0)
 		{
@@ -227,18 +196,28 @@ void glTFFile::print_info() const
 	std::cout << std::endl;
 }
 
-std::unique_ptr<Node> glTFFile::get_root_node() const
+std::unique_ptr<Node> get_root_node(std::string_view path, const tg3_model& model_tg3)
 {
-	if(model_tg3_.scenes_count > 1)
+	if(model_tg3.scenes_count > 1)
 	{
 		logging::log("Number of scenes > 1 not handled", logging::Severity::WARNING);
 	}
 
-	tg3_scene scene_tg3 = model_tg3_.scenes[0];
+	tg3_scene scene_tg3 = model_tg3.scenes[0];
 	int32_t root_node_index = scene_tg3.nodes[0];
-	tg3_node root_node_tg3 = model_tg3_.nodes[root_node_index];
+	tg3_node root_node_tg3 = model_tg3.nodes[root_node_index];
 
-	return get_node(path_, glm::mat4(1.0f), model_tg3_, root_node_tg3); //les root nodes n'ont pas de parent donc ont une matrice identitée pour leur parent_matrix
+	return get_node(path, glm::mat4(1.0f), model_tg3, root_node_tg3); //les root nodes n'ont pas de parent donc ont une matrice identitée pour leur parent_matrix
+}
+
+Model load_gltf_file(std::string_view path)
+{
+	tg3_model model_tg3;
+	tg3_error_stack error_stack_tg3;
+	open(path, model_tg3, error_stack_tg3);
+	std::unique_ptr<Node> root_node = get_root_node(path, model_tg3);
+	close(model_tg3, error_stack_tg3);
+	return Model(std::move(root_node));
 }
 
 }
@@ -324,11 +303,11 @@ std::unique_ptr<gltf::Node> get_node(std::string_view path, glm::mat4 parent_mat
 	}
 
 	bool is_empty_node = node_tg3.children_count >= 1 && node_tg3.mesh == -1;
-	std::unique_ptr<gltf::Node> node = std::make_unique<gltf::Node>(std::string_view(node_name), gltf::Node::Info{get_transform(node_tg3), parent_matrix, 
+	std::unique_ptr<gltf::Node> node = std::make_unique<gltf::Node>(std::string_view(node_name), gltf::Node::Info{get_transform(node_tg3), parent_matrix,
 		is_empty_node ? constants::undefined_resource_id_ : get_mesh(path, model_tg3, node_tg3),
 		is_empty_node ? AABBInfo{constants::undefined_resource_id_, std::nullopt} : get_aabb(path, model_tg3, node_tg3)}
 	);
-	
+
 	if(is_empty_node)
 	{
 		node->set_empty_node();
@@ -447,7 +426,7 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		tg3_primitive primitive_tg3 = mesh_tg3.primitives[0];
 		std::vector<GLushort> ebo_values = get_ebo_values(model_tg3, primitive_tg3);
 		Vertices vertices = get_vertices(model_tg3, primitive_tg3);
-		if(has_textures(model_tg3))
+		if(model_tg3.textures_count > 0)
 		{
 			std::vector<std::size_t> texture_ids = get_textures(model_tg3);
 			id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_ids, GLenum(primitive_tg3.mode)}, mesh_index);
@@ -700,9 +679,5 @@ std::vector<glm::vec4> get_vec4_color_attribute(const tg3_model& model_tg3, cons
 	return vec4_colors;
 }
 
-bool has_textures(const tg3_model& model_tg3)
-{
-	return model_tg3.textures_count > 0;
-}
 
 }

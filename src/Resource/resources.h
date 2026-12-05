@@ -62,12 +62,23 @@ class Resources
 			return nullptr;
 		}
 
+		std::unordered_map<Tid, Tres>& get_all_resources()
+		{
+			return resources_;
+		}
+
+		std::unordered_map<std::size_t, Tid>& get_all_ids()
+		{
+			return ids_;
+		}
+
 		void clear()
 		{
 			resources_.clear();
 			ids_.clear();
 		}
 
+	private:
 		std::unordered_map<Tid, Tres> resources_;
 		std::unordered_map<std::size_t, Tid> ids_;
 };
@@ -103,10 +114,16 @@ class Resources<std::size_t, Tres>
 			}
 		}
 
+		std::unordered_map<std::size_t, Tres>& get_all_resources()
+		{
+			return resources_;
+		}
+
 		void clear()
 		{
 			resources_.clear();
 		}
 
+	private:
 		std::unordered_map<std::size_t, Tres> resources_;
 };

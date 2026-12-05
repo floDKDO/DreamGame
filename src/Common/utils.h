@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Render/vertices.h"
+#include "Common/transform.h"
 
 #include <GL/glew.h>
 #include <glm/mat4x4.hpp>
@@ -24,6 +25,7 @@ double lerp(Arithmetic1 a, Arithmetic2 b, Arithmetic3 t) //TODO : à terme, rempl
 	return a_d + t_d * (b_d - a_d);
 }
 
+glm::mat4 get_model_matrix(Transform transform, glm::mat4 parent_matrix = glm::mat4(1.0f));
 SDL_Color get_sdl_color_from_vec4(glm::vec4 color);
 unsigned char* checked_stbi_load(std::string_view path, int& width, int& height, int& channels);
 unsigned char* checked_stbi_load(std::string_view path);

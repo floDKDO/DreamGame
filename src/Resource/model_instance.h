@@ -1,9 +1,10 @@
 #pragma once
 
-#include "glTF/node.h"
-#include "glTF/gltf_file.h"
+#include "Common/transform.h"
 
-class Model
+#include <string>
+
+class ModelInstance
 {
 	public:
 		struct Info
@@ -14,13 +15,12 @@ class Model
 			std::string ambient_sound_path_;
 		};
 
-		explicit Model(Info model_info);
+		ModelInstance(std::size_t model_id, Info model_info);
 
-		void render(); //TODO : à supprimer
-
+		glm::mat4 get_model_matrix() const;
+		std::size_t get_model_id() const;
 		const glm::vec3& get_position() const; //retourne une référence car la position est utilisée en tant que membre (const ref) dans la classe Camera
 		std::string get_name() const; //get name of root_node_
-		const gltf::Node* get_root_node() const;
 
 		void add_translation(glm::vec3 position);
 		void add_translation_x(float x);
@@ -36,7 +36,7 @@ class Model
 
 	private:
 		Info model_info_;
-		gltf::glTFFile gltf_file_;
-		std::unique_ptr<gltf::Node> root_node_;
+		glm::mat4 model_matrix_;
+		std::size_t model_id_;
 		std::size_t ambient_sound_id_;
 };

@@ -1,7 +1,7 @@
 #include "mesh.h"
 #include "Logging/logging.h"
 #include "Resource/resource_manager.h"
-#include "glTF/gltf.h"
+#include "glTF/gltf_utils.h"
 
 #include <iostream>
 

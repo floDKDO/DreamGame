@@ -1,15 +1,17 @@
 #include "image.h"
 #include "Resource/resource_manager.h"
 
-#include <glm/gtc/type_ptr.hpp>
+//#include <glm/gtc/type_ptr.hpp>
 
 Image::Image(std::string_view path)
 	: position_(glm::vec2(0.0f)), angle_(0.0f), mesh_id_(resource::add_2d_image(path))
 {
+	//std::size_t mesh_id = resource::add_2d_image(path);
 	const Mesh* mesh = resource::get_mesh(mesh_id_);
 	original_texture_width_ = mesh->get_original_texture_width();
 	original_texture_height_ = mesh->get_original_texture_height();
 	size_ = glm::vec2(original_texture_width_, original_texture_height_);
+	//render_info_ = RenderInfo{path, mesh_id, get_model_matrix(), true};
 }
 
 glm::vec2 Image::get_position() const
@@ -54,6 +56,11 @@ glm::mat4 Image::get_model_matrix() const
 	return model_matrix;
 }
 
+/*Image::RenderInfo Image::get_render_info() const
+{
+	return render_info_;
+}*/
+
 std::size_t Image::get_mesh_id() const
 {
 	return mesh_id_;
@@ -61,12 +68,12 @@ std::size_t Image::get_mesh_id() const
 
 void Image::render() const
 {
-	if(const Mesh* mesh = resource::get_mesh(mesh_id_); mesh != nullptr)
+	/*if(const Mesh* mesh = resource::get_mesh(mesh_id_); mesh != nullptr)
 	{
 		if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
 		{
 			shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(get_model_matrix()));
 		}
 		mesh->render();
-	}
+	}*/
 }

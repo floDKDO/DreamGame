@@ -1,8 +1,8 @@
 #include "resource_manager.h"
 #include "resources.h"
-#include "model.h"
 #include "Common/utils.h"
 #include "Logging/logging.h"
+#include "glTF/gltf_loader.h"
 
 #include <stb/stb_image.h>
 #include <string>
@@ -12,13 +12,17 @@ namespace resource
 {
 
 Resources<std::string, ShaderProgram> shader_programs_;
-Resources<std::size_t, Model> models_; //template specialization (voir "resources.h")
 Resources<Mesh::Id, Mesh> meshes_;
 Resources<Mesh::Id, Mesh> aabb_meshes_;
 Resources<sdl::Font::Id, sdl::Font> fonts_;
 Resources<std::string, Texture> textures_; //si la texture possède un path, sa clef est le path. Si la texture est au format embedded glTF, toujours l'insérer cas peu commun et pas vraiment possible d'identifer de manière unique ce type de texture sans lire tout leur contenu)
 Resources<std::string, al::Buffer> al_buffers_;
 Resources<std::size_t, al::Source> al_sources_; //template specialization (voir "resources.h")
+
+//
+Resources<std::size_t, ModelInstance> model_instances_; //instance d'un modèle glTF, chacun avec sa propre transformation. Template specialization (voir "resources.h")
+Resources<std::string, gltf::Model> models_; //modèles glTF (rempli par la méthode load_gltf_file() de gltf_loader.cpp)
+//
 
 //Ces méthodes sont placées là (donc pas dans le header) car elles sont utilisées uniquement dans ce fichier .cpp
 ShaderProgram* get_shader(std::size_t id);
@@ -28,7 +32,7 @@ std::size_t get_id_from_font_id(sdl::Font::Id font_id);
 
 void destroy_all_resources()
 {
-	for(auto& [name, texture] : textures_.resources_)
+	for(auto& [name, texture] : textures_.get_all_resources())
 	{
 		if(std::holds_alternative<ImageTexture>(texture.specific_info_))
 		{
@@ -40,7 +44,10 @@ void destroy_all_resources()
 	al_sources_.clear();
 	al_buffers_.clear();
 	shader_programs_.clear();
+
+	model_instances_.clear();
 	models_.clear();
+
 	meshes_.clear();
 	aabb_meshes_.clear();
 	fonts_.clear();
@@ -199,19 +206,25 @@ Mesh* get_aabb_mesh(std::size_t id)
 	return aabb_meshes_.get_resource(id);
 }
 
-std::size_t add_model(Model::Info model_info)
+std::size_t add_model_instance(ModelInstance::Info model_info)
 {
-	return models_.insert_resource(Model(model_info));
+	std::size_t model_id = models_.insert_resource(model_info.path_, gltf::load_gltf_file(model_info.path_));
+	return model_instances_.insert_resource(ModelInstance(model_id, model_info));
 }
 
-Model* get_model(std::size_t id)
+gltf::Model* get_model(std::size_t id)
 {
 	return models_.get_resource(id);
 }
 
-std::unordered_map<std::size_t, Model>& get_models()
+ModelInstance* get_model_instance(std::size_t id)
 {
-	return models_.resources_;
+	return model_instances_.get_resource(id);
+}
+
+std::unordered_map<std::size_t, ModelInstance>& get_all_model_instances()
+{
+	return model_instances_.get_all_resources();
 }
 
 std::size_t add_shader(std::string_view name, std::vector<std::string> shader_paths)
@@ -241,9 +254,9 @@ ShaderProgram* get_shader(std::size_t id)
 ShaderProgram* get_shader(std::string_view name)
 {
 	std::string name_str = std::string(name);
-	if(shader_programs_.resources_.count(name_str))
+	if(shader_programs_.get_all_resources().count(name_str))
 	{
-		return &shader_programs_.resources_.at(name_str);
+		return &shader_programs_.get_all_resources().at(name_str);
 	}
 	else
 	{
@@ -257,7 +270,7 @@ ShaderProgram* get_currently_bound_shader()
 	GLint shader_program_id = 0;
 	glGetIntegerv(GL_CURRENT_PROGRAM, &shader_program_id);
 
-	for(auto& [shader_program_name, shader_program] : shader_programs_.resources_)
+	for(auto& [shader_program_name, shader_program] : shader_programs_.get_all_resources())
 	{
 		if(shader_program.get_shader_program_id() == GLuint(shader_program_id))
 		{
@@ -270,7 +283,7 @@ ShaderProgram* get_currently_bound_shader()
 
 std::size_t get_id_from_font_id(sdl::Font::Id font_id)
 {
-	for(auto& [res_id, res_font_id] : fonts_.ids_)
+	for(auto& [res_id, res_font_id] : fonts_.get_all_ids())
 	{
 		if(res_font_id == font_id)
 		{
@@ -282,7 +295,7 @@ std::size_t get_id_from_font_id(sdl::Font::Id font_id)
 
 std::size_t add_font(std::string_view font_path, float font_size)
 {
-	for(auto& [res_font_id, res_font] : fonts_.resources_)
+	for(auto& [res_font_id, res_font] : fonts_.get_all_resources())
 	{
 		if(font_path == res_font_id.font_path_)
 		{

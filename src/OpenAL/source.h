@@ -12,7 +12,7 @@ class Source
 	public:
 		struct Properties
 		{
-			float gain_ = 1.0f;
+			float gain_ = 0.25f; //TODO : remettre à 1.0f
 			float pitch_ = 1.0f;
 			float rolloff_factor_ = 1.0f;
 			glm::vec3 velocity_ = glm::vec3(0.0f);

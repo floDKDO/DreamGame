@@ -1,4 +1,4 @@
-#include "gltf.h"
+#include "gltf_utils.h"
 #include "Logging/logging.h"
 
 #include <tinygltf/tiny_gltf_v3.h>
@@ -19,37 +19,6 @@ glm::mat4 get_mat4_from_1d_matrix(const double m[16])
 		}
 	}
 	return matrix_mat4;
-}
-
-glm::mat4 get_transformation_matrix(glm::mat4 parent_matrix, glm::vec3 translation, glm::quat rotation, glm::vec3 scale)
-{
-	glm::mat4 matrix_mat4(1.0f);
-	matrix_mat4 *= parent_matrix; //cette multiplication doit être effectuée en première
-	matrix_mat4 = glm::translate(matrix_mat4, translation);
-	matrix_mat4 *= glm::mat4_cast(rotation);
-	matrix_mat4 = glm::scale(matrix_mat4, scale);
-	return matrix_mat4;
-}
-
-glm::mat4 get_transformation_matrix_from_double(glm::mat4 parent_matrix, const double translation[3], const double rotation[4], const double scale[3])
-{
-	glm::vec3 translation_vec3;
-	translation_vec3.x = float(translation[0]);
-	translation_vec3.y = float(translation[1]);
-	translation_vec3.z = float(translation[2]);
-
-	glm::quat rotation_quat;
-	rotation_quat.w = float(rotation[3]);
-	rotation_quat.x = float(rotation[0]);
-	rotation_quat.y = float(rotation[1]);
-	rotation_quat.z = float(rotation[2]);
-
-	glm::vec3 scale_vec3;
-	scale_vec3.x = float(scale[0]);
-	scale_vec3.y = float(scale[1]);
-	scale_vec3.z = float(scale[2]);
-
-	return get_transformation_matrix(parent_matrix, translation_vec3, rotation_quat, scale_vec3);
 }
 
 void print_1d_matrix(const double m[16])

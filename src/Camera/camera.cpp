@@ -1,5 +1,4 @@
 #include "camera.h"
-#include "Resource/resource_manager.h"
 
 #include <algorithm>
 #include <iostream>

@@ -1,6 +1,5 @@
 #include "map_file.h"
 #include "Resource/resource_manager.h"
-#include "Resource/model.h"
 #include "Common/constants.h"
 //#include "Logging/logging.h"
 
@@ -53,7 +52,7 @@ void MapFile::add_models() const
 		{
 			model_ambient_sound = std::string(constants::sounds_path_) + model_ambient_sound;
 		}
-		resource::add_model(Model::Info{model_value["instanceName"], std::string(constants::models_path_) + model_filename, transform, model_ambient_sound});
+		resource::add_model_instance(ModelInstance::Info{model_value["instanceName"], std::string(constants::models_path_) + model_filename, transform, model_ambient_sound});
 	}
 }
 

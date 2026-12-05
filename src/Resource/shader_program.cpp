@@ -171,5 +171,5 @@ void ShaderProgram::set_uniform_4f(const GLchar* name, glm::vec4 v)
 void ShaderProgram::set_uniform_3fv(const GLchar* name, GLsizei count, glm::vec3 v)
 {
 	insert_uniform(name);
-	glUniform3fv(uniforms_.at(std::string(name)), 1, glm::value_ptr(v));
+	glUniform3fv(uniforms_.at(std::string(name)), count, glm::value_ptr(v));
 }
