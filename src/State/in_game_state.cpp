@@ -43,30 +43,18 @@ void InGameState::compute_textbox_render_info(const Textbox& textbox)
 	const Image& end_dialogue_indicator_image = textbox.get_end_dialogue_indicator_image();
 	const Text& textbox_text = textbox.get_textbox_text();
 
-	//TODO : nom ?
-	if(Renderable::RenderInfo render_info = textbox_text.get_render_info(); render_info.draw_)
-	{
-		render_queue_.render_queue_2d_.push_back(textbox_text.get_render_info());
-	}
-	if(Renderable::RenderInfo render_info = end_dialogue_indicator_image.get_render_info(); render_info.draw_)
-	{
-		render_queue_.render_queue_2d_.push_back(end_dialogue_indicator_image.get_render_info());
-	}
-	if(Renderable::RenderInfo render_info = textbox_image.get_render_info(); render_info.draw_)
-	{
-		render_queue_.render_queue_2d_.push_back(textbox_image.get_render_info());
-	}
+	render_queue_.render_queue_2d_.push_back(textbox_text.get_render_info());
+	render_queue_.render_queue_2d_.push_back(end_dialogue_indicator_image.get_render_info());
+	render_queue_.render_queue_2d_.push_back(textbox_image.get_render_info());
 }
 
 void InGameState::compute_node_render_info(const gltf::Node* node, glm::mat4 model_matrix)
 {
 	if(!node->is_empty_node())
 	{
-		if(Renderable::RenderInfo render_info = node->get_render_info(); render_info.draw_)
-		{
-			render_info.model_matrix_ = model_matrix * render_info.model_matrix_;
-			render_queue_.render_queue_phong_.push_back(render_info);
-		}
+		Renderable::RenderInfo render_info = node->get_render_info();
+		render_info.model_matrix_ = model_matrix * render_info.model_matrix_;
+		render_queue_.render_queue_phong_.push_back(render_info);
 	}
 	for(const std::unique_ptr<gltf::Node>& child_node : node->get_children_nodes())
 	{
@@ -79,23 +67,14 @@ void InGameState::build_render_queue()
 	render_queue_.render_queue_phong_.clear();
 	render_queue_.render_queue_2d_.clear();
 
-	std::unordered_map<std::size_t, ModelInstance> model_instances = resource::get_all_model_instances();
-
 	for(auto& [model_id, model_instance] : resource::get_all_model_instances())
 	{
 		gltf::Model* model = resource::get_model(model_instance.get_model_id());
 		compute_node_render_info(model->get_root_node(), model_instance.get_model_matrix());
 	}
 
-	//TODO : nom ?
-	if(Renderable::RenderInfo render_info = test_image_.get_render_info(); render_info.draw_)
-	{
-		render_queue_.render_queue_2d_.push_back(test_image_.get_render_info());
-	}
-	if(Renderable::RenderInfo render_info = test_text_.get_render_info(); render_info.draw_)
-	{
-		render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
-	}
+	render_queue_.render_queue_2d_.push_back(test_image_.get_render_info());
+	render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
 
 	compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
 }
@@ -107,8 +86,9 @@ void InGameState::display()
 	//Skybox pass
 	backend_.depth_write(false); //comme les depth values de la skybox sont sûrement plus petites que celles des modèles, on désactive l'écriture dans le depth buffer (il reste rempli de 1.0 donc les modèles pourront s'afficher)
 	resource::bind_shader("Skybox");
-	Renderable::RenderInfo render_info_skybox{"skybox", glm::mat4(1.0f), resource::get_mesh(skybox_.get_mesh_id()), nullptr, true}; //TODO : pas de model matrix (matrice identité)
-	render_info_skybox.mesh_->render();
+	//TODO : nom ?
+	Renderable::RenderInfo render_info_skybox{"Skybox", glm::mat4(1.0f), skybox_.get_mesh_id(), constants::undefined_resource_id_, true}; //TODO : pas de model matrix (matrice identité)
+	resource::get_mesh(render_info_skybox.mesh_id_)->render();
 	backend_.depth_write(true);
 
 	//phong pass
@@ -121,24 +101,29 @@ void InGameState::display()
 		shader_program_phong->set_uniform_3f("view_position_", camera_.get_camera_position());
 		for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_phong_)
 		{
-			shader_program_phong->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-			render_info.mesh_->render();
-			if(render_info.aabb_mesh_ != nullptr)
+			if(render_info.draw_)
 			{
-				render_info.aabb_mesh_->render(GL_LINE); //affichage wireframe pour AABB
+				shader_program_phong->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
+				resource::get_mesh(render_info.mesh_id_)->render();
+				if(Mesh* aabb_mesh = resource::get_aabb_mesh(render_info.aabb_mesh_id_); aabb_mesh != nullptr)
+				{
+					aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
+				}
 			}
 		}
 	}
 	glDisable(GL_CULL_FACE);
 
-	//TODO : décommenter 
 	//2d pass
 	if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
 	{
 		for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_2d_)
 		{
-			shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-			render_info.mesh_->render();
+			if(render_info.draw_)
+			{
+				shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
+				resource::get_mesh(render_info.mesh_id_)->render();
+			}
 		}
 	}
 	

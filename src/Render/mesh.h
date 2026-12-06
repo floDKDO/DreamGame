@@ -17,11 +17,11 @@ class Mesh
 		struct Id
 		{
 			std::string file_name_;
-			int32_t mesh_index_ = absent_mesh_index;
+			int32_t mesh_file_index_ = absent_mesh_file_index;
 
 			bool operator==(const Id& other) const
 			{
-				return (file_name_ == other.file_name_ && mesh_index_ == other.mesh_index_);
+				return (file_name_ == other.file_name_ && mesh_file_index_ == other.mesh_file_index_);
 			}
 		};
 
@@ -37,7 +37,7 @@ class Mesh
 		int get_original_texture_width() const;
 		int get_original_texture_height() const;
 
-		static const int32_t absent_mesh_index;
+		static const int32_t absent_mesh_file_index;
 
 	private:
 		void load_mesh();
@@ -64,6 +64,6 @@ struct std::hash<Mesh::Id>
 {
 	std::size_t operator()(const Mesh::Id& mesh_id) const
 	{
-		return (std::hash<std::string>()(mesh_id.file_name_) ^ (std::hash<int32_t>()(mesh_id.mesh_index_) << 1));
+		return (std::hash<std::string>()(mesh_id.file_name_) ^ (std::hash<int32_t>()(mesh_id.mesh_file_index_) << 1));
 	}
 };

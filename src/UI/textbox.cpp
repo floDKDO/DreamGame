@@ -89,13 +89,20 @@ void Textbox::update([[maybe_unused]] float delta_time)
 {
 	if(all_dialogues_shown_)
 	{
-		text_.draw_ = false;
-		end_dialogue_indicator_.draw_ = false;
-		textbox_.draw_ = false;
+		text_.hide();
+		end_dialogue_indicator_.hide();
+		textbox_.hide();
 	}
 	else
 	{
-		end_dialogue_indicator_.draw_ = current_dialogue_info_.dialogue_finished_;
+		if(current_dialogue_info_.dialogue_finished_)
+		{
+			end_dialogue_indicator_.show();
+		}
+		else
+		{
+			end_dialogue_indicator_.hide();
+		}
 	}
 
 	Uint64 now = SDL_GetTicks();

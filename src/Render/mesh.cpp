@@ -5,7 +5,7 @@
 
 #include <iostream>
 
-const int32_t Mesh::absent_mesh_index = -1;
+const int32_t Mesh::absent_mesh_file_index = -1;
 
 namespace
 {

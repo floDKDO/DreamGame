@@ -10,6 +10,17 @@
 namespace utils
 {
 
+glm::mat4 get_2d_model_matrix(Transform2D transform_2d)
+{
+	glm::mat4 model_matrix(1.0f);
+	model_matrix = glm::translate(model_matrix, glm::vec3(transform_2d.position_, 0.0f));
+	model_matrix = glm::translate(model_matrix, glm::vec3(0.5f * transform_2d.size_.x, 0.5f * transform_2d.size_.y, 0.0f));
+	model_matrix = glm::rotate(model_matrix, glm::radians(transform_2d.angle_), glm::vec3(0.0f, 0.0f, 1.0f));
+	model_matrix = glm::translate(model_matrix, glm::vec3(-0.5f * transform_2d.size_.x, -0.5f * transform_2d.size_.y, 0.0f));
+	model_matrix = glm::scale(model_matrix, glm::vec3(transform_2d.size_, 0.0f));
+	return model_matrix;
+}
+
 glm::mat4 get_model_matrix(Transform transform, glm::mat4 parent_matrix)
 {
 	glm::mat4 matrix_mat4(1.0f);

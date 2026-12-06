@@ -2,7 +2,7 @@
 
 #include "Collision/aabb_info.h"
 #include "Common/transform.h"
-#include "renderable.h"
+#include "Render/renderable.h"
 
 #include <string>
 #include <string_view>
@@ -26,16 +26,10 @@ class Node : public Renderable
 
 		Node(std::string_view name, const Info& node_info);
 
-		RenderInfo get_render_info() const override;
-
 		void render() const; //TODO : à supprimer
 
 		void add_child(std::unique_ptr<Node> child_node);
-		std::size_t get_mesh_id() const;
-		std::size_t get_aabb_mesh_id() const;
-		glm::mat4 get_model_matrix() const;
 		glm::mat4 get_parent_matrix() const;
-		std::string get_name() const;
 		std::optional<AABB> get_world_aabb(glm::mat4 model_instance_model_matrix) const;
 		const std::vector<std::unique_ptr<Node>>& get_children_nodes() const;
 		void set_empty_node();
@@ -50,9 +44,7 @@ class Node : public Renderable
 		glm::vec3 get_true_scale(glm::vec3 scale) const;
 		std::vector<glm::vec3> get_aabb_from_position(glm::mat4 model_instance_model_matrix) const;
 
-		std::string name_; //node id
 		Info node_info_;
-		glm::mat4 model_matrix_;
 		std::vector<std::unique_ptr<Node>> children_nodes_;
 };
 

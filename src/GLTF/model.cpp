@@ -10,7 +10,7 @@ namespace gltf
 /*Model::Model(Info model_info)
 	: model_info_(model_info), gltf_file_(model_info.path_), root_node_(gltf_file_.get_root_node()),
 	ambient_sound_id_(model_info.ambient_sound_path_.empty() ? constants::undefined_resource_id_ : resource::add_al_source(model_info.ambient_sound_path_, true)),
-	model_matrix_(gltf::get_model_matrix(glm::mat4(1.0f), model_info.transform_))
+	model_matrix_(utils::get_model_matrix(glm::mat4(1.0f), model_info.transform_))
 {
 	set_translation(model_info.transform_.position_);
 	set_rotation(model_info.transform_.rotation_);

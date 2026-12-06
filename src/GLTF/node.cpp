@@ -9,12 +9,9 @@ namespace gltf
 {
 
 Node::Node(std::string_view name, const Info& node_info)
-	: name_(name), node_info_(node_info), model_matrix_(compute_model_matrix())
-{}
-
-Renderable::RenderInfo Node::get_render_info() const
+	: node_info_(node_info)
 {
-	return Renderable::RenderInfo{name_, get_model_matrix(), resource::get_mesh(node_info_.mesh_id_), resource::get_aabb_mesh(node_info_.aabb_info_.mesh_id_), true}; //TODO : hardcodé
+	render_info_ = Renderable::RenderInfo{std::string(name), compute_model_matrix(), node_info_.mesh_id_, node_info_.aabb_info_.mesh_id_, true};
 }
 
 glm::mat4 Node::compute_model_matrix() const
@@ -31,21 +28,6 @@ glm::mat4 Node::compute_model_matrix() const
 	}
 
 	return model_matrix;
-}
-
-std::size_t Node::get_mesh_id() const
-{
-	return node_info_.mesh_id_;
-}
-
-std::size_t Node::get_aabb_mesh_id() const
-{
-	return node_info_.aabb_info_.mesh_id_;
-}
-
-glm::mat4 Node::get_model_matrix() const
-{
-	return model_matrix_;
 }
 
 glm::mat4 Node::get_parent_matrix() const
@@ -111,11 +93,6 @@ void Node::add_child(std::unique_ptr<Node> child_node)
 	children_nodes_.push_back(std::move(child_node));
 }
 
-std::string Node::get_name() const
-{
-	return name_;
-}
-
 std::vector<glm::vec3> Node::get_aabb_from_position(glm::mat4 model_instance_model_matrix) const
 {
 	AABB aabb = node_info_.aabb_info_.aabb_.value();
@@ -129,7 +106,7 @@ std::vector<glm::vec3> Node::get_aabb_from_position(glm::mat4 model_instance_mod
 
 	for(const glm::vec3& aabb_point : aabb_points)
 	{
-		glm::vec3 world_position_attribute = glm::vec3(glm::vec4(aabb_point, 1.0f) * model_matrix_);
+		glm::vec3 world_position_attribute = glm::vec3(glm::vec4(aabb_point, 1.0f) * render_info_.model_matrix_);
 		min_values = glm::min(world_position_attribute, min_values);
 		max_values = glm::max(world_position_attribute, max_values);
 	}

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Logging/logging.h"
+//#include "Logging/logging.h"
 
 #include <unordered_map>
 
@@ -33,7 +33,7 @@ class Resources
 			if(!p.second)
 			{
 				//récupérer la clef associée à la valeur qui a fait échouer l'insertion dans resources_
-				for(auto& [key, value] : ids_) //TODO : mettre ce code dans une fonction commune
+				for(auto& [key, value] : ids_) //TODO : mettre ce code dans une fonction "utils"
 				{
 					if(value == (p.first)->first) //Existe forcément
 					{
@@ -58,7 +58,7 @@ class Resources
 					return &resources_.at(resource_id);
 				}
 			}
-			logging::log("get_resource() returned nullptr!", logging::Severity::WARNING);
+			//logging::log("get_resource() returned nullptr!", logging::Severity::WARNING); //TODO
 			return nullptr;
 		}
 
@@ -109,7 +109,7 @@ class Resources<std::size_t, Tres>
 			}
 			else
 			{
-				logging::log("get_resource() returned nullptr!", logging::Severity::WARNING);
+				//logging::log("get_resource() returned nullptr!", logging::Severity::WARNING); //TODO
 				return nullptr;
 			}
 		}

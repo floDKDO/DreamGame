@@ -1,68 +1,51 @@
 #include "image.h"
 #include "Resource/resource_manager.h"
+#include "Common/utils.h"
 
 //#include <glm/gtc/type_ptr.hpp>
 
 Image::Image(std::string_view path)
-	: position_(glm::vec2(0.0f)), angle_(0.0f), mesh_id_(resource::add_2d_image(path)), draw_(true)
 {
-	//std::size_t mesh_id = resource::add_2d_image(path);
-	const Mesh* mesh = resource::get_mesh(mesh_id_);
+	std::size_t mesh_id = resource::add_2d_image(path);
+	const Mesh* mesh = resource::get_mesh(mesh_id);
 	original_texture_width_ = mesh->get_original_texture_width();
 	original_texture_height_ = mesh->get_original_texture_height();
-	size_ = glm::vec2(original_texture_width_, original_texture_height_);
-}
-
-Renderable::RenderInfo Image::get_render_info() const
-{
-	return Renderable::RenderInfo{"image", get_model_matrix(), resource::get_mesh(mesh_id_), nullptr, draw_}; //TODO : nom hardcodé
+	transform_2d_.size_ = glm::vec2(original_texture_width_, original_texture_height_);
+	render_info_ = Renderable::RenderInfo{"Image: " + std::string(path), utils::get_2d_model_matrix(transform_2d_), mesh_id, constants::undefined_resource_id_, true};
 }
 
 glm::vec2 Image::get_position() const
 {
-	return position_;
+	return transform_2d_.position_;
 }
 
 float Image::get_width() const
 {
-	return size_.x;
+	return transform_2d_.size_.x;
 }
 
 float Image::get_height() const
 {
-	return size_.y;
+	return transform_2d_.size_.y;
 }
 
 //convention : l'origine est en haut à gauche de l'écran
 void Image::set_position(glm::vec2 position)
 {
-	position_ = position;
+	transform_2d_.position_ = position;
+	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
 void Image::set_angle(float angle)
 {
-	angle_ = angle;
+	transform_2d_.angle_ = angle;
+	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
 void Image::set_size(glm::vec2 size)
 {
-	size_ = size;
-}
-
-glm::mat4 Image::get_model_matrix() const
-{
-	glm::mat4 model_matrix(1.0f);
-	model_matrix = glm::translate(model_matrix, glm::vec3(position_, 0.0f));
-	model_matrix = glm::translate(model_matrix, glm::vec3(0.5f * size_.x, 0.5f * size_.y, 0.0f));
-	model_matrix = glm::rotate(model_matrix, glm::radians(angle_), glm::vec3(0.0f, 0.0f, 1.0f));
-	model_matrix = glm::translate(model_matrix, glm::vec3(-0.5f * size_.x, -0.5f * size_.y, 0.0f));
-	model_matrix = glm::scale(model_matrix, glm::vec3(size_, 0.0f));
-	return model_matrix;
-}
-
-std::size_t Image::get_mesh_id() const
-{
-	return mesh_id_;
+	transform_2d_.size_ = size;
+	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
 void Image::render() const

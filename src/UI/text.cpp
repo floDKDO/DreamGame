@@ -1,22 +1,17 @@
 #include "text.h"
 #include "Resource/resource_manager.h"
 #include "Common/constants.h"
+#include "Common/utils.h"
 
 #include <glm/gtc/type_ptr.hpp>
 
 Text::Text(std::string_view text, glm::vec4 color, int wrap_length)
 	: is_wrapped_(wrap_length == 0 ? false : true), wrap_length_(wrap_length), quality_(Quality::SOLID),
-	font_id_(resource::add_font(constants::default_text_font_)),
-	surface_(), text_(text), position_(glm::vec2(0.0f)), angle_(0.0f), draw_(true)
+	font_id_(resource::add_font(constants::default_text_font_)), surface_(), text_(text)
 {
 	init_surface_from_text();
-	size_ = glm::vec2(surface_.get_width(), surface_.get_height());
-	mesh_id_ = resource::add_2d_text(text, surface_, color);
-}
-
-Renderable::RenderInfo Text::get_render_info() const
-{
-	return Renderable::RenderInfo{"text", get_model_matrix(), resource::get_mesh(mesh_id_), nullptr, draw_}; //TODO : nom hardcodé
+	transform_2d_.size_ = glm::vec2(surface_.get_width(), surface_.get_height());
+	render_info_ = Renderable::RenderInfo{"Text: " + std::string(text), utils::get_2d_model_matrix(transform_2d_), resource::add_2d_text(text, surface_, color), constants::undefined_resource_id_, true};
 }
 
 void Text::init_surface_from_text()
@@ -52,14 +47,16 @@ void Text::init_surface_from_text()
 void Text::recreate_text()
 {
 	init_surface_from_text();
-	size_ = glm::vec2(surface_.get_width(), surface_.get_height());
-	resource::get_mesh(mesh_id_)->edit_text_texture(int(size_.x), int(size_.y), surface_.get_pixels());
+	transform_2d_.size_ = glm::vec2(surface_.get_width(), surface_.get_height());
+	resource::get_mesh(render_info_.mesh_id_)->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
+	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
 //convention : l'origine est en haut à gauche de l'écran
 void Text::set_position(glm::vec2 position)
 {
-	position_ = position;
+	transform_2d_.position_ = position;
+	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
 void Text::set_font_size(float font_size)
@@ -70,7 +67,8 @@ void Text::set_font_size(float font_size)
 
 void Text::set_angle(float angle)
 {
-	angle_ = angle;
+	transform_2d_.angle_ = angle;
+	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
 void Text::edit_text(std::string_view new_text)
@@ -85,27 +83,11 @@ void Text::add_char(char c)
 	recreate_text();
 }
 
-glm::mat4 Text::get_model_matrix() const
-{
-	glm::mat4 model_matrix(1.0f);
-	model_matrix = glm::translate(model_matrix, glm::vec3(position_, 0.0f));
-	model_matrix = glm::translate(model_matrix, glm::vec3(0.5f * size_.x, 0.5f * size_.y, 0.0f));
-	model_matrix = glm::rotate(model_matrix, glm::radians(angle_), glm::vec3(0.0f, 0.0f, 1.0f));
-	model_matrix = glm::translate(model_matrix, glm::vec3(-0.5f * size_.x, -0.5f * size_.y, 0.0f));
-	model_matrix = glm::scale(model_matrix, glm::vec3(size_, 0.0f));
-	return model_matrix;
-}
-
-std::size_t Text::get_mesh_id() const
-{
-	return mesh_id_;
-}
-
 void Text::render() const
 {
-	if(!text_.empty())
+	/*if(!text_.empty())
 	{
-		if(const Mesh* mesh = resource::get_mesh(mesh_id_); mesh != nullptr)
+		if(const Mesh* mesh = resource::get_mesh(render_info_.mesh_id_); mesh != nullptr)
 		{
 			if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
 			{
@@ -113,5 +95,5 @@ void Text::render() const
 			}
 			mesh->render();
 		}
-	}
+	}*/
 }
