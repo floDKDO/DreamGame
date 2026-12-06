@@ -21,6 +21,6 @@ inline constexpr std::string_view default_text_font_ = "resources/fonts/Aller_Rg
 inline constexpr int initial_window_width_ = 1280;
 inline constexpr int initial_window_height_ = 720;
 
-inline constexpr std::size_t undefined_resource_id_ = std::numeric_limits<std::size_t>::max();
+inline constexpr std::size_t undef_res_id_ = std::numeric_limits<std::size_t>::max();
 
 }

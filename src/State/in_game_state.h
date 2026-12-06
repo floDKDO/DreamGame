@@ -45,5 +45,5 @@ class InGameState : public State
 		Cubemap skybox_;
 		//FBO fbo_;
 
-		std::size_t mesh_id_; //TODO à supprimer
+		std::size_t mesh_res_id_; //TODO à supprimer
 };

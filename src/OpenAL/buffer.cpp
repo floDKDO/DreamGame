@@ -8,12 +8,12 @@ namespace al
 Buffer::Buffer(std::string_view path)
 	: wav_buffer_(path), size_(1)
 {
-	alGenBuffers(size_, &id_);
-	alBufferData(id_, wav_buffer_.get_format(), wav_buffer_.get_audio_data(), wav_buffer_.get_length(), wav_buffer_.get_sample_rate());
+	alGenBuffers(size_, &al_id_);
+	alBufferData(al_id_, wav_buffer_.get_format(), wav_buffer_.get_audio_data(), wav_buffer_.get_length(), wav_buffer_.get_sample_rate());
 }
 
 Buffer::Buffer(Buffer&& buffer)
-	: wav_buffer_(std::move(buffer.wav_buffer_)), id_(buffer.id_), size_(buffer.size_)
+	: wav_buffer_(std::move(buffer.wav_buffer_)), al_id_(buffer.al_id_), size_(buffer.size_)
 {
 	buffer.size_ = 0;
 }
@@ -28,7 +28,7 @@ Buffer& Buffer::operator=(Buffer&& buffer)
 	destroy();
 
 	wav_buffer_ = std::move(buffer.wav_buffer_);
-	id_ = buffer.id_;
+	al_id_ = buffer.al_id_;
 	size_ = buffer.size_;
 	buffer.size_ = 0;
 	return *this;
@@ -40,14 +40,14 @@ Buffer::~Buffer()
 	size_ = 0;
 }
 
-ALuint Buffer::get_id() const
+ALuint Buffer::get_al_id() const
 {
-	return id_;
+	return al_id_;
 }
 
 void Buffer::destroy() const
 {
-	alDeleteBuffers(size_, &id_);
+	alDeleteBuffers(size_, &al_id_);
 }
 
 }

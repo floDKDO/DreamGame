@@ -13,16 +13,16 @@ InGameState::InGameState(const input::InputManager& input_manager, Backend& back
 	textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/")
 	//,fbo_(backend, constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
 {
-	std::size_t gizmo_model_id = resource::add_model_instance(ModelInstance::Info{"Axis guizmo", std::string(constants::models_path_) + "axis_gizmo.glb"});
+	std::size_t gizmo_model_res_id = resource::add_model_instance(ModelInstance::Info{"Axis guizmo", std::string(constants::models_path_) + "axis_gizmo.glb"});
 
-	gizmo_ = resource::get_model_instance(gizmo_model_id);
+	gizmo_ = resource::get_model_instance(gizmo_model_res_id);
 	textbox_.set_dialogues({{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, {"Unknown", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}});
 
-	/*std::size_t map_music_id = resource::add_al_source(std::string(constants::musics_path_) + test_map_.get_map_music(), true);
-	al::Source* music_source = resource::get_al_source(map_music_id);
+	/*std::size_t map_music_res_id = resource::add_al_source(std::string(constants::musics_path_) + test_map_.get_map_music(), true);
+	al::Source* music_source = resource::get_al_source(map_music_res_id);
 	music_source->play();*/
 
-	mesh_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), {}});
+	mesh_res_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), {}});
 }
 
 void InGameState::on_show()
@@ -67,9 +67,9 @@ void InGameState::build_render_queue()
 	render_queue_.render_queue_phong_.clear();
 	render_queue_.render_queue_2d_.clear();
 
-	for(auto& [model_id, model_instance] : resource::get_all_model_instances())
+	for(auto& [model_res_id, model_instance] : resource::get_all_model_instances())
 	{
-		gltf::Model* model = resource::get_model(model_instance.get_model_id());
+		gltf::Model* model = resource::get_model(model_instance.get_model_res_id());
 		compute_node_render_info(model->get_root_node(), model_instance.get_model_matrix());
 	}
 
@@ -87,8 +87,8 @@ void InGameState::display()
 	backend_.depth_write(false); //comme les depth values de la skybox sont sûrement plus petites que celles des modèles, on désactive l'écriture dans le depth buffer (il reste rempli de 1.0 donc les modèles pourront s'afficher)
 	resource::bind_shader("Skybox");
 	//TODO : nom ?
-	Renderable::RenderInfo render_info_skybox{"Skybox", glm::mat4(1.0f), skybox_.get_mesh_id(), constants::undefined_resource_id_, true}; //TODO : pas de model matrix (matrice identité)
-	resource::get_mesh(render_info_skybox.mesh_id_)->render();
+	Renderable::RenderInfo render_info_skybox{"Skybox", glm::mat4(1.0f), skybox_.get_mesh_res_id(), constants::undef_res_id_, true}; //TODO : pas de model matrix (matrice identité)
+	resource::get_mesh(render_info_skybox.mesh_res_id_)->render();
 	backend_.depth_write(true);
 
 	//phong pass
@@ -104,8 +104,8 @@ void InGameState::display()
 			if(render_info.draw_)
 			{
 				shader_program_phong->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-				resource::get_mesh(render_info.mesh_id_)->render();
-				if(Mesh* aabb_mesh = resource::get_aabb_mesh(render_info.aabb_mesh_id_); aabb_mesh != nullptr)
+				resource::get_mesh(render_info.mesh_res_id_)->render();
+				if(Mesh* aabb_mesh = resource::get_aabb_mesh(render_info.aabb_mesh_res_id_); aabb_mesh != nullptr)
 				{
 					aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
 				}
@@ -122,7 +122,7 @@ void InGameState::display()
 			if(render_info.draw_)
 			{
 				shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-				resource::get_mesh(render_info.mesh_id_)->render();
+				resource::get_mesh(render_info.mesh_res_id_)->render();
 			}
 		}
 	}
@@ -139,7 +139,7 @@ void InGameState::display()
 	float div = std::clamp(float(SDL_GetTicks()) / float(then), 0.0f, 1.0f);
 	resource::bind_shader("Color");
 	resource::get_currently_bound_shader()->set_uniform_1f("alpha_", alpha); //TODO : utiliser la valeur retournée par bind_shader() à la place de get_currently_bound_shader()
-	resource::get_mesh(mesh_id_)->render();
+	resource::get_mesh(mesh_res_id_)->render();
 	alpha = utils::lerp(0.0f, 1.0f, div);
 	glDisable(GL_BLEND);
 	glEnable(GL_DEPTH_TEST);*/

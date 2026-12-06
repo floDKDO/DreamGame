@@ -14,7 +14,7 @@ constexpr int info_log_size_ = 512;
 }
 
 ShaderProgram::ShaderProgram(std::string_view shader_program_name, std::vector<std::string> shader_paths)
-	: shader_program_id_(glCreateProgram()), shader_program_name_(shader_program_name)
+	: shader_program_gl_id_(glCreateProgram()), shader_program_name_(shader_program_name)
 {
 	for(const std::string& shader_path : shader_paths)
 	{
@@ -33,9 +33,9 @@ ShaderProgram::ShaderProgram(std::string_view shader_program_name, std::vector<s
 }
 
 ShaderProgram::ShaderProgram(ShaderProgram&& shader_program)
-	: shader_program_id_(shader_program.shader_program_id_), shader_program_name_(shader_program.shader_program_name_), shaders_(shader_program.shaders_)
+	: shader_program_gl_id_(shader_program.shader_program_gl_id_), shader_program_name_(shader_program.shader_program_name_), shaders_(shader_program.shaders_)
 {
-	shader_program.shader_program_id_ = 0; // void glDeleteProgram(GLuint program); -> "A value of 0 for program will be silently ignored."
+	shader_program.shader_program_gl_id_ = 0; // void glDeleteProgram(GLuint program); -> "A value of 0 for program will be silently ignored."
 }
 
 ShaderProgram& ShaderProgram::operator=(ShaderProgram&& shader_program)
@@ -45,19 +45,19 @@ ShaderProgram& ShaderProgram::operator=(ShaderProgram&& shader_program)
 		return *this;
 	}
 
-	if(glIsProgram(shader_program_id_) == GL_TRUE)
+	if(glIsProgram(shader_program_gl_id_) == GL_TRUE)
 	{
-		glDeleteProgram(shader_program_id_);
+		glDeleteProgram(shader_program_gl_id_);
 	}
 
-	shader_program_id_ = shader_program.shader_program_id_;
-	shader_program.shader_program_id_ = 0; // void glDeleteProgram(GLuint program); -> "A value of 0 for program will be silently ignored."
+	shader_program_gl_id_ = shader_program.shader_program_gl_id_;
+	shader_program.shader_program_gl_id_ = 0; // void glDeleteProgram(GLuint program); -> "A value of 0 for program will be silently ignored."
 	return *this;
 }
 
 ShaderProgram::~ShaderProgram()
 {
-	glDeleteProgram(shader_program_id_);
+	glDeleteProgram(shader_program_gl_id_);
 }
 
 void ShaderProgram::create_shader(GLenum shader_type, std::string_view shader_path)
@@ -85,16 +85,16 @@ void ShaderProgram::link() const
 {
 	for(GLuint shader : shaders_)
 	{
-		glAttachShader(shader_program_id_, shader);
+		glAttachShader(shader_program_gl_id_, shader);
 	}
-	glLinkProgram(shader_program_id_);
+	glLinkProgram(shader_program_gl_id_);
 
 	GLint link_status;
-	glGetProgramiv(shader_program_id_, GL_LINK_STATUS, &link_status);
+	glGetProgramiv(shader_program_gl_id_, GL_LINK_STATUS, &link_status);
 	if(!link_status)
 	{
 		GLchar info_log[info_log_size_];
-		glGetProgramInfoLog(shader_program_id_, info_log_size_, nullptr, info_log);
+		glGetProgramInfoLog(shader_program_gl_id_, info_log_size_, nullptr, info_log);
 		logging::log("Shader linker error: " + std::string(info_log), logging::Severity::WARNING);
 	}
 
@@ -109,18 +109,18 @@ std::string ShaderProgram::get_shader_program_name() const
 	return shader_program_name_;
 }
 
-GLuint ShaderProgram::get_shader_program_id() const
+GLuint ShaderProgram::get_shader_program_gl_id() const
 {
-	return shader_program_id_;
+	return shader_program_gl_id_;
 }
 
 void ShaderProgram::use()
 {
-	GLint shader_program_id = 0;
-	glGetIntegerv(GL_CURRENT_PROGRAM, &shader_program_id);
-	if(GLuint(shader_program_id) != shader_program_id_) //ne pas appeler glUseProgram() inutilement
+	GLint shader_program_gl_id = 0;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &shader_program_gl_id);
+	if(GLuint(shader_program_gl_id) != shader_program_gl_id_) //ne pas appeler glUseProgram() inutilement
 	{
-		glUseProgram(shader_program_id_);
+		glUseProgram(shader_program_gl_id_);
 	}
 }
 
@@ -130,7 +130,7 @@ void ShaderProgram::insert_uniform(const GLchar* name)
 	if(!uniforms_.count(name_str))
 	{
 		GLint location;
-		if((location = glGetUniformLocation(shader_program_id_, name)) == -1) //ne nécessite pas que le shader program soit actif pour fonctionner => pas besoin que glUseProgram() ait été appelé auparavant
+		if((location = glGetUniformLocation(shader_program_gl_id_, name)) == -1) //ne nécessite pas que le shader program soit actif pour fonctionner => pas besoin que glUseProgram() ait été appelé auparavant
 		{
 			logging::log("The requested uniform variable (" + std::string(name) + ") does not exist in the shader program " + shader_program_name_ + "!", logging::Severity::WARNING);
 		}

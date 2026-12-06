@@ -12,8 +12,8 @@ class Renderable
 		{
 			std::string name_;
 			glm::mat4 model_matrix_ = glm::mat4(1.0f);
-			std::size_t mesh_id_ = constants::undefined_resource_id_;
-			std::size_t aabb_mesh_id_ = constants::undefined_resource_id_;
+			std::size_t mesh_res_id_ = constants::undef_res_id_;
+			std::size_t aabb_mesh_res_id_ = constants::undef_res_id_;
 			bool draw_ = true;
 		};
 

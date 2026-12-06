@@ -10,7 +10,7 @@ struct TextureInfo
 {
 	bool should_have_mipmaps_ = true;
 	GLenum target_ = GL_TEXTURE_2D;
-	GLuint id_ = 0; //id retourné par la fonction glCreateTextures()
+	GLuint gl_id_ = 0; //valeur retournée par la fonction glCreateTextures()
 	GLuint texture_unit_ = 0;
 };
 

@@ -10,7 +10,7 @@ class Mesh
 		{
 			std::vector<GLushort> ebo_values_;
 			Vertices vertices_;
-			std::vector<std::size_t> texture_ids_ = {};
+			std::vector<std::size_t> texture_res_ids_ = {};
 			GLenum render_mode_ = GL_TRIANGLES;
 		};
 
@@ -25,7 +25,7 @@ class Mesh
 			}
 		};
 
-		Mesh(const Id& mesh_id, const Info& mesh_info);
+		Mesh(const Id& mesh_res_id, const Info& mesh_info);
 		Mesh(const Mesh&) = delete;
 		Mesh(Mesh&& mesh);
 		Mesh& operator=(const Mesh&) = delete;
@@ -54,16 +54,16 @@ class Mesh
 		void set_cubemap_content(Texture* texture) const;
 		void create_textures();
 
-		Id mesh_id_;
+		Id mesh_res_id_;
 		Info mesh_info_;
-		GLuint ebo_, vbo_, vao_;
+		GLuint ebo_gl_id_, vbo_gl_id_, vao_gl_id_;
 };
 
 template <>
 struct std::hash<Mesh::Id>
 {
-	std::size_t operator()(const Mesh::Id& mesh_id) const
+	std::size_t operator()(const Mesh::Id& mesh_res_id) const
 	{
-		return (std::hash<std::string>()(mesh_id.file_name_) ^ (std::hash<int32_t>()(mesh_id.mesh_file_index_) << 1));
+		return (std::hash<std::string>()(mesh_res_id.file_name_) ^ (std::hash<int32_t>()(mesh_res_id.mesh_file_index_) << 1));
 	}
 };

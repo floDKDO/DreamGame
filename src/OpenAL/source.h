@@ -22,8 +22,8 @@ class Source
 			glm::vec3 position_ = glm::vec3(0.0f);
 		};
 
-		Source(std::size_t buffer_id, bool loop);
-		Source(std::size_t buffer_id, glm::vec3 position, bool loop);
+		Source(std::size_t buffer_al_id, bool loop);
+		Source(std::size_t buffer_al_id, glm::vec3 position, bool loop);
 		Source(const Source&) = delete;
 		Source(Source&& source);
 		Source& operator=(const Source&) = delete;
@@ -44,8 +44,8 @@ class Source
 	private:
 		void init();
 
-		ALuint id_;
-		std::size_t buffer_id_;
+		ALuint al_id_;
+		std::size_t buffer_al_id_;
 		Properties properties_;
 		ALsizei size_;
 };

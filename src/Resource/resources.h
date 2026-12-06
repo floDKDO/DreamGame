@@ -7,8 +7,8 @@
 template <typename Tid, typename Tres>
 class Resources;
 
-//"hack" pour rendre la variable "global_id_" commune à toutes les instances de la class template "Resources" mais sans pour autant la rendre globale à tout le code
-struct GlobalId
+//"hack" pour rendre la variable "global_res_id_" commune à toutes les instances de la class template "Resources" mais sans pour autant la rendre globale à tout le code
+struct GlobalResId
 {
 	template <typename Tid, typename Tres>
 	friend class Resources;
@@ -16,11 +16,11 @@ struct GlobalId
 	public:
 		static std::size_t get()
 		{
-			return global_id_;
+			return global_res_id_;
 		}
 
 	private:
-		inline static std::size_t global_id_ = 0ULL;
+		inline static std::size_t global_res_id_ = 0ULL;
 };
 
 template <typename Tid, typename Tres>
@@ -40,20 +40,20 @@ class Resources
 						return key;
 					}
 				}
-				return constants::undefined_resource_id_;
+				return constants::undef_res_id_;
 			}
 			else
 			{
-				ids_.insert({GlobalId::global_id_, resource_id});
-				return GlobalId::global_id_++;
+				ids_.insert({GlobalResId::global_res_id_, resource_id});
+				return GlobalResId::global_res_id_++;
 			}
 		}
 
-		Tres* get_resource(std::size_t id)
+		Tres* get_resource(std::size_t res_id)
 		{
-			if(ids_.count(id))
+			if(ids_.count(res_id))
 			{
-				if(Tid resource_id = ids_.at(id); resources_.count(resource_id))
+				if(Tid resource_id = ids_.at(res_id); resources_.count(resource_id))
 				{
 					return &resources_.at(resource_id);
 				}
@@ -90,22 +90,22 @@ class Resources<std::size_t, Tres>
 	public:
 		std::size_t insert_resource(Tres&& resource)
 		{
-			auto p = resources_.insert(std::make_pair(GlobalId::global_id_, std::move(resource)));
+			auto p = resources_.insert(std::make_pair(GlobalResId::global_res_id_, std::move(resource)));
 			if(!p.second)
 			{
 				return (p.first)->first; //retourner la clef déjà existante
 			}
 			else
 			{
-				return GlobalId::global_id_++;
+				return GlobalResId::global_res_id_++;
 			}
 		}
 
-		Tres* get_resource(std::size_t id)
+		Tres* get_resource(std::size_t res_id)
 		{
-			if(resources_.count(id))
+			if(resources_.count(res_id))
 			{
-				return &resources_.at(id);
+				return &resources_.at(res_id);
 			}
 			else
 			{

@@ -19,7 +19,7 @@ class Node : public Renderable
 		{
 			Transform transform_;
 			glm::mat4 parent_matrix_;
-			std::size_t mesh_id_ = constants::undefined_resource_id_;
+			std::size_t mesh_res_id_ = constants::undef_res_id_;
 			AABBInfo aabb_info_;
 			bool is_empty_node_ = false; //<=> empty node sur Blender (le noeud n'a pas de mesh ni d'AABB)
 		};

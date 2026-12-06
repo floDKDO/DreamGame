@@ -19,7 +19,7 @@ class ShaderProgram
 		~ShaderProgram();
 
 		std::string get_shader_program_name() const;
-		GLuint get_shader_program_id() const;
+		GLuint get_shader_program_gl_id() const;
 		void use();
 
 		void insert_uniform(const GLchar* name);
@@ -34,7 +34,7 @@ class ShaderProgram
 		void create_shader(GLenum shader_type, std::string_view shader_path);
 		void link() const;
 
-		GLuint shader_program_id_;
+		GLuint shader_program_gl_id_;
 		std::string shader_program_name_;
 		std::vector<GLuint> shaders_;
 		std::unordered_map<std::string, GLint> uniforms_;

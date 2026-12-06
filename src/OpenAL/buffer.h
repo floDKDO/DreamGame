@@ -18,12 +18,12 @@ class Buffer
 		Buffer& operator=(Buffer&& buffer);
 		~Buffer();
 
-		ALuint get_id() const;
+		ALuint get_al_id() const;
 		void destroy() const;
 
 	private:
 		sdl::WAVBuffer wav_buffer_;
-		ALuint id_;
+		ALuint al_id_;
 		ALsizei size_;
 };
 

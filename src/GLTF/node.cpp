@@ -11,7 +11,7 @@ namespace gltf
 Node::Node(std::string_view name, const Info& node_info)
 	: node_info_(node_info)
 {
-	render_info_ = Renderable::RenderInfo{std::string(name), compute_model_matrix(), node_info_.mesh_id_, node_info_.aabb_info_.mesh_id_, true};
+	render_info_ = Renderable::RenderInfo{std::string(name), compute_model_matrix(), node_info_.mesh_res_id_, node_info_.aabb_info_.mesh_res_id_, true};
 }
 
 glm::mat4 Node::compute_model_matrix() const
@@ -50,14 +50,14 @@ void Node::render() const
 {
 	if(!node_info_.is_empty_node_)
 	{
-		if(const Mesh* mesh = resource::get_mesh(node_info_.mesh_id_); mesh != nullptr)
+		if(const Mesh* mesh = resource::get_mesh(node_info_.mesh_res_id_); mesh != nullptr)
 		{
 			mesh->render();
 		}
 
-		if(node_info_.aabb_info_.mesh_id_ != constants::undefined_resource_id_)
+		if(node_info_.aabb_info_.mesh_res_id_ != constants::undef_res_id_)
 		{
-			if(const Mesh* aabb_mesh = resource::get_aabb_mesh(node_info_.aabb_info_.mesh_id_); aabb_mesh != nullptr)
+			if(const Mesh* aabb_mesh = resource::get_aabb_mesh(node_info_.aabb_info_.mesh_res_id_); aabb_mesh != nullptr)
 			{
 				aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
 			}

@@ -7,16 +7,16 @@
 
 Text::Text(std::string_view text, glm::vec4 color, int wrap_length)
 	: is_wrapped_(wrap_length == 0 ? false : true), wrap_length_(wrap_length), quality_(Quality::SOLID),
-	font_id_(resource::add_font(constants::default_text_font_)), surface_(), text_(text)
+	font_res_id_(resource::add_font(constants::default_text_font_)), surface_(), text_(text)
 {
 	init_surface_from_text();
 	transform_2d_.size_ = glm::vec2(surface_.get_width(), surface_.get_height());
-	render_info_ = Renderable::RenderInfo{"Text: " + std::string(text), utils::get_2d_model_matrix(transform_2d_), resource::add_2d_text(text, surface_, color), constants::undefined_resource_id_, true};
+	render_info_ = Renderable::RenderInfo{"Text: " + std::string(text), utils::get_2d_model_matrix(transform_2d_), resource::add_2d_text(text, surface_, color), constants::undef_res_id_, true};
 }
 
 void Text::init_surface_from_text()
 {
-	if(sdl::Font* font = resource::get_font(font_id_); font != nullptr) //N'est normalement pas NULL
+	if(sdl::Font* font = resource::get_font(font_res_id_); font != nullptr) //N'est normalement pas NULL
 	{
 		//la valeur "{255, 255, 255, 255}" n'est pas hardcodée : elle est nécessaire pour que la multiplication via l'attribut couleur des vertices fonctionne
 		if(quality_ == Quality::SOLID)
@@ -48,7 +48,7 @@ void Text::recreate_text()
 {
 	init_surface_from_text();
 	transform_2d_.size_ = glm::vec2(surface_.get_width(), surface_.get_height());
-	resource::get_mesh(render_info_.mesh_id_)->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
+	resource::get_mesh(render_info_.mesh_res_id_)->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
 	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
@@ -61,7 +61,7 @@ void Text::set_position(glm::vec2 position)
 
 void Text::set_font_size(float font_size)
 {
-	font_id_ = resource::add_font(constants::default_text_font_, font_size);
+	font_res_id_ = resource::add_font(constants::default_text_font_, font_size);
 	recreate_text();
 }
 
@@ -87,7 +87,7 @@ void Text::render() const
 {
 	/*if(!text_.empty())
 	{
-		if(const Mesh* mesh = resource::get_mesh(render_info_.mesh_id_); mesh != nullptr)
+		if(const Mesh* mesh = resource::get_mesh(render_info_.mesh_res_id_); mesh != nullptr)
 		{
 			if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
 			{

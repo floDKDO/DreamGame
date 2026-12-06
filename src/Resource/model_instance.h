@@ -15,10 +15,10 @@ class ModelInstance
 			std::string ambient_sound_path_;
 		};
 
-		ModelInstance(std::size_t model_id, Info model_info);
+		ModelInstance(std::size_t model_res_id, Info model_info);
 
 		glm::mat4 get_model_matrix() const;
-		std::size_t get_model_id() const;
+		std::size_t get_model_res_id() const;
 		const glm::vec3& get_position() const; //retourne une référence car la position est utilisée en tant que membre (const ref) dans la classe Camera
 		std::string get_name() const; //get name of root_node_
 
@@ -37,6 +37,6 @@ class ModelInstance
 	private:
 		Info model_info_;
 		glm::mat4 model_matrix_;
-		std::size_t model_id_;
-		std::size_t ambient_sound_id_;
+		std::size_t model_res_id_;
+		std::size_t ambient_sound_res_id_;
 };

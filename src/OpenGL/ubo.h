@@ -15,10 +15,10 @@ class UBO
 		template <typename T>
 		void set_uniform_variable(T var, GLintptr offset)
 		{
-			glNamedBufferSubData(id_, offset, sizeof(T), glm::value_ptr(var));
+			glNamedBufferSubData(gl_id_, offset, sizeof(T), glm::value_ptr(var));
 		}
 
 	private:
-		GLuint id_;
+		GLuint gl_id_;
 		GLuint binding_point_index_;
 };

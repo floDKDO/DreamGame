@@ -304,8 +304,8 @@ std::unique_ptr<gltf::Node> get_node(std::string_view path, glm::mat4 parent_mat
 
 	bool is_empty_node = node_tg3.children_count >= 1 && node_tg3.mesh == -1;
 	std::unique_ptr<gltf::Node> node = std::make_unique<gltf::Node>(std::string_view(node_name), gltf::Node::Info{get_transform(node_tg3), parent_matrix,
-		is_empty_node ? constants::undefined_resource_id_ : get_mesh(path, model_tg3, node_tg3),
-		is_empty_node ? AABBInfo{constants::undefined_resource_id_, std::nullopt} : get_aabb(path, model_tg3, node_tg3)}
+		is_empty_node ? constants::undef_res_id_ : get_mesh(path, model_tg3, node_tg3),
+		is_empty_node ? AABBInfo{constants::undef_res_id_, std::nullopt} : get_aabb(path, model_tg3, node_tg3)}
 	);
 
 	if(is_empty_node)
@@ -414,7 +414,7 @@ Transform get_transform(const tg3_node& node_tg3)
 std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg3_node& node_tg3)
 {
 	int32_t mesh_index = node_tg3.mesh;
-	std::size_t id = constants::undefined_resource_id_;
+	std::size_t res_id = constants::undef_res_id_;
 	if(mesh_index != -1)
 	{
 		tg3_mesh mesh_tg3 = model_tg3.meshes[mesh_index];
@@ -428,18 +428,18 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		Vertices vertices = get_vertices(model_tg3, primitive_tg3);
 		if(model_tg3.textures_count > 0)
 		{
-			std::vector<std::size_t> texture_ids = get_textures(model_tg3);
-			id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_ids, GLenum(primitive_tg3.mode)}, mesh_index);
+			std::vector<std::size_t> texture_res_ids = get_textures(model_tg3);
+			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_ids, GLenum(primitive_tg3.mode)}, mesh_index);
 		}
 		else
 		{
-			id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, {}, GLenum(primitive_tg3.mode)}, mesh_index);
+			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, {}, GLenum(primitive_tg3.mode)}, mesh_index);
 		}
-		return id;
+		return res_id;
 	}
 	std::string node_name = (node_tg3.name.len > 0) ? std::string(node_tg3.name.data) : "";
 	logging::log("get_mesh(): the node \"" + node_name + "\" does not have a mesh", logging::Severity::NOTICE);
-	return id; //cas où le node ne possède pas de mesh
+	return res_id; //cas où le node ne possède pas de mesh
 }
 
 std::size_t get_aabb_mesh(std::string_view file_name, Mesh::Info mesh_info, int32_t mesh_index)
@@ -525,19 +525,19 @@ AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_n
 		};
 		glm::vec3 min_values = get_min_values(model_tg3, primitive_tg3);
 		glm::vec3 max_values = get_max_values(model_tg3, primitive_tg3);
-		std::size_t id = get_aabb_mesh(path, Mesh::Info{ebo_values, vertices, {}, GLenum(primitive_tg3.mode)}, mesh_index);
+		std::size_t res_id = get_aabb_mesh(path, Mesh::Info{ebo_values, vertices, {}, GLenum(primitive_tg3.mode)}, mesh_index);
 
 		//un AABB n'a pas de texture
-		return {id, AABB(min_values, max_values)};
+		return {res_id, AABB(min_values, max_values)};
 	}
 	std::string node_name = (node_tg3.name.len > 0) ? std::string(node_tg3.name.data) : "";
 	logging::log("get_aabb() returned std::nullopt (the node \"" + node_name + "\" does not have a AABB)", logging::Severity::NOTICE);
-	return {constants::undefined_resource_id_, std::nullopt}; //cas où le node ne possède pas de aabb
+	return {constants::undef_res_id_, std::nullopt}; //cas où le node ne possède pas de aabb
 }
 
 std::vector<std::size_t> get_textures(const tg3_model& model_tg3)
 {
-	std::vector<std::size_t> texture_ids;
+	std::vector<std::size_t> texture_res_ids;
 	for(uint32_t i = 0; i < model_tg3.textures_count; ++i)
 	{
 		tg3_texture texture_tg3 = model_tg3.textures[i];
@@ -595,9 +595,9 @@ std::vector<std::size_t> get_textures(const tg3_model& model_tg3)
 		mesh_texture.sampling_params_.wrap_s_ = sampler_tg3.wrap_s;
 		mesh_texture.sampling_params_.wrap_t_ = sampler_tg3.wrap_t;
 
-		texture_ids.push_back(resource::add_texture(std::move(mesh_texture)));
+		texture_res_ids.push_back(resource::add_texture(std::move(mesh_texture)));
 	}
-	return texture_ids;
+	return texture_res_ids;
 }
 
 std::vector<GLushort> get_ebo_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)

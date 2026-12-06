@@ -35,7 +35,7 @@ class Text : public Renderable
 		bool is_wrapped_;
 		int wrap_length_;
 		Quality quality_;
-		std::size_t font_id_;
+		std::size_t font_res_id_;
 		sdl::Surface surface_;
 		std::string text_;
 };

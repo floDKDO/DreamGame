@@ -22,9 +22,9 @@ Resources<std::size_t, ModelInstance> model_instances_; //instances de modèles g
 Resources<std::string, gltf::Model> models_; //modèles glTF (rempli par la méthode load_gltf_file() de gltf_loader.cpp)
 
 //Ces méthodes sont placées là (donc pas dans le header) car elles sont utilisées uniquement dans ce fichier .cpp
-ShaderProgram* get_shader(std::size_t id);
+ShaderProgram* get_shader(std::size_t res_id);
 ShaderProgram* get_shader(std::string_view name);
-std::size_t get_id_from_font_id(sdl::Font::Id font_id);
+std::size_t get_res_id_from_font_id(sdl::Font::Id font_id);
 
 
 void destroy_all_resources()
@@ -64,21 +64,21 @@ std::size_t add_texture(Texture&& texture)
 			//Comme les images "embedded glTF" n'ont pas de path, la clef étant "", elle ne serait pas unique pour plusieurs images sans path
 			//Pour assurer que chacune de ces images aient un path fictif unique, je lui ajoute la valeur du compteur global (incrémenté à chaque ajout) => le path n'étant pas consulté donc la valeur de cette clef n'a aucune importance
 			//De toute façon, pour ce type d'image, aucune vérification n'est effectuée : elles sont ajoutées dans tous les cas dans textures_
-			texture_key = "Empty path " + std::to_string(GlobalId::get());
+			texture_key = "Empty path " + std::to_string(GlobalResId::get());
 		}
 	}
 	else if(std::holds_alternative<TextTexture>(texture.specific_info_))
 	{
 		//Idem ici pour les textures de type "text"
-		texture_key = "Text " + std::to_string(GlobalId::get());
+		texture_key = "Text " + std::to_string(GlobalResId::get());
 	}
 
 	return textures_.insert_resource(texture_key, std::move(texture));
 }
 
-Texture* get_texture(std::size_t id)
+Texture* get_texture(std::size_t res_id)
 {
-	return textures_.get_resource(id);
+	return textures_.get_resource(res_id);
 }
 
 std::size_t add_al_buffer(std::string_view path)
@@ -86,9 +86,9 @@ std::size_t add_al_buffer(std::string_view path)
 	return al_buffers_.insert_resource(std::string(path), al::Buffer(path));
 }
 
-al::Buffer* get_al_buffer(std::size_t id)
+al::Buffer* get_al_buffer(std::size_t res_id)
 {
-	return al_buffers_.get_resource(id);
+	return al_buffers_.get_resource(res_id);
 }
 
 std::size_t add_al_source(std::string_view path, bool loop)
@@ -98,13 +98,13 @@ std::size_t add_al_source(std::string_view path, bool loop)
 
 std::size_t add_al_source(std::string_view path, glm::vec3 position, bool loop)
 {
-	std::size_t al_buffer_id = add_al_buffer(path);
-	return al_sources_.insert_resource(al::Source(al_buffer_id, position, loop));
+	std::size_t buffer_al_id = add_al_buffer(path);
+	return al_sources_.insert_resource(al::Source(buffer_al_id, position, loop));
 }
 
-al::Source* get_al_source(std::size_t id)
+al::Source* get_al_source(std::size_t res_id)
 {
-	return al_sources_.get_resource(id);
+	return al_sources_.get_resource(res_id);
 }
 
 std::size_t add_2d_text(std::string_view text, const sdl::Surface& surface, glm::vec4 color)
@@ -113,8 +113,8 @@ std::size_t add_2d_text(std::string_view text, const sdl::Surface& surface, glm:
 	int height = text.empty() ? 0 : surface.get_height();
 
 	Texture texture{TextureInfo{false}, SamplingParameters{}, width, height, 4, text.empty() ? TextTexture{} : TextTexture{surface.get_pixels()}};
-	std::size_t texture_id = add_texture(std::move(texture));
-	return add_mesh(text, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(color), {texture_id}, GL_TRIANGLES});
+	std::size_t texture_res_id = add_texture(std::move(texture));
+	return add_mesh(text, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(color), {texture_res_id}, GL_TRIANGLES});
 }
 
 std::size_t add_2d_image(std::string_view path)
@@ -125,8 +125,8 @@ std::size_t add_2d_image(std::string_view path)
 	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, texture.original_width_, texture.original_height_, texture.original_channels_);
 	texture.specific_info_ = image_texture;
 
-	std::size_t texture_id = add_texture(std::move(texture));
-	return add_mesh(path, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(), {texture_id}, GL_TRIANGLES});
+	std::size_t texture_res_id = add_texture(std::move(texture));
+	return add_mesh(path, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(), {texture_res_id}, GL_TRIANGLES});
 }
 
 std::size_t add_cubemap(std::string_view directory_path)
@@ -169,13 +169,13 @@ std::size_t add_cubemap(std::string_view directory_path)
 	cubemap_texture.top_ = image_texture_top;
 
 	Texture texture{TextureInfo{true, GL_TEXTURE_CUBE_MAP}, sampling_parameters, width, height, channels, cubemap_texture};
-	std::size_t texture_id = add_texture(std::move(texture));
-	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), {texture_id}, GL_TRIANGLES});
+	std::size_t texture_res_id = add_texture(std::move(texture));
+	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), {texture_res_id}, GL_TRIANGLES});
 }
 
-Mesh* get_mesh(std::size_t id)
+Mesh* get_mesh(std::size_t res_id)
 {
-	return meshes_.get_resource(id);
+	return meshes_.get_resource(res_id);
 }
 
 std::size_t add_mesh(std::string_view file_name, Mesh::Info mesh_info, int32_t mesh_index)
@@ -186,7 +186,7 @@ std::size_t add_mesh(std::string_view file_name, Mesh::Info mesh_info, int32_t m
 
 std::size_t add_mesh(Mesh::Info mesh_info, int32_t mesh_index)
 {
-	Mesh::Id mesh_id{std::string("Empty path " + std::to_string(GlobalId::get())), mesh_index};
+	Mesh::Id mesh_id{std::string("Empty path " + std::to_string(GlobalResId::get())), mesh_index};
 	return meshes_.insert_resource(mesh_id, Mesh(mesh_id, mesh_info));
 }
 
@@ -196,25 +196,25 @@ std::size_t add_aabb_mesh(std::string_view file_name, Mesh::Info mesh_info, int3
 	return aabb_meshes_.insert_resource(mesh_id, Mesh(mesh_id, mesh_info));
 }
 
-Mesh* get_aabb_mesh(std::size_t id)
+Mesh* get_aabb_mesh(std::size_t res_id)
 {
-	return aabb_meshes_.get_resource(id);
+	return aabb_meshes_.get_resource(res_id);
 }
 
 std::size_t add_model_instance(ModelInstance::Info model_info)
 {
-	std::size_t model_id = models_.insert_resource(model_info.path_, gltf::load_gltf_file(model_info.path_));
-	return model_instances_.insert_resource(ModelInstance(model_id, model_info));
+	std::size_t model_res_id = models_.insert_resource(model_info.path_, gltf::load_gltf_file(model_info.path_));
+	return model_instances_.insert_resource(ModelInstance(model_res_id, model_info));
 }
 
-gltf::Model* get_model(std::size_t id)
+gltf::Model* get_model(std::size_t res_id)
 {
-	return models_.get_resource(id);
+	return models_.get_resource(res_id);
 }
 
-ModelInstance* get_model_instance(std::size_t id)
+ModelInstance* get_model_instance(std::size_t res_id)
 {
-	return model_instances_.get_resource(id);
+	return model_instances_.get_resource(res_id);
 }
 
 std::unordered_map<std::size_t, ModelInstance>& get_all_model_instances()
@@ -227,9 +227,9 @@ std::size_t add_shader(std::string_view name, std::vector<std::string> shader_pa
 	return shader_programs_.insert_resource(std::string(name), ShaderProgram(name, shader_paths));
 }
 
-ShaderProgram* bind_shader(std::size_t id)
+ShaderProgram* bind_shader(std::size_t res_id)
 {
-	ShaderProgram* shader_program = get_shader(id);
+	ShaderProgram* shader_program = get_shader(res_id);
 	shader_program->use();
 	return shader_program;
 }
@@ -241,9 +241,9 @@ ShaderProgram* bind_shader(std::string_view name)
 	return shader_program;
 }
 
-ShaderProgram* get_shader(std::size_t id)
+ShaderProgram* get_shader(std::size_t res_id)
 {
-	return shader_programs_.get_resource(id);
+	return shader_programs_.get_resource(res_id);
 }
 
 ShaderProgram* get_shader(std::string_view name)
@@ -262,12 +262,12 @@ ShaderProgram* get_shader(std::string_view name)
 
 ShaderProgram* get_currently_bound_shader()
 {
-	GLint shader_program_id = 0;
-	glGetIntegerv(GL_CURRENT_PROGRAM, &shader_program_id);
+	GLint shader_program_gl_id = 0;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &shader_program_gl_id);
 
 	for(auto& [shader_program_name, shader_program] : shader_programs_.get_all_resources())
 	{
-		if(shader_program.get_shader_program_id() == GLuint(shader_program_id))
+		if(shader_program.get_shader_program_gl_id() == GLuint(shader_program_gl_id))
 		{
 			return &shader_program;
 		}
@@ -276,7 +276,7 @@ ShaderProgram* get_currently_bound_shader()
 	return nullptr;
 }
 
-std::size_t get_id_from_font_id(sdl::Font::Id font_id)
+std::size_t get_res_id_from_font_id(sdl::Font::Id font_id)
 {
 	for(auto& [res_id, res_font_id] : fonts_.get_all_ids())
 	{
@@ -285,7 +285,7 @@ std::size_t get_id_from_font_id(sdl::Font::Id font_id)
 			return res_id;
 		}
 	}
-	return constants::undefined_resource_id_;
+	return constants::undef_res_id_;
 }
 
 std::size_t add_font(std::string_view font_path, float font_size)
@@ -301,7 +301,7 @@ std::size_t add_font(std::string_view font_path, float font_size)
 			}
 			else
 			{
-				return get_id_from_font_id(font_id);
+				return get_res_id_from_font_id(font_id);
 			}
 		}
 	}
@@ -309,9 +309,9 @@ std::size_t add_font(std::string_view font_path, float font_size)
 	return fonts_.insert_resource(font_id, sdl::Font(font_path, font_size));
 }
 
-sdl::Font* get_font(std::size_t id)
+sdl::Font* get_font(std::size_t res_id)
 {
-	return fonts_.get_resource(id);
+	return fonts_.get_resource(res_id);
 }
 
 }
