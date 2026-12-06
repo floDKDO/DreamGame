@@ -24,18 +24,10 @@ class InGameState : public State
 		void update([[maybe_unused]] float delta_time) override;
 
 	private:
-		struct RenderInfo
-		{
-			std::string node_name_;
-			glm::mat4 model_matrix_;
-			Mesh* mesh_;
-			Mesh* aabb_mesh_;
-		};
-
 		struct RenderQueue
 		{
-			std::vector<RenderInfo> render_queue_phong_;
-			std::vector<RenderInfo> render_queue_2d_;
+			std::vector<Renderable::RenderInfo> render_queue_phong_;
+			std::vector<Renderable::RenderInfo> render_queue_2d_;
 		};
 
 		void build_render_queue();

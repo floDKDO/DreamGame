@@ -1,13 +1,14 @@
 #pragma once
 
 #include "RAII_SDL3/surface.h"
+#include "renderable.h"
 
 #include <glm/vec2.hpp>
 #include <glm/mat4x4.hpp>
 #include <string>
 #include <string_view>
 
-class Text
+class Text : public Renderable
 {
 	public:
 		enum class Quality
@@ -18,6 +19,8 @@ class Text
 
 		explicit Text(std::string_view text, glm::vec4 color = glm::vec4(1.0f), int wrap_length = 0);
 
+		RenderInfo get_render_info() const override;
+
 		void set_position(glm::vec2 position);
 		void set_font_size(float font_size);
 		void set_angle(float angle);
@@ -26,6 +29,8 @@ class Text
 		void render() const;
 		glm::mat4 get_model_matrix() const;
 		std::size_t get_mesh_id() const;
+
+		bool draw_; //TODO : dupliqué avec Renderable::RenderInfo::draw_ et ne doit pas être public
 
 	private:
 		void init_surface_from_text();

@@ -12,6 +12,11 @@ Node::Node(std::string_view name, const Info& node_info)
 	: name_(name), node_info_(node_info), model_matrix_(compute_model_matrix())
 {}
 
+Renderable::RenderInfo Node::get_render_info() const
+{
+	return Renderable::RenderInfo{name_, get_model_matrix(), resource::get_mesh(node_info_.mesh_id_), resource::get_aabb_mesh(node_info_.aabb_info_.mesh_id_), true}; //TODO : hardcodé
+}
+
 glm::mat4 Node::compute_model_matrix() const
 {
 	glm::mat4 model_matrix = utils::get_model_matrix(node_info_.transform_, node_info_.parent_matrix_);

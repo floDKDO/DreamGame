@@ -7,11 +7,16 @@
 Text::Text(std::string_view text, glm::vec4 color, int wrap_length)
 	: is_wrapped_(wrap_length == 0 ? false : true), wrap_length_(wrap_length), quality_(Quality::SOLID),
 	font_id_(resource::add_font(constants::default_text_font_)),
-	surface_(), text_(text), position_(glm::vec2(0.0f)), angle_(0.0f)
+	surface_(), text_(text), position_(glm::vec2(0.0f)), angle_(0.0f), draw_(true)
 {
 	init_surface_from_text();
 	size_ = glm::vec2(surface_.get_width(), surface_.get_height());
 	mesh_id_ = resource::add_2d_text(text, surface_, color);
+}
+
+Renderable::RenderInfo Text::get_render_info() const
+{
+	return Renderable::RenderInfo{"text", get_model_matrix(), resource::get_mesh(mesh_id_), nullptr, draw_}; //TODO : nom hardcodé
 }
 
 void Text::init_surface_from_text()

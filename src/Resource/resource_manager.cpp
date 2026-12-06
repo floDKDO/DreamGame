@@ -18,11 +18,8 @@ Resources<sdl::Font::Id, sdl::Font> fonts_;
 Resources<std::string, Texture> textures_; //si la texture possède un path, sa clef est le path. Si la texture est au format embedded glTF, toujours l'insérer cas peu commun et pas vraiment possible d'identifer de manière unique ce type de texture sans lire tout leur contenu)
 Resources<std::string, al::Buffer> al_buffers_;
 Resources<std::size_t, al::Source> al_sources_; //template specialization (voir "resources.h")
-
-//
-Resources<std::size_t, ModelInstance> model_instances_; //instance d'un modèle glTF, chacun avec sa propre transformation. Template specialization (voir "resources.h")
+Resources<std::size_t, ModelInstance> model_instances_; //instances de modèles glTF, chacun avec sa propre transformation. Template specialization (voir "resources.h")
 Resources<std::string, gltf::Model> models_; //modèles glTF (rempli par la méthode load_gltf_file() de gltf_loader.cpp)
-//
 
 //Ces méthodes sont placées là (donc pas dans le header) car elles sont utilisées uniquement dans ce fichier .cpp
 ShaderProgram* get_shader(std::size_t id);
@@ -44,10 +41,8 @@ void destroy_all_resources()
 	al_sources_.clear();
 	al_buffers_.clear();
 	shader_programs_.clear();
-
 	model_instances_.clear();
 	models_.clear();
-
 	meshes_.clear();
 	aabb_meshes_.clear();
 	fonts_.clear();

@@ -4,14 +4,18 @@
 //#include <glm/gtc/type_ptr.hpp>
 
 Image::Image(std::string_view path)
-	: position_(glm::vec2(0.0f)), angle_(0.0f), mesh_id_(resource::add_2d_image(path))
+	: position_(glm::vec2(0.0f)), angle_(0.0f), mesh_id_(resource::add_2d_image(path)), draw_(true)
 {
 	//std::size_t mesh_id = resource::add_2d_image(path);
 	const Mesh* mesh = resource::get_mesh(mesh_id_);
 	original_texture_width_ = mesh->get_original_texture_width();
 	original_texture_height_ = mesh->get_original_texture_height();
 	size_ = glm::vec2(original_texture_width_, original_texture_height_);
-	//render_info_ = RenderInfo{path, mesh_id, get_model_matrix(), true};
+}
+
+Renderable::RenderInfo Image::get_render_info() const
+{
+	return Renderable::RenderInfo{"image", get_model_matrix(), resource::get_mesh(mesh_id_), nullptr, draw_}; //TODO : nom hardcodé
 }
 
 glm::vec2 Image::get_position() const
@@ -55,11 +59,6 @@ glm::mat4 Image::get_model_matrix() const
 	model_matrix = glm::scale(model_matrix, glm::vec3(size_, 0.0f));
 	return model_matrix;
 }
-
-/*Image::RenderInfo Image::get_render_info() const
-{
-	return render_info_;
-}*/
 
 std::size_t Image::get_mesh_id() const
 {

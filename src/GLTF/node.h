@@ -2,6 +2,7 @@
 
 #include "Collision/aabb_info.h"
 #include "Common/transform.h"
+#include "renderable.h"
 
 #include <string>
 #include <string_view>
@@ -11,7 +12,7 @@
 namespace gltf
 {
 
-class Node
+class Node : public Renderable
 {
 	public:
 		struct Info
@@ -24,6 +25,8 @@ class Node
 		};
 
 		Node(std::string_view name, const Info& node_info);
+
+		RenderInfo get_render_info() const override;
 
 		void render() const; //TODO : à supprimer
 

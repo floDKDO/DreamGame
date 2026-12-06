@@ -87,6 +87,17 @@ void Textbox::render()
 
 void Textbox::update([[maybe_unused]] float delta_time)
 {
+	if(all_dialogues_shown_)
+	{
+		text_.draw_ = false;
+		end_dialogue_indicator_.draw_ = false;
+		textbox_.draw_ = false;
+	}
+	else
+	{
+		end_dialogue_indicator_.draw_ = current_dialogue_info_.dialogue_finished_;
+	}
+
 	Uint64 now = SDL_GetTicks();
 	if(now > last_time_ + time_between_char_)
 	{
