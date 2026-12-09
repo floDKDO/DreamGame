@@ -11,7 +11,7 @@ InGameState::InGameState(const input::InputManager& input_manager, Backend& back
 	test_image_(std::string(constants::images_path_) + "yuri_tea.png"),
 	test_text_("Ceci est un texte de test !"),
 	textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/")
-	//,fbo_(backend, constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
+	,fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
 {
 	std::size_t gizmo_model_res_id = resource::add_model_instance(ModelInstance::Info{"Axis guizmo", std::string(constants::models_path_) + "axis_gizmo.glb"});
 
@@ -22,7 +22,7 @@ InGameState::InGameState(const input::InputManager& input_manager, Backend& back
 	al::Source* music_source = resource::get_al_source(map_music_res_id);
 	music_source->play();*/
 
-	mesh_res_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), {}});
+	mesh_res_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), constants::undef_res_id_}); //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
 }
 
 void InGameState::on_show()
@@ -81,38 +81,64 @@ void InGameState::build_render_queue()
 
 void InGameState::display()
 {
-	//fbo_.bind();
+	fbo_.bind();
 
 	//Skybox pass
-	backend_.depth_write(false); //comme les depth values de la skybox sont sûrement plus petites que celles des modèles, on désactive l'écriture dans le depth buffer (il reste rempli de 1.0 donc les modèles pourront s'afficher)
-	resource::bind_shader("Skybox");
-	//TODO : nom ?
-	Renderable::RenderInfo render_info_skybox{"Skybox", glm::mat4(1.0f), skybox_.get_mesh_res_id(), constants::undef_res_id_, true}; //TODO : pas de model matrix (matrice identité)
-	resource::get_mesh(render_info_skybox.mesh_res_id_)->render();
-	backend_.depth_write(true);
+	if(ShaderProgram* shader_program_skybox = resource::bind_shader("Skybox"); shader_program_skybox != nullptr)
+	{		
+		backend_.depth_write(false); //comme les depth values de la skybox sont sûrement plus petites que celles des modèles, on désactive l'écriture dans le depth buffer (il reste rempli de 1.0 donc les modèles pourront s'afficher)
+
+		//TODO : nom ?
+		Renderable::RenderInfo render_info_skybox{"Skybox", glm::mat4(1.0f), skybox_.get_mesh_res_id(), constants::undef_res_id_, true}; //TODO : pas de model matrix (matrice identité)
+
+		Mesh* skybox_mesh = resource::get_mesh(render_info_skybox.mesh_res_id_);
+		if(Texture* skybox_texture = resource::get_texture(skybox_mesh->get_texture_res_id()); skybox_texture != nullptr)
+		{
+			if(skybox_texture->info_.texture_unit_ > 0)
+			{
+				//logging::log("Only one texture by mesh for now!", logging::Severity::WARNING);
+			}
+			glBindTextureUnit(skybox_texture->info_.texture_unit_, skybox_texture->info_.gl_id_);
+			shader_program_skybox->set_uniform_1i("cubemap_sampler0_", skybox_texture->info_.texture_unit_);
+		}
+		skybox_mesh->render();
+		backend_.depth_write(true);
+	}
 
 	//phong pass
-	glEnable(GL_CULL_FACE);
-	glFrontFace(GL_CCW);
-	glCullFace(GL_BACK);
-	build_render_queue();
 	if(ShaderProgram* shader_program_phong = resource::bind_shader("Phong"); shader_program_phong != nullptr)
 	{
+		glEnable(GL_CULL_FACE);
+		glFrontFace(GL_CCW);
+		glCullFace(GL_BACK);
+		build_render_queue();
+
 		shader_program_phong->set_uniform_3f("view_position_", camera_.get_camera_position());
 		for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_phong_)
 		{
 			if(render_info.draw_)
 			{
 				shader_program_phong->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-				resource::get_mesh(render_info.mesh_res_id_)->render();
+				Mesh* phong_mesh = resource::get_mesh(render_info.mesh_res_id_);
+				if(Texture* phong_texture = resource::get_texture(phong_mesh->get_texture_res_id()); phong_texture != nullptr)
+				{
+					if(phong_texture->info_.texture_unit_ > 0)
+					{
+						//logging::log("Only one texture by mesh for now!", logging::Severity::WARNING);
+					}
+					glBindTextureUnit(phong_texture->info_.texture_unit_, phong_texture->info_.gl_id_);
+					shader_program_phong->set_uniform_1i("texture_sampler0_", phong_texture->info_.texture_unit_);
+				}
+				phong_mesh->render();
+
 				if(Mesh* aabb_mesh = resource::get_aabb_mesh(render_info.aabb_mesh_res_id_); aabb_mesh != nullptr)
 				{
 					aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
 				}
 			}
 		}
+		glDisable(GL_CULL_FACE);
 	}
-	glDisable(GL_CULL_FACE);
 
 	//2d pass
 	if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
@@ -122,27 +148,59 @@ void InGameState::display()
 			if(render_info.draw_)
 			{
 				shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-				resource::get_mesh(render_info.mesh_res_id_)->render();
+				Mesh* mesh_2d = resource::get_mesh(render_info.mesh_res_id_);
+				if(Texture* texture_2d = resource::get_texture(mesh_2d->get_texture_res_id()); texture_2d != nullptr)
+				{
+					if(texture_2d->info_.texture_unit_ > 0)
+					{
+						//logging::log("Only one texture by mesh for now!", logging::Severity::WARNING);
+					}
+					glBindTextureUnit(texture_2d->info_.texture_unit_, texture_2d->info_.gl_id_);
+					shader_program_2d->set_uniform_1i("texture_sampler0_", texture_2d->info_.texture_unit_);
+				}
+				mesh_2d->render();
 			}
 		}
 	}
 	
 	//post-processing pass
-	//fbo_.render();
-	/*glDisable(GL_DEPTH_TEST);
-	glEnable(GL_BLEND);
-	glBlendEquation(GL_FUNC_ADD);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	//glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
-	static float alpha = 0.0f;
-	static Uint64 then = SDL_GetTicks() + 5000;
-	float div = std::clamp(float(SDL_GetTicks()) / float(then), 0.0f, 1.0f);
-	resource::bind_shader("Color");
-	resource::get_currently_bound_shader()->set_uniform_1f("alpha_", alpha); //TODO : utiliser la valeur retournée par bind_shader() à la place de get_currently_bound_shader()
-	resource::get_mesh(mesh_res_id_)->render();
-	alpha = utils::lerp(0.0f, 1.0f, div);
-	glDisable(GL_BLEND);
-	glEnable(GL_DEPTH_TEST);*/
+	if(ShaderProgram* shader_program_ndc = resource::bind_shader("NDC"); shader_program_ndc != nullptr)
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glViewport(0, 0, backend_.get_window_size().x, backend_.get_window_size().y);
+		glClearColor(0.5f, 0.5f, 0.5f, 1.0f); //TODO : hardcodé
+		glClear(GL_COLOR_BUFFER_BIT);
+		backend_.depth_write(false);
+		Mesh* fbo_mesh = resource::get_mesh(fbo_.get_mesh_res_id());
+		if(Texture* texture_fbo = resource::get_texture(fbo_mesh->get_texture_res_id()); texture_fbo != nullptr)
+		{
+			if(texture_fbo->info_.texture_unit_ > 0)
+			{
+				//logging::log("Only one texture by mesh for now!", logging::Severity::WARNING);
+			}
+			glBindTextureUnit(texture_fbo->info_.texture_unit_, texture_fbo->info_.gl_id_);
+			shader_program_ndc->set_uniform_1i("texture_sampler0_", texture_fbo->info_.texture_unit_);
+		}
+		fbo_mesh->render();
+	}
+
+	////fondu
+	if(ShaderProgram* shader_program_color = resource::bind_shader("Color"); shader_program_color != nullptr)
+	{
+		glDisable(GL_DEPTH_TEST);
+		glEnable(GL_BLEND);
+		glBlendEquation(GL_FUNC_ADD);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		//glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
+		static float alpha = 0.0f;
+		static Uint64 then = SDL_GetTicks() + 5000;
+		float div = std::clamp(float(SDL_GetTicks()) / float(then), 0.0f, 1.0f);
+		shader_program_color->set_uniform_1f("alpha_", alpha);
+		resource::get_mesh(mesh_res_id_)->render();
+		alpha = utils::lerp(0.0f, 1.0f, div);
+		glDisable(GL_BLEND);
+		glEnable(GL_DEPTH_TEST);
+	}
 }
 
 void InGameState::update([[maybe_unused]] float delta_time)

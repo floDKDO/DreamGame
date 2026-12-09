@@ -114,7 +114,7 @@ std::size_t add_2d_text(std::string_view text, const sdl::Surface& surface, glm:
 
 	Texture texture{TextureInfo{false}, SamplingParameters{}, width, height, 4, text.empty() ? TextTexture{} : TextTexture{surface.get_pixels()}};
 	std::size_t texture_res_id = add_texture(std::move(texture));
-	return add_mesh(text, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(color), {texture_res_id}, GL_TRIANGLES});
+	return add_mesh(text, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(color), texture_res_id, GL_TRIANGLES});
 }
 
 std::size_t add_2d_image(std::string_view path)
@@ -126,7 +126,7 @@ std::size_t add_2d_image(std::string_view path)
 	texture.specific_info_ = image_texture;
 
 	std::size_t texture_res_id = add_texture(std::move(texture));
-	return add_mesh(path, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(), {texture_res_id}, GL_TRIANGLES});
+	return add_mesh(path, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(), texture_res_id, GL_TRIANGLES});
 }
 
 std::size_t add_cubemap(std::string_view directory_path)
@@ -170,7 +170,7 @@ std::size_t add_cubemap(std::string_view directory_path)
 
 	Texture texture{TextureInfo{true, GL_TEXTURE_CUBE_MAP}, sampling_parameters, width, height, channels, cubemap_texture};
 	std::size_t texture_res_id = add_texture(std::move(texture));
-	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), {texture_res_id}, GL_TRIANGLES});
+	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), texture_res_id, GL_TRIANGLES});
 }
 
 Mesh* get_mesh(std::size_t res_id)
@@ -260,6 +260,7 @@ ShaderProgram* get_shader(std::string_view name)
 	}
 }
 
+//TODO : inutilisée
 ShaderProgram* get_currently_bound_shader()
 {
 	GLint shader_program_gl_id = 0;

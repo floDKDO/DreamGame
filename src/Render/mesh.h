@@ -2,6 +2,7 @@
 
 #include "vertices.h"
 #include "texture.h"
+#include "Common/constants.h"
 
 class Mesh
 {
@@ -10,7 +11,7 @@ class Mesh
 		{
 			std::vector<GLushort> ebo_values_;
 			Vertices vertices_;
-			std::vector<std::size_t> texture_res_ids_ = {};
+			std::size_t texture_res_id_ = constants::undef_res_id_;
 			GLenum render_mode_ = GL_TRIANGLES;
 		};
 
@@ -36,6 +37,7 @@ class Mesh
 		void edit_text_texture(int new_width, int new_height, void* new_pixels) const;
 		int get_original_texture_width() const;
 		int get_original_texture_height() const;
+		std::size_t get_texture_res_id() const;
 
 		static const int32_t absent_mesh_file_index;
 
@@ -52,7 +54,7 @@ class Mesh
 		void set_texture_parameters(const Texture* texture) const;
 		void set_2d_texture_content(Texture* texture, int width, int height, void* pixels) const;
 		void set_cubemap_content(Texture* texture) const;
-		void create_textures();
+		void create_texture();
 
 		Id mesh_res_id_;
 		Info mesh_info_;

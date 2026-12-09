@@ -248,6 +248,7 @@ void Backend::swap_window_buffers() const
 	window_.swap_buffers();
 }
 
+//TODO : à supprimer
 void Backend::reset_opengl_states()
 {
 	depth_write(true);

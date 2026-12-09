@@ -25,7 +25,7 @@ std::optional<tg3_accessor> get_accessor_from_attribute(std::string_view attribu
 glm::vec3 get_min_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 glm::vec3 get_max_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_node& node_tg3);
-std::vector<std::size_t> get_textures(const tg3_model& model_tg3);
+std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 std::vector<GLushort> get_ebo_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 std::vector<glm::vec4> get_vec4_color_attribute(const tg3_model& model_tg3, const tg3_str_int_pair& attribute_tg3);
 
@@ -428,12 +428,12 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		Vertices vertices = get_vertices(model_tg3, primitive_tg3);
 		if(model_tg3.textures_count > 0)
 		{
-			std::vector<std::size_t> texture_res_ids = get_textures(model_tg3);
-			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_ids, GLenum(primitive_tg3.mode)}, mesh_index);
+			std::vector<std::size_t> texture_res_ids = get_textures(model_tg3, primitive_tg3);
+			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_ids[0], GLenum(primitive_tg3.mode)}, mesh_index);
 		}
 		else
 		{
-			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, {}, GLenum(primitive_tg3.mode)}, mesh_index);
+			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, constants::undef_res_id_, GLenum(primitive_tg3.mode)}, mesh_index); //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
 		}
 		return res_id;
 	}
@@ -494,7 +494,7 @@ glm::vec3 get_max_values(const tg3_model& model_tg3, const tg3_primitive& primit
 	if(accessor_tg3.max_values_count > 0)
 	{
 		const double* max_values_ptr = accessor_tg3.max_values;
-		max_values = glm::vec3(max_values_ptr[0], max_values_ptr[1], max_values_ptr[2]);
+		max_values = glm::vec3(float(max_values_ptr[0]), float(max_values_ptr[1]), float(max_values_ptr[2]));
 	}
 	return max_values;
 }
@@ -525,7 +525,7 @@ AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_n
 		};
 		glm::vec3 min_values = get_min_values(model_tg3, primitive_tg3);
 		glm::vec3 max_values = get_max_values(model_tg3, primitive_tg3);
-		std::size_t res_id = get_aabb_mesh(path, Mesh::Info{ebo_values, vertices, {}, GLenum(primitive_tg3.mode)}, mesh_index);
+		std::size_t res_id = get_aabb_mesh(path, Mesh::Info{ebo_values, vertices, constants::undef_res_id_, GLenum(primitive_tg3.mode)}, mesh_index); //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
 
 		//un AABB n'a pas de texture
 		return {res_id, AABB(min_values, max_values)};
@@ -535,8 +535,15 @@ AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_n
 	return {constants::undef_res_id_, std::nullopt}; //cas où le node ne possède pas de aabb
 }
 
-std::vector<std::size_t> get_textures(const tg3_model& model_tg3)
+//retourne un vector mais je ne récupère que la texture à l'indice 0
+std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)
 {
+	int32_t material_index = primitive_tg3.material;
+	tg3_material material_tg3 = model_tg3.materials[material_index];
+	tg3_texture_info texture_info_tg3 = material_tg3.pbr_metallic_roughness.base_color_texture;
+	int32_t texture_index = texture_info_tg3.index;
+	int32_t texcoord_index = texture_info_tg3.tex_coord;
+
 	std::vector<std::size_t> texture_res_ids;
 	for(uint32_t i = 0; i < model_tg3.textures_count; ++i)
 	{

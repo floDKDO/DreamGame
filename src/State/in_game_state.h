@@ -6,7 +6,7 @@
 #include "Image/image.h"
 #include "Render/cubemap.h"
 #include "glTF/node.h"
-//#include "OpenGL/fbo.h"
+#include "OpenGL/fbo.h"
 #include "UI/textbox.h"
 #include "Backend/backend.h"
 #include "Camera/camera.h"
@@ -43,7 +43,7 @@ class InGameState : public State
 		Text test_text_;
 		Textbox textbox_;
 		Cubemap skybox_;
-		//FBO fbo_;
+		FBO fbo_;
 
 		std::size_t mesh_res_id_; //TODO à supprimer
 };

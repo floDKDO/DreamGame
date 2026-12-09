@@ -64,7 +64,10 @@ void Mesh::load_mesh()
 	create_ebo();
 	create_vbo();
 	create_vao();
-	create_textures();
+	if(mesh_info_.texture_res_id_ != constants::undef_res_id_)
+	{
+		create_texture();
+	}
 }
 
 void Mesh::load_vertex_attribute(GLuint vbo_binding_index, attribute::Name attribute_name)
@@ -211,52 +214,53 @@ void Mesh::set_cubemap_content(Texture* texture) const
 	glPopDebugGroup();
 }
 
-void Mesh::create_textures()
+void Mesh::create_texture()
 {
-	for(std::size_t texture_res_id : mesh_info_.texture_res_ids_)
+	Texture* texture = resource::get_texture(mesh_info_.texture_res_id_);
+	if(texture == nullptr)
 	{
-		Texture* texture = resource::get_texture(texture_res_id);
-		if(texture == nullptr)
+		logging::log("The texture is nullptr!", logging::Severity::WARNING);
+		return;
+	}
+	else if(std::holds_alternative<TextTexture>(texture->specific_info_) && (texture->original_width_ == 0 && texture->original_height_ == 0))
+	{ 
+		if(TextTexture& text_texture = std::get<TextTexture>(texture->specific_info_); text_texture.pixels_ == nullptr)
 		{
-			logging::log("The texture is nullptr!", logging::Severity::WARNING);
-			continue;
+			init_texture(texture);
+			return;
 		}
-		else if(std::holds_alternative<TextTexture>(texture->specific_info_) && (texture->original_width_ == 0 && texture->original_height_ == 0))
-		{ 
-			if(TextTexture& text_texture = std::get<TextTexture>(texture->specific_info_); text_texture.pixels_ == nullptr)
-			{
-				init_texture(texture);
-				continue;
-			}
-		}
+	}
 
-		int width = texture->original_width_;
-		int height = texture->original_height_;
-		init_texture(texture);
-		set_texture_storage(texture, width, height);
+	int width = texture->original_width_;
+	int height = texture->original_height_;
+	init_texture(texture);
+	set_texture_storage(texture, width, height);
 
-		if(std::holds_alternative<ImageTexture>(texture->specific_info_))
+	if(std::holds_alternative<ImageTexture>(texture->specific_info_))
+	{
+		ImageTexture& image_texture = std::get<ImageTexture>(texture->specific_info_);
+		unsigned char* pixels = image_texture.pixels_;
+		if(pixels == nullptr) //TODO : cas qui arrive pour le FBO
 		{
-			ImageTexture& image_texture = std::get<ImageTexture>(texture->specific_info_);
-			unsigned char* pixels = image_texture.pixels_;
-			set_2d_texture_content(texture, width, height, pixels);
+			std::cout << "IMAGE VIDE ! " << vao_gl_id_ << ", " << vbo_gl_id_ << ", " << ebo_gl_id_ << std::endl;
 		}
-		else if(std::holds_alternative<TextTexture>(texture->specific_info_))
-		{
-			const TextTexture& text_texture = std::get<TextTexture>(texture->specific_info_);
-			unsigned char* pixels = static_cast<unsigned char*>(text_texture.pixels_);
-			set_2d_texture_content(texture, width, height, pixels);
-		}
-		else if(std::holds_alternative<CubemapTexture>(texture->specific_info_))
-		{
-			set_cubemap_content(texture);
-		}
+		set_2d_texture_content(texture, width, height, pixels);
+	}
+	else if(std::holds_alternative<TextTexture>(texture->specific_info_))
+	{
+		const TextTexture& text_texture = std::get<TextTexture>(texture->specific_info_);
+		unsigned char* pixels = static_cast<unsigned char*>(text_texture.pixels_);
+		set_2d_texture_content(texture, width, height, pixels);
+	}
+	else if(std::holds_alternative<CubemapTexture>(texture->specific_info_))
+	{
+		set_cubemap_content(texture);
 	}
 }
 
 void Mesh::edit_text_texture(int new_width, int new_height, void* new_pixels) const
 {
-	Texture* texture = resource::get_texture(mesh_info_.texture_res_ids_[0]); //le mesh d'un Text ne contient qu'une seule texture
+	Texture* texture = resource::get_texture(mesh_info_.texture_res_id_); //le mesh d'un Text ne contient qu'une seule texture
 	TextTexture& texture_text = std::get<TextTexture>(texture->specific_info_);
 
 	int old_width, old_height;
@@ -281,21 +285,25 @@ void Mesh::edit_text_texture(int new_width, int new_height, void* new_pixels) co
 
 int Mesh::get_original_texture_width() const
 {
-	return resource::get_texture(mesh_info_.texture_res_ids_[0])->original_width_; //le mesh d'une Image ne contient qu'une seule texture
+	return resource::get_texture(mesh_info_.texture_res_id_)->original_width_; //le mesh d'une Image ne contient qu'une seule texture
 }
 
 int Mesh::get_original_texture_height() const
 {
-	return resource::get_texture(mesh_info_.texture_res_ids_[0])->original_height_; //le mesh d'une Image ne contient qu'une seule texture
+	return resource::get_texture(mesh_info_.texture_res_id_)->original_height_; //le mesh d'une Image ne contient qu'une seule texture
+}
+
+std::size_t Mesh::get_texture_res_id() const
+{
+	return mesh_info_.texture_res_id_;
 }
 
 void Mesh::render(GLenum mode) const
 {
-	if(ShaderProgram* shader_program = resource::get_currently_bound_shader(); shader_program != nullptr)
+	/*if(ShaderProgram* shader_program = resource::get_currently_bound_shader(); shader_program != nullptr)
 	{
-		for(std::size_t texture_res_id : mesh_info_.texture_res_ids_)
+		if(Texture* texture = resource::get_texture(mesh_info_.texture_res_id_); texture != nullptr)
 		{
-			Texture* texture = resource::get_texture(texture_res_id);
 			if(texture->info_.texture_unit_ > 0)
 			{
 				logging::log("Only one texture by mesh for now!", logging::Severity::WARNING);
@@ -310,7 +318,7 @@ void Mesh::render(GLenum mode) const
 				shader_program->set_uniform_1i("cubemap_sampler0_", texture->info_.texture_unit_);
 			}
 		}
-	}
+	}*/
 	glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, -1, "Entering binding VAO and drawing code.");
 	glBindVertexArray(vao_gl_id_);
 	glPolygonMode(GL_FRONT_AND_BACK, mode);

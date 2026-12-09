@@ -48,7 +48,7 @@ bool Node::is_empty_node() const
 //TODO : à supprimer
 void Node::render() const
 {
-	if(!node_info_.is_empty_node_)
+	/*if(!node_info_.is_empty_node_)
 	{
 		if(const Mesh* mesh = resource::get_mesh(node_info_.mesh_res_id_); mesh != nullptr)
 		{
@@ -67,7 +67,7 @@ void Node::render() const
 	for(const std::unique_ptr<Node>& children_node : children_nodes_)
 	{
 		children_node->render();
-	}
+	}*/
 }
 
 //TODO : nom plus clair que "true" ?

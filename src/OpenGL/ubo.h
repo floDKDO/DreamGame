@@ -8,9 +8,9 @@ class UBO
 {
 	public:
 		UBO(GLuint binding_point_index, std::size_t size);
-		UBO() = default; //TODO : à retirer quand j'aurai déplacer l'UBO de la classe Backend
+		UBO() = default; //TODO : à retirer quand j'aurai déplacé l'UBO de la classe Backend
 
-		void init(GLuint binding_point_index, std::size_t size); //TODO : à retirer quand j'aurai déplacer l'UBO de la classe Backend
+		void init(GLuint binding_point_index, std::size_t size); //TODO : à retirer quand j'aurai déplacé l'UBO de la classe Backend
 
 		template <typename T>
 		void set_uniform_variable(T var, GLintptr offset)

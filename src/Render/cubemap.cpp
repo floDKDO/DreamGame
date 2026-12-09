@@ -7,11 +7,11 @@ Cubemap::Cubemap(std::string_view directory_path)
 
 void Cubemap::render() const
 {
-	if(const Mesh* mesh = resource::get_mesh(mesh_res_id_); mesh != nullptr)
+	/*if(const Mesh* mesh = resource::get_mesh(mesh_res_id_); mesh != nullptr)
 	{
 		resource::bind_shader("Skybox");
 		mesh->render();
-	}
+	}*/
 }
 
 std::size_t Cubemap::get_mesh_res_id() const

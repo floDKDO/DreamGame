@@ -69,7 +69,7 @@ void Textbox::set_members_to_end_condition()
 
 void Textbox::render()
 {
-	resource::bind_shader("2d");
+	/*resource::bind_shader("2d");
 	if(!all_dialogues_shown_)
 	{
 		text_.render();
@@ -82,7 +82,7 @@ void Textbox::render()
 			end_dialogue_indicator_.render();
 		}
 		textbox_.render();
-	}
+	}*/
 }
 
 void Textbox::update([[maybe_unused]] float delta_time)

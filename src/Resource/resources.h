@@ -51,7 +51,11 @@ class Resources
 
 		Tres* get_resource(std::size_t res_id)
 		{
-			if(ids_.count(res_id))
+			if(res_id == constants::undef_res_id_)
+			{
+				return nullptr;
+			}
+			else if(ids_.count(res_id))
 			{
 				if(Tid resource_id = ids_.at(res_id); resources_.count(resource_id))
 				{
@@ -103,7 +107,11 @@ class Resources<std::size_t, Tres>
 
 		Tres* get_resource(std::size_t res_id)
 		{
-			if(resources_.count(res_id))
+			if(res_id == constants::undef_res_id_)
+			{
+				return nullptr;
+			}
+			else if(resources_.count(res_id))
 			{
 				return &resources_.at(res_id);
 			}

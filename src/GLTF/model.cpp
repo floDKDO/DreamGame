@@ -55,7 +55,7 @@ void Model::render()
 			shader_program->set_uniform_3fv("light_positions_[2]", 1, get_position());
 		}
 	}*/
-	root_node_->render();
+	//root_node_->render();
 }
 
 /*std::string Model::get_name() const
