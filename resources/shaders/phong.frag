@@ -13,7 +13,7 @@ in vec3 world_position_;
 out vec4 out_color_;
 
 
-//uniform sampler2D texture_sampler0_;
+uniform sampler2D texture_sampler0_;
 
 uniform vec3 view_position_;
 
@@ -62,9 +62,6 @@ void main()
 	{
 		result += point_light(light_positions_[i]);
 	}
-	
 
-	//out_color_ = texture(texture_sampler0_, texcoord_);
-	//out_color_ = color_;
-	out_color_ = result * frag_in_.color_;
+	out_color_ = result * frag_in_.color_ * texture(texture_sampler0_, frag_in_.texcoord_);
 }

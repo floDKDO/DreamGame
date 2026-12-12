@@ -20,6 +20,8 @@ void destroy_all_resources();
 
 std::size_t add_texture(Texture&& texture);
 Texture* get_texture(std::size_t res_id); //ne retourne pas de const Texture* car la fonction glCreateTextures() modifie son troisième paramètre
+Texture* get_texture(std::string_view tid); //ne retourne pas de const Texture* car la fonction glCreateTextures() modifie son troisième paramètre
+std::size_t get_texture_res_id_from_tid(std::string_view tid);
 
 std::size_t add_al_buffer(std::string_view path);
 al::Buffer* get_al_buffer(std::size_t res_id);

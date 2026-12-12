@@ -81,6 +81,16 @@ Texture* get_texture(std::size_t res_id)
 	return textures_.get_resource(res_id);
 }
 
+Texture* get_texture(std::string_view tid)
+{
+	return textures_.get_resource(std::string(tid));
+}
+
+std::size_t get_texture_res_id_from_tid(std::string_view tid)
+{
+	return textures_.get_res_id_from_tid(std::string(tid));
+}
+
 std::size_t add_al_buffer(std::string_view path)
 {
 	return al_buffers_.insert_resource(std::string(path), al::Buffer(path));

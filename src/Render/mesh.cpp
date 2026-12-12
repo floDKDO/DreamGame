@@ -2,6 +2,7 @@
 #include "Logging/logging.h"
 #include "Resource/resource_manager.h"
 #include "glTF/gltf_utils.h"
+#include "Common/utils.h"
 
 #include <iostream>
 
@@ -64,10 +65,12 @@ void Mesh::load_mesh()
 	create_ebo();
 	create_vbo();
 	create_vao();
-	if(mesh_info_.texture_res_id_ != constants::undef_res_id_)
+	//Si le mesh ne contient pas de texture, lui assigner un pixel blanc comme texture => ne change pas sa couleur mais fait fonctionner la fonction texture() du shader
+	if(mesh_info_.texture_res_id_ == constants::undef_res_id_)
 	{
-		create_texture();
+		mesh_info_.texture_res_id_ = resource::get_texture_res_id_from_tid(constants::white_pixel_texture_path_);
 	}
+	create_texture();
 }
 
 void Mesh::load_vertex_attribute(GLuint vbo_binding_index, attribute::Name attribute_name)

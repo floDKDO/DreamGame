@@ -15,6 +15,7 @@ inline constexpr std::string_view fonts_path_ = "resources/fonts/";
 inline constexpr std::string_view maps_path_ = "resources/maps/";
 inline constexpr std::string_view cubemaps_path_ = "resources/images/cubemaps/";
 inline constexpr std::string_view window_icon_path_ = "resources/images/icon.png";
+inline constexpr std::string_view white_pixel_texture_path_ = "resources/images/white_pixel.png";
 
 inline constexpr std::string_view default_text_font_ = "resources/fonts/Aller_Rg.ttf";
 

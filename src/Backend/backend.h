@@ -55,7 +55,8 @@ class Backend
 		void init_debug() const;
 		void init_shaders() const;
 		void init_ubos();
-		void init_others();
+		void init_seamless();
+		void init_white_pixel_texture();
 		void init_imgui() const;
 		void destroy_imgui() const;
 		void init_openal();

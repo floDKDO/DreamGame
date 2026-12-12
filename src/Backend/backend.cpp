@@ -22,7 +22,8 @@ Backend::Backend()
 	init_debug();
 	//init_imgui(); //TODO
 	init_openal();
-	init_others();
+	init_seamless();
+	init_white_pixel_texture();
 
 	//stbi_set_flip_vertically_on_load(true); //TODO : commenté car la texture de la classe Image s'affiche à l'envers quand cette ligne est active => logique car l'origine est en haut à gauche donc pas besoin de flip
 	print_opengl_stuff();
@@ -104,10 +105,19 @@ void Backend::init_shaders() const
 	resource::add_shader("Skybox", {"resources/shaders/skybox.vert", "resources/shaders/skybox.frag"});
 }
 
-void Backend::init_others()
+void Backend::init_seamless()
 {
 	glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
 	texture_cubemap_seamless_ = true;
+}
+
+void Backend::init_white_pixel_texture()
+{
+	Texture white_pixel{TextureInfo{}, SamplingParameters{}};
+	ImageTexture image_texture{std::string(constants::white_pixel_texture_path_)};
+	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, white_pixel.original_width_, white_pixel.original_height_, white_pixel.original_channels_);
+	white_pixel.specific_info_ = image_texture;
+	resource::add_texture(std::move(white_pixel));
 }
 
 void Backend::init_imgui() const

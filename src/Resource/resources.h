@@ -49,6 +49,30 @@ class Resources
 			}
 		}
 
+		std::size_t get_res_id_from_tid(Tid tid)
+		{
+			for(auto& [key, value] : ids_) //TODO : mettre ce code dans une fonction "utils"
+			{
+				if(value == tid)
+				{
+					return key;
+				}
+			}
+			return constants::undef_res_id_;
+		}
+
+		Tres* get_resource(Tid tid)
+		{
+			if(resources_.count(tid))
+			{
+				return &resources_.at(tid);
+			}
+			else
+			{
+				return nullptr;
+			}
+		}
+
 		Tres* get_resource(std::size_t res_id)
 		{
 			if(res_id == constants::undef_res_id_)
