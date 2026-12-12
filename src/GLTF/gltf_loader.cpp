@@ -25,7 +25,8 @@ std::optional<tg3_accessor> get_accessor_from_attribute(std::string_view attribu
 glm::vec3 get_min_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 glm::vec3 get_max_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_node& node_tg3);
-std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
+std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3); //TODO : inutilisée pour l'instant car je ne gère pas les meshes qui possèdent plusieurs primitives
+std::size_t get_texture(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 std::vector<GLushort> get_ebo_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 std::vector<glm::vec4> get_vec4_color_attribute(const tg3_model& model_tg3, const tg3_str_int_pair& attribute_tg3);
 
@@ -244,7 +245,7 @@ std::vector<glm::vec<L, float>> get_float_vec_attribute(const tg3_model& model_t
 		vector_type::value_type attribute(0.0f);
 		for(uint64_t j = 0ULL; j < component_type_size * vector_type::value_type::length(); j += component_type_size)
 		{
-			uint32_t attribute_ieee754 = 0; //uint32_t car un float fait 32 bits (tous les attributs contiennent des composants de type GL_FLOAT)
+			uint32_t attribute_ieee754 = 0U; //uint32_t car un float fait 32 bits (tous les attributs contiennent des composants de type GL_FLOAT)
 			for(uint64_t k = 0ULL; k < component_type_size; k += sizeof(uint8_t))
 			{
 				attribute_ieee754 |= uint32_t(buffer_tg3.data.data[i + j + k] << k * 8); //8 pour convertir les octets en bits
@@ -297,12 +298,12 @@ glm::vec3 get_node_scale(const tg3_node& node_tg3)
 std::unique_ptr<gltf::Node> get_node(std::string_view path, glm::mat4 parent_matrix, const tg3_model& model_tg3, const tg3_node& node_tg3)
 {
 	std::string node_name;
-	if(node_tg3.name.len > 0)
+	if(node_tg3.name.len > 0U)
 	{
 		node_name = std::string(node_tg3.name.data);
 	}
 
-	bool is_empty_node = node_tg3.children_count >= 1 && node_tg3.mesh == -1;
+	bool is_empty_node = node_tg3.children_count >= 1U && node_tg3.mesh == -1;
 	std::unique_ptr<gltf::Node> node = std::make_unique<gltf::Node>(std::string_view(node_name), gltf::Node::Info{get_transform(node_tg3), parent_matrix,
 		is_empty_node ? constants::undef_res_id_ : get_mesh(path, model_tg3, node_tg3),
 		is_empty_node ? AABBInfo{constants::undef_res_id_, std::nullopt} : get_aabb(path, model_tg3, node_tg3)}
@@ -312,7 +313,7 @@ std::unique_ptr<gltf::Node> get_node(std::string_view path, glm::mat4 parent_mat
 	{
 		node->set_empty_node();
 	}
-	for(uint32_t i = 0; i < node_tg3.children_count; ++i)
+	for(uint32_t i = 0U; i < node_tg3.children_count; ++i)
 	{
 		node->add_child(get_node(path, node->get_model_matrix(), model_tg3, model_tg3.nodes[node_tg3.children[i]]));
 	}
@@ -322,7 +323,7 @@ std::unique_ptr<gltf::Node> get_node(std::string_view path, glm::mat4 parent_mat
 //count devrait être égal pour tous les attributs donc on peut prendre le count de l'attribut [0]
 uint64_t get_attributes_count(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)
 {
-	if(primitive_tg3.attributes_count > 0)
+	if(primitive_tg3.attributes_count > 0U)
 	{
 		return model_tg3.accessors[primitive_tg3.attributes[0].value].count;
 	}
@@ -336,11 +337,11 @@ Vertices get_vertices(const tg3_model& model_tg3, const tg3_primitive& primitive
 {
 	Vertices vertices(get_attributes_count(model_tg3, primitive_tg3));
 
-	for(uint32_t i = 0; i < primitive_tg3.attributes_count; i++)
+	for(uint32_t i = 0U; i < primitive_tg3.attributes_count; i++)
 	{
 		tg3_str_int_pair attribute_tg3 = primitive_tg3.attributes[i];
 		std::string attribute_name_str;
-		if(attribute_tg3.key.len > 0)
+		if(attribute_tg3.key.len > 0U)
 		{
 			attribute_name_str = std::string(attribute_tg3.key.data);
 		}
@@ -418,7 +419,7 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 	if(mesh_index != -1)
 	{
 		tg3_mesh mesh_tg3 = model_tg3.meshes[mesh_index];
-		if(mesh_tg3.primitives_count > 1)
+		if(mesh_tg3.primitives_count > 1U)
 		{
 			logging::log("Number of primitives > 1 not handled", logging::Severity::WARNING);
 		}
@@ -426,10 +427,10 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		tg3_primitive primitive_tg3 = mesh_tg3.primitives[0];
 		std::vector<GLushort> ebo_values = get_ebo_values(model_tg3, primitive_tg3);
 		Vertices vertices = get_vertices(model_tg3, primitive_tg3);
-		if(model_tg3.textures_count > 0)
+		if(model_tg3.textures_count > 0U)
 		{
-			std::vector<std::size_t> texture_res_ids = get_textures(model_tg3, primitive_tg3);
-			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_ids[0], GLenum(primitive_tg3.mode)}, mesh_index);
+			std::size_t texture_res_id = get_texture(model_tg3, primitive_tg3);
+			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_id, GLenum(primitive_tg3.mode)}, mesh_index);
 		}
 		else
 		{
@@ -437,7 +438,7 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		}
 		return res_id;
 	}
-	std::string node_name = (node_tg3.name.len > 0) ? std::string(node_tg3.name.data) : "";
+	std::string node_name = (node_tg3.name.len > 0U) ? std::string(node_tg3.name.data) : "";
 	logging::log("get_mesh(): the node \"" + node_name + "\" does not have a mesh", logging::Severity::NOTICE);
 	return res_id; //cas où le node ne possède pas de mesh
 }
@@ -457,11 +458,11 @@ std::optional<tg3_accessor> get_accessor_from_attribute(std::string_view attribu
 		return std::nullopt;
 	}
 
-	for(uint32_t i = 0; i < primitive_tg3.attributes_count; i++)
+	for(uint32_t i = 0U; i < primitive_tg3.attributes_count; i++)
 	{
 		tg3_str_int_pair attribute_tg3 = primitive_tg3.attributes[i];
 		std::string attribute_name_str;
-		if(attribute_tg3.key.len > 0)
+		if(attribute_tg3.key.len > 0U)
 		{
 			attribute_name_str = std::string(attribute_tg3.key.data);
 		}
@@ -479,7 +480,7 @@ glm::vec3 get_min_values(const tg3_model& model_tg3, const tg3_primitive& primit
 {
 	tg3_accessor accessor_tg3 = get_accessor_from_attribute(gltf::position_primitive_attribute_str_, model_tg3, primitive_tg3).value(); //je suis assuré que la méthode retourne quelque chose car "POSITION" est un attribut qui existe donc osef de tester l'optional
 	glm::vec3 min_values(0.0f);
-	if(accessor_tg3.min_values_count > 0)
+	if(accessor_tg3.min_values_count > 0U)
 	{
 		const double* min_values_ptr = accessor_tg3.min_values;
 		min_values = glm::vec3(min_values_ptr[0], min_values_ptr[1], min_values_ptr[2]);
@@ -491,7 +492,7 @@ glm::vec3 get_max_values(const tg3_model& model_tg3, const tg3_primitive& primit
 {
 	tg3_accessor accessor_tg3 = get_accessor_from_attribute(gltf::position_primitive_attribute_str_, model_tg3, primitive_tg3).value(); //je suis assuré que la méthode retourne quelque chose car "POSITION" est un attribut qui existe donc osef de tester l'optional
 	glm::vec3 max_values(0.0f);
-	if(accessor_tg3.max_values_count > 0)
+	if(accessor_tg3.max_values_count > 0U)
 	{
 		const double* max_values_ptr = accessor_tg3.max_values;
 		max_values = glm::vec3(float(max_values_ptr[0]), float(max_values_ptr[1]), float(max_values_ptr[2]));
@@ -505,7 +506,7 @@ AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_n
 	if(mesh_index != -1)
 	{
 		tg3_mesh mesh_tg3 = model_tg3.meshes[mesh_index];
-		if(mesh_tg3.primitives_count > 1)
+		if(mesh_tg3.primitives_count > 1U)
 		{
 			logging::log("Number of primitives > 1 not handled", logging::Severity::WARNING);
 		}
@@ -530,14 +531,14 @@ AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_n
 		//un AABB n'a pas de texture
 		return {res_id, AABB(min_values, max_values)};
 	}
-	std::string node_name = (node_tg3.name.len > 0) ? std::string(node_tg3.name.data) : "";
+	std::string node_name = (node_tg3.name.len > 0U) ? std::string(node_tg3.name.data) : "";
 	logging::log("get_aabb() returned std::nullopt (the node \"" + node_name + "\" does not have a AABB)", logging::Severity::NOTICE);
 	return {constants::undef_res_id_, std::nullopt}; //cas où le node ne possède pas de aabb
 }
 
-//retourne un vector mais je ne récupère que la texture à l'indice 0
 std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)
 {
+	//TODO : à implémenter
 	int32_t material_index = primitive_tg3.material;
 	tg3_material material_tg3 = model_tg3.materials[material_index];
 	tg3_texture_info texture_info_tg3 = material_tg3.pbr_metallic_roughness.base_color_texture;
@@ -545,7 +546,7 @@ std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_prim
 	int32_t texcoord_index = texture_info_tg3.tex_coord;
 
 	std::vector<std::size_t> texture_res_ids;
-	for(uint32_t i = 0; i < model_tg3.textures_count; ++i)
+	for(uint32_t i = 0U; i < model_tg3.textures_count; ++i)
 	{
 		tg3_texture texture_tg3 = model_tg3.textures[i];
 		tg3_image image_tg3 = model_tg3.images[texture_tg3.source];
@@ -557,7 +558,7 @@ std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_prim
 		if(image_tg3.buffer_view == -1)
 		{
 			std::string image_str;
-			if(image_tg3.uri.len > 0)
+			if(image_tg3.uri.len > 0U)
 			{
 				image_str = std::string(image_tg3.uri.data);
 			}
@@ -605,6 +606,74 @@ std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_prim
 		texture_res_ids.push_back(resource::add_texture(std::move(mesh_texture)));
 	}
 	return texture_res_ids;
+}
+
+//récupère uniquement la texture à l'indice 0
+std::size_t get_texture(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)
+{
+	//TODO : à implémenter
+	int32_t material_index = primitive_tg3.material;
+	tg3_material material_tg3 = model_tg3.materials[material_index];
+	tg3_texture_info texture_info_tg3 = material_tg3.pbr_metallic_roughness.base_color_texture;
+	int32_t texture_index = texture_info_tg3.index;
+	int32_t texcoord_index = texture_info_tg3.tex_coord;
+
+	tg3_texture texture_tg3 = model_tg3.textures[0]; //je récupère uniquement la texture à l'indice 0
+	tg3_image image_tg3 = model_tg3.images[texture_tg3.source];
+
+	Texture mesh_texture;
+	mesh_texture.info_.texture_unit_ = 0;
+
+	ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_); //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte"
+	if(image_tg3.buffer_view == -1)
+	{
+		std::string image_str;
+		if(image_tg3.uri.len > 0U)
+		{
+			image_str = std::string(image_tg3.uri.data);
+		}
+
+		if(tg3_is_data_uri(image_tg3.uri.data, image_tg3.uri.len))
+		{
+			std::string image_data_base64 = image_str.substr(image_str.find(',') + 1); //+1 pour ne pas prendre la virgule
+			std::string image_data_decoded = utils::base64_decode(image_data_base64.data(), image_data_base64.size());
+
+			std::vector<unsigned char> image_data;
+			image_data.reserve(image_data_base64.size());
+			for(std::size_t j = 0ULL; j < image_data_decoded.size(); ++j)
+			{
+				image_data.push_back(image_data_decoded[j]);
+			}
+			image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), mesh_texture.original_width_, mesh_texture.original_height_, mesh_texture.original_channels_);
+		}
+		else
+		{
+			image_texture.path_ = std::string(constants::models_path_) + image_str;
+			image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, mesh_texture.original_width_, mesh_texture.original_height_, mesh_texture.original_channels_);
+		}
+	}
+	else
+	{
+		tg3_buffer_view buffer_view_tg3 = model_tg3.buffer_views[image_tg3.buffer_view];
+		tg3_buffer buffer_tg3 = model_tg3.buffers[buffer_view_tg3.buffer];
+		std::vector<unsigned char> image_data;
+		image_data.reserve(buffer_view_tg3.byte_length);
+
+		//std::copy(buffer.data.data, buffer.data.data + buffer_view.byte_length, std::back_inserter(mesh_texture.image_data_)); //TODO : mieux que la boucle for suivante ?
+		for(uint64_t j = 0ULL; j < buffer_view_tg3.byte_length; ++j)
+		{
+			image_data.push_back(buffer_tg3.data.data[buffer_view_tg3.byte_offset + j]);
+		}
+		image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), mesh_texture.original_width_, mesh_texture.original_height_, mesh_texture.original_channels_);
+	}
+
+	tg3_sampler sampler_tg3 = model_tg3.samplers[texture_tg3.sampler];
+	mesh_texture.sampling_params_.min_filter_ = sampler_tg3.min_filter;
+	mesh_texture.sampling_params_.mag_filter_ = sampler_tg3.mag_filter;
+	mesh_texture.sampling_params_.wrap_s_ = sampler_tg3.wrap_s;
+	mesh_texture.sampling_params_.wrap_t_ = sampler_tg3.wrap_t;
+
+	return resource::add_texture(std::move(mesh_texture));
 }
 
 std::vector<GLushort> get_ebo_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)

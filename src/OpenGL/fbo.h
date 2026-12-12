@@ -1,15 +1,13 @@
 #pragma once
 
 #include <GL/glew.h>
-
-#include "Backend/backend.h"
+#include <cstddef>
 
 class FBO
 {
 	public:
 		FBO(int width, int height);
 
-		void render() const;
 		void bind() const;
 		std::size_t get_mesh_res_id() const;
 

@@ -201,10 +201,10 @@ Mesh* get_aabb_mesh(std::size_t res_id)
 	return aabb_meshes_.get_resource(res_id);
 }
 
-std::size_t add_model_instance(ModelInstance::Info model_info)
+std::size_t add_model_instance(ModelInstance::Info model_instance_info)
 {
-	std::size_t model_res_id = models_.insert_resource(model_info.path_, gltf::load_gltf_file(model_info.path_));
-	return model_instances_.insert_resource(ModelInstance(model_res_id, model_info));
+	std::size_t model_res_id = models_.insert_resource(model_instance_info.path_, gltf::load_gltf_file(model_instance_info.path_));
+	return model_instances_.insert_resource(ModelInstance(model_res_id, model_instance_info));
 }
 
 gltf::Model* get_model(std::size_t res_id)

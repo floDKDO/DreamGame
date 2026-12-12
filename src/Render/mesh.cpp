@@ -242,7 +242,7 @@ void Mesh::create_texture()
 		unsigned char* pixels = image_texture.pixels_;
 		if(pixels == nullptr) //TODO : cas qui arrive pour le FBO
 		{
-			std::cout << "IMAGE VIDE ! " << vao_gl_id_ << ", " << vbo_gl_id_ << ", " << ebo_gl_id_ << std::endl;
+			//std::cout << "IMAGE VIDE ! " << vao_gl_id_ << ", " << vbo_gl_id_ << ", " << ebo_gl_id_ << std::endl;
 		}
 		set_2d_texture_content(texture, width, height, pixels);
 	}
@@ -300,25 +300,6 @@ std::size_t Mesh::get_texture_res_id() const
 
 void Mesh::render(GLenum mode) const
 {
-	/*if(ShaderProgram* shader_program = resource::get_currently_bound_shader(); shader_program != nullptr)
-	{
-		if(Texture* texture = resource::get_texture(mesh_info_.texture_res_id_); texture != nullptr)
-		{
-			if(texture->info_.texture_unit_ > 0)
-			{
-				logging::log("Only one texture by mesh for now!", logging::Severity::WARNING);
-			}
-			glBindTextureUnit(texture->info_.texture_unit_, texture->info_.gl_id_);
-			if(texture->info_.target_ != GL_TEXTURE_CUBE_MAP)
-			{
-				shader_program->set_uniform_1i("texture_sampler0_", texture->info_.texture_unit_);
-			}
-			else
-			{
-				shader_program->set_uniform_1i("cubemap_sampler0_", texture->info_.texture_unit_);
-			}
-		}
-	}*/
 	glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, -1, "Entering binding VAO and drawing code.");
 	glBindVertexArray(vao_gl_id_);
 	glPolygonMode(GL_FRONT_AND_BACK, mode);

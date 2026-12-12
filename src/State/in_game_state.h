@@ -3,16 +3,11 @@
 #include "state.h"
 #include "Resource/model_instance.h"
 #include "Map/map_file.h"
-#include "Image/image.h"
-#include "Render/cubemap.h"
-#include "glTF/node.h"
-#include "OpenGL/fbo.h"
-#include "UI/textbox.h"
-#include "Backend/backend.h"
-#include "Camera/camera.h"
 #include "Player/player.h"
+#include "Render/renderer.h"
 
 class Mesh;
+class ShaderProgram;
 
 class InGameState : public State
 {
@@ -24,26 +19,9 @@ class InGameState : public State
 		void update([[maybe_unused]] float delta_time) override;
 
 	private:
-		struct RenderQueue
-		{
-			std::vector<Renderable::RenderInfo> render_queue_phong_;
-			std::vector<Renderable::RenderInfo> render_queue_2d_;
-		};
-
-		void build_render_queue();
-		void compute_node_render_info(const gltf::Node* node, glm::mat4 model_matrix);
-		void compute_textbox_render_info(const Textbox& textbox);
-		RenderQueue render_queue_;
-
+		Renderer renderer_; //TODO : placer dans Game ?
 		Player player_;
 		Camera camera_;
 		MapFile test_map_;
 		ModelInstance* gizmo_;
-		Image test_image_;
-		Text test_text_;
-		Textbox textbox_;
-		Cubemap skybox_;
-		FBO fbo_;
-
-		std::size_t mesh_res_id_; //TODO à supprimer
 };

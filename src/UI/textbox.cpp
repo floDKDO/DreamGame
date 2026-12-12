@@ -1,5 +1,4 @@
 #include "textbox.h"
-#include "Resource/resource_manager.h"
 #include "Common/utils.h"
 #include "Common/constants.h"
 
@@ -65,24 +64,6 @@ void Textbox::set_members_to_end_condition()
 	current_dialogue_info_.dialogue_finished_ = true;
 	all_dialogues_shown_ = true;
 	last_time_ = 0ULL;
-}
-
-void Textbox::render()
-{
-	/*resource::bind_shader("2d");
-	if(!all_dialogues_shown_)
-	{
-		text_.render();
-	}
-
-	if(!all_dialogues_shown_)
-	{
-		if(current_dialogue_info_.dialogue_finished_)
-		{
-			end_dialogue_indicator_.render();
-		}
-		textbox_.render();
-	}*/
 }
 
 void Textbox::update([[maybe_unused]] float delta_time)

@@ -1,6 +1,4 @@
 #include "node.h"
-#include "Render/mesh.h"
-#include "Resource/resource_manager.h"
 #include "Common/utils.h"
 
 #include <iostream>
@@ -43,31 +41,6 @@ void Node::set_empty_node()
 bool Node::is_empty_node() const
 {
 	return node_info_.is_empty_node_;
-}
-
-//TODO : à supprimer
-void Node::render() const
-{
-	/*if(!node_info_.is_empty_node_)
-	{
-		if(const Mesh* mesh = resource::get_mesh(node_info_.mesh_res_id_); mesh != nullptr)
-		{
-			mesh->render();
-		}
-
-		if(node_info_.aabb_info_.mesh_res_id_ != constants::undef_res_id_)
-		{
-			if(const Mesh* aabb_mesh = resource::get_aabb_mesh(node_info_.aabb_info_.mesh_res_id_); aabb_mesh != nullptr)
-			{
-				aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
-			}
-		}
-	}
-
-	for(const std::unique_ptr<Node>& children_node : children_nodes_)
-	{
-		children_node->render();
-	}*/
 }
 
 //TODO : nom plus clair que "true" ?

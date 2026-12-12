@@ -8,15 +8,15 @@
 Player::Player(const input::InputManager& input_manager)
 	: input_manager_(input_manager), model_instance_(nullptr)
 {
-	std::size_t player_model_res_id = resource::add_model_instance(ModelInstance::Info{"Player", std::string(constants::models_path_) + "player.glb"});
-	model_instance_ = resource::get_model_instance(player_model_res_id);
+	std::size_t player_model_instance_res_id = resource::add_model_instance(ModelInstance::Info{"Player", std::string(constants::models_path_) + "player.glb"});
+	model_instance_ = resource::get_model_instance(player_model_instance_res_id);
 	model_instance_->add_translation_y(5.0f);
 }
 
 void Player::handle_collisions()
 {
 	gltf::Model* model_instance_model = resource::get_model(model_instance_->get_model_res_id());
-	for(auto& [model_res_id, model_instance] : resource::get_all_model_instances())
+	for(auto& [model_instance_res_id, model_instance] : resource::get_all_model_instances())
 	{
 		gltf::Model* model = resource::get_model(model_instance.get_model_res_id());
 		if(model != model_instance_model)

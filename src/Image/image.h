@@ -5,7 +5,6 @@
 
 #include <glm/vec2.hpp>
 #include <glm/mat4x4.hpp>
-//#include <string>
 #include <string_view>
 
 class Image : public Renderable
@@ -20,7 +19,6 @@ class Image : public Renderable
 		void set_position(glm::vec2 position);
 		void set_angle(float angle);
 		void set_size(glm::vec2 size);
-		void render() const;
 
 	private:
 		Transform2D transform_2d_;

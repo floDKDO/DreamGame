@@ -4,7 +4,6 @@
 #include "Common/transform.h"
 #include "Render/renderable.h"
 
-#include <string>
 #include <string_view>
 #include <memory>
 #include <optional>
@@ -25,8 +24,6 @@ class Node : public Renderable
 		};
 
 		Node(std::string_view name, const Info& node_info);
-
-		void render() const; //TODO : à supprimer
 
 		void add_child(std::unique_ptr<Node> child_node);
 		glm::mat4 get_parent_matrix() const;

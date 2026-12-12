@@ -38,10 +38,11 @@ Mesh* get_mesh(std::size_t res_id);
 std::size_t add_aabb_mesh(std::string_view file_name, Mesh::Info aabb_mesh_info, int32_t mesh_index);
 Mesh* get_aabb_mesh(std::size_t res_id);
 
-std::size_t add_model_instance(ModelInstance::Info model_info);
-gltf::Model* get_model(std::size_t res_id); //ne retourne pas de const car la classe Player a besoin de modifier le modèle du joueur
+std::size_t add_model_instance(ModelInstance::Info model_instance_info);
 ModelInstance* get_model_instance(std::size_t res_id);
 std::unordered_map<std::size_t, ModelInstance>& get_all_model_instances();
+
+gltf::Model* get_model(std::size_t res_id); //ne retourne pas de const car la classe Player a besoin de modifier le modèle du joueur
 
 std::size_t add_shader(std::string_view name, std::vector<std::string> shader_paths);
 ShaderProgram* bind_shader(std::size_t res_id); //ne retourne pas de const car les méthodes d'ajout et de modification de variables uniformes ne sont pas const

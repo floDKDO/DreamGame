@@ -15,7 +15,7 @@ class ModelInstance
 			std::string ambient_sound_path_;
 		};
 
-		ModelInstance(std::size_t model_res_id, Info model_info);
+		ModelInstance(std::size_t model_res_id, Info model_instance_info);
 
 		glm::mat4 get_model_matrix() const;
 		std::size_t get_model_res_id() const;
@@ -35,7 +35,7 @@ class ModelInstance
 		void set_scale(glm::vec3 scale);
 
 	private:
-		Info model_info_;
+		Info model_instance_info_;
 		glm::mat4 model_matrix_;
 		std::size_t model_res_id_;
 		std::size_t ambient_sound_res_id_;

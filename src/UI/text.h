@@ -25,7 +25,6 @@ class Text : public Renderable
 		void set_angle(float angle);
 		void edit_text(std::string_view new_text);
 		void add_char(char c);
-		void render() const;
 
 	private:
 		void init_surface_from_text();

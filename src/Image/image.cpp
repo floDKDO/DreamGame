@@ -47,15 +47,3 @@ void Image::set_size(glm::vec2 size)
 	transform_2d_.size_ = size;
 	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
-
-void Image::render() const
-{
-	/*if(const Mesh* mesh = resource::get_mesh(mesh_res_id_); mesh != nullptr)
-	{
-		if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
-		{
-			shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(get_model_matrix()));
-		}
-		mesh->render();
-	}*/
-}

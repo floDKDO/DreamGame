@@ -191,7 +191,6 @@ void Backend::begin_frame() const
 void Backend::end_frame()
 {
 	swap_window_buffers();
-	reset_opengl_states();
 }
 
 void Backend::stencil_test(bool enabled)
@@ -246,13 +245,6 @@ glm::ivec2 Backend::get_window_size() const
 void Backend::swap_window_buffers() const
 {
 	window_.swap_buffers();
-}
-
-//TODO : à supprimer
-void Backend::reset_opengl_states()
-{
-	depth_write(true);
-	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 void Backend::update_window_fps(unsigned int frame_count_this_second) const

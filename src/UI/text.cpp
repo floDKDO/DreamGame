@@ -3,8 +3,6 @@
 #include "Common/constants.h"
 #include "Common/utils.h"
 
-#include <glm/gtc/type_ptr.hpp>
-
 Text::Text(std::string_view text, glm::vec4 color, int wrap_length)
 	: is_wrapped_(wrap_length == 0 ? false : true), wrap_length_(wrap_length), quality_(Quality::SOLID),
 	font_res_id_(resource::add_font(constants::default_text_font_)), surface_(), text_(text)
@@ -81,19 +79,4 @@ void Text::add_char(char c)
 {
 	text_ += c;
 	recreate_text();
-}
-
-void Text::render() const
-{
-	/*if(!text_.empty())
-	{
-		if(const Mesh* mesh = resource::get_mesh(render_info_.mesh_res_id_); mesh != nullptr)
-		{
-			if(ShaderProgram* shader_program_2d = resource::bind_shader("2d"); shader_program_2d != nullptr)
-			{
-				shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(get_model_matrix()));
-			}
-			mesh->render();
-		}
-	}*/
 }
