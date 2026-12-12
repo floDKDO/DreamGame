@@ -36,9 +36,9 @@ class Node : public Renderable
 
 	private:
 		glm::mat4 compute_model_matrix() const;
-		glm::vec3 get_true_position(glm::vec3 position) const;
-		glm::quat get_true_rotation(glm::quat rotation) const;
-		glm::vec3 get_true_scale(glm::vec3 scale) const;
+		glm::vec3 get_world_position() const;
+		glm::quat get_world_rotation() const;
+		glm::vec3 get_world_scale() const;
 		std::vector<glm::vec3> get_aabb_from_position(glm::mat4 model_instance_model_matrix) const;
 
 		Info node_info_;

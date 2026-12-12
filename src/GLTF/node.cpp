@@ -43,22 +43,19 @@ bool Node::is_empty_node() const
 	return node_info_.is_empty_node_;
 }
 
-//TODO : nom plus clair que "true" ?
-glm::vec3 Node::get_true_position(glm::vec3 position) const
+glm::vec3 Node::get_world_position() const
 {
-	return glm::vec3(node_info_.parent_matrix_ * glm::vec4(position, 1.0f));
+	return glm::vec3(node_info_.parent_matrix_ * glm::vec4(node_info_.transform_.position_, 1.0f));
 }
 
-//TODO : nom plus clair que "true" ?
-glm::quat Node::get_true_rotation(glm::quat rotation) const
+glm::quat Node::get_world_rotation() const
 {
-	return glm::quat(node_info_.parent_matrix_ * glm::mat4_cast(rotation));
+	return glm::quat(node_info_.parent_matrix_ * glm::mat4_cast(node_info_.transform_.rotation_));
 }
 
-//TODO : nom plus clair que "true" ?
-glm::vec3 Node::get_true_scale(glm::vec3 scale) const
+glm::vec3 Node::get_world_scale() const
 {
-	return glm::vec3(node_info_.parent_matrix_ * glm::vec4(scale, 1.0f));
+	return glm::vec3(node_info_.parent_matrix_ * glm::vec4(node_info_.transform_.scale_, 1.0f));
 }
 
 void Node::add_child(std::unique_ptr<Node> child_node)
@@ -84,8 +81,8 @@ std::vector<glm::vec3> Node::get_aabb_from_position(glm::mat4 model_instance_mod
 		max_values = glm::max(world_position_attribute, max_values);
 	}
 
-	min_values += glm::vec3(model_instance_model_matrix * glm::vec4(get_true_position(node_info_.transform_.position_), 1.0f));
-	max_values += glm::vec3(model_instance_model_matrix * glm::vec4(get_true_position(node_info_.transform_.position_), 1.0f));
+	min_values += glm::vec3(model_instance_model_matrix * glm::vec4(get_world_position(), 1.0f));
+	max_values += glm::vec3(model_instance_model_matrix * glm::vec4(get_world_position(), 1.0f));
 
 	std::vector<glm::vec3> aabb_points_world
 	{

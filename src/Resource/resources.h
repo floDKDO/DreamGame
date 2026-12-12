@@ -32,15 +32,7 @@ class Resources
 			auto p = resources_.insert(std::make_pair(resource_id, std::move(resource)));
 			if(!p.second)
 			{
-				//récupérer la clef associée à la valeur qui a fait échouer l'insertion dans resources_
-				for(auto& [key, value] : ids_) //TODO : mettre ce code dans une fonction "utils"
-				{
-					if(value == (p.first)->first) //Existe forcément
-					{
-						return key;
-					}
-				}
-				return constants::undef_res_id_;
+				return get_res_id_from_tid((p.first)->first); //récupérer la clef associée à la valeur qui a fait échouer l'insertion dans resources_
 			}
 			else
 			{
@@ -51,7 +43,7 @@ class Resources
 
 		std::size_t get_res_id_from_tid(Tid tid)
 		{
-			for(auto& [key, value] : ids_) //TODO : mettre ce code dans une fonction "utils"
+			for(const auto& [key, value] : ids_)
 			{
 				if(value == tid)
 				{

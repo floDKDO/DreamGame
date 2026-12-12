@@ -15,7 +15,7 @@ namespace utils
 {
 
 //TODO : il existe glm::mix à la place de lerp
-template<typename Arithmetic1, typename Arithmetic2, typename Arithmetic3>
+template <typename Arithmetic1, typename Arithmetic2, typename Arithmetic3>
 float lerp(Arithmetic1 a, Arithmetic2 b, Arithmetic3 t) //TODO : à terme, remplacer par la fonction std::lerp de C++20
 {
 	float a_f = static_cast<float>(a);
