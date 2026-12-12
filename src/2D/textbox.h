@@ -1,7 +1,7 @@
 #pragma once
 
 #include "text.h"
-#include "Image/image.h"
+#include "image.h"
 #include "Input/input_manager.h"
 
 #include <vector>

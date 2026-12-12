@@ -1,7 +1,7 @@
 #pragma once
 
 #include "state.h"
-#include "Resource/model_instance.h"
+#include "Render/model_instance.h"
 #include "Map/map_file.h"
 #include "Player/player.h"
 #include "Render/renderer.h"

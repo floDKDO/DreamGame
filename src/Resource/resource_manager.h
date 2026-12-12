@@ -1,9 +1,9 @@
 #pragma once
 
-#include "shader_program.h"
-#include "model_instance.h"
+#include "OpenGL/shader_program.h"
+#include "Render/model_instance.h"
 #include "Render/mesh.h"
-#include "Render/texture.h"
+#include "Common/texture.h"
 #include "RAII_SDL3/font.h"
 #include "RAII_SDL3/surface.h"
 #include "OpenAL/source.h"

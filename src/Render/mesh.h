@@ -1,7 +1,7 @@
 #pragma once
 
 #include "vertices.h"
-#include "texture.h"
+#include "Common/texture.h"
 #include "Common/constants.h"
 
 class Mesh

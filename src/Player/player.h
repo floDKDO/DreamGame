@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Resource/model_instance.h"
+#include "Render/model_instance.h"
 #include "Input/input_manager.h"
 
 class Player

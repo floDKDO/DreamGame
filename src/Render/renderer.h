@@ -3,9 +3,9 @@
 #include "Backend/backend.h"
 #include "Camera/camera.h"
 #include "OpenGL/fbo.h"
-#include "Resource/shader_program.h"
+#include "OpenGL/shader_program.h"
 #include "Render/cubemap.h"
-#include "UI/textbox.h"
+#include "2D/textbox.h"
 #include "glTF/node.h"
 #include "mesh.h"
 
