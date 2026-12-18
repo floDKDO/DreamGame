@@ -29,7 +29,7 @@ void Renderer::build_2d_render_queue()
 	render_queue_.render_queue_2d_.clear();
 	render_queue_.render_queue_2d_.push_back(test_image_.get_render_info());
 	render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
-	compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
+	//compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
 }
 
 void Renderer::bind_texture_of_mesh(const Mesh* mesh, ShaderProgram* shader_program, const std::string& uniform_variable) //utilisation de std::string car on veut s'assurer que la chaîne soit terminée par un '\0'
@@ -172,7 +172,7 @@ void Renderer::render()
 	//fbo_.bind();
 	skybox_pass();
 	phong_pass();
-	pass_2d();
+	//pass_2d();
 	//post_processing_pass();
 	//fade_pass();
 }

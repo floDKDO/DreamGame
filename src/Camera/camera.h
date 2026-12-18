@@ -15,7 +15,7 @@ class Camera
 
 		glm::vec3 get_camera_position() const;
 		glm::vec3 get_camera_forward() const;
-		glm::vec3 get_camera_left() const;
+		glm::vec3 get_camera_right() const;
 		glm::vec3 get_camera_up() const;
 		glm::mat4 get_view_matrix() const;
 
@@ -26,17 +26,18 @@ class Camera
 			static const float max_pitch_;
 
 			//valeur des angles en degrés
-			float pitch_ = 30.0f;
+			float pitch_ = 0.0f;
 			float yaw_ = 0.0f;
 			float roll_ = 0.0f; //inutilisé pour l'instant
 		};
 
 		glm::mat4 look_at(glm::vec3 camera_position, glm::vec3 camera_target_position, glm::vec3 up_vector) const;
-		void compute_euler_angles(float delta_time);
+		glm::vec3 compute_euler_angles(float delta_time);
 
 		const input::InputManager& input_manager_;
 		const glm::vec3& target_position_;
-		glm::vec3 target_to_camera_offset_;
+		glm::vec3 camera_y_offset_;
+		float distance_camera_target_;
 		glm::vec3 camera_position_;
 		glm::mat4 view_matrix_;
 		EulerAngles euler_angles_;

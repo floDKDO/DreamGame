@@ -37,7 +37,7 @@ void InGameState::display()
 void InGameState::update([[maybe_unused]] float delta_time)
 {
 	camera_.update(delta_time);
-	player_.update(delta_time, camera_.get_camera_forward(), camera_.get_camera_left());
+	player_.update(delta_time, camera_.get_camera_forward(), camera_.get_camera_right());
 	
 	renderer_.update(delta_time);
 

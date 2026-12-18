@@ -8,7 +8,7 @@ class Player
 	public:
 		explicit Player(const input::InputManager& input_manager);
 
-		void update(float delta_time, glm::vec3 camera_forward, glm::vec3 camera_left);
+		void update(float delta_time, glm::vec3 camera_forward, glm::vec3 camera_right);
 		ModelInstance* get_model_instance() const;
 
 	private:
