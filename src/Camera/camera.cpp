@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <iostream>
 
+//#define GLM_ENABLE_EXPERIMENTAL
+//#include <glm/gtx/io.hpp>
+
 const float Camera::EulerAngles::min_pitch_ = -25.0f;
 const float Camera::EulerAngles::max_pitch_ = 40.0f;
 
@@ -20,9 +23,10 @@ Camera::Camera(const input::InputManager& input_manager, const glm::vec3& target
 
 void Camera::update(float delta_time)
 {
+	//std::cout << camera_front << std::endl;
 	camera_position_ = (compute_euler_angles(delta_time) * distance_camera_target_) /*+ camera_y_offset_*/ + target_position_;
 	//camera_front = compute_euler_angles(delta_time);
-	//camera_position_ = glm::vec3(-1.0f, 1.5f, camera_position_.z);
+	//camera_position_ = target_position_ + camera_y_offset_;
 	view_matrix_ = look_at(camera_position_, /*camera_position_ + camera_front*/ target_position_ + camera_y_offset_, get_camera_up());
 	ubo_camera_.set_uniform_variable(view_matrix_, 0);
 }
@@ -98,7 +102,7 @@ glm::mat4 Camera::look_at(glm::vec3 camera_position, glm::vec3 camera_target_pos
 
 glm::vec3 Camera::compute_euler_angles(float delta_time)
 {
-	//yaw et pitch n'ont pas de valeur max/min (grandissent à l'infini si on ne met pas les deux if avec valeur maximale) => pas un problème car on utilise cos et sin
+	//yaw et pitch n'ont pas de valeur max/min (grandissent à l'infini si on ne met pas les deux if avec valeur maximale) => pas un problème car on utilise cos et sin (valeur appartient à [-1.0, 1.0])
 	float sensitivity = 100.0f;
 	input::Info input_info = input_manager_.get_input_info();
 

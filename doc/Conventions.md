@@ -1,4 +1,13 @@
 # Conventions
+- Dans les fichiers GLSL, écrire les ```#include``` juste après la ligne ```#version```
+- Dans les fichiers GLSL, utiliser l'extension .glsl pour ceux qui contiennent que des définitions de fonctions/variables
+- Lambdas :
+```
+auto lambda = [](const std::string& str) -> bool
+{
+	return true;
+};
+```
 - Convention de nommage des id : 
 	- tous les identifiants retournés par OpenGL devront être stockés dans des variables dont le nom est XXX_gl_id_
 	- tous les identifiants retournés par OpenAL devront être stockés dans des variables dont le nom est XXX_al_id_

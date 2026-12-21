@@ -234,9 +234,10 @@ void Mesh::create_texture()
 		}
 	}
 
+	init_texture(texture);
+
 	int width = texture->original_width_;
 	int height = texture->original_height_;
-	init_texture(texture);
 	set_texture_storage(texture, width, height);
 
 	if(std::holds_alternative<ImageTexture>(texture->specific_info_))
