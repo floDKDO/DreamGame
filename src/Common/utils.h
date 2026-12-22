@@ -36,6 +36,7 @@ std::string get_extension_from_cubemap_directory(std::string_view directory_path
 std::vector<std::string> get_files_from_directory(std::string_view directory_path);
 std::string get_string_from_bool(bool b);
 std::string get_string_from_unsigned_char_ptr(const unsigned char* ptr);
+std::string get_filename_from_path(std::string_view path);
 std::string get_string_from_file(std::string_view path);
 glm::vec3 get_camera_forward(glm::mat4 view_matrix);
 glm::vec3 get_camera_left(glm::mat4 view_matrix);

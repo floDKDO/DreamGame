@@ -1,7 +1,7 @@
 #include "map_file.h"
 #include "Resource/resource_manager.h"
 #include "Common/constants.h"
-//#include "Logging/logging.h"
+#include "Logging/logging.h"
 
 #include <fstream>
 #include <filesystem>
@@ -70,7 +70,10 @@ void MapFile::open()
 			gltf_data_ = json::object();
 		}
 	}
-	input_file.close();
+	else
+	{
+		logging::log("In MapFile::open(), the requested file was not found!", logging::Severity::WARNING);
+	}
 }
 
 void MapFile::gltf_to_map_format()
@@ -141,8 +144,13 @@ void MapFile::gltf_to_map_format()
 
 	//logging::log(map_data_.dump(2), logging::Severity::DEBUG);
 
-	//std::string output_filename = path.stem().string() + ".map";
-	//std::ofstream output_file(output_filename);
-	//output_file << output.dump(2);
-	//output_file.close();
+	/*std::filesystem::path output_path(map_file_path_);
+	std::string output_filename = output_path.stem().string() + ".map";
+	std::ofstream output_file(output_filename);
+	if(!output_file.is_open())
+	{
+		logging::log("In gltf_to_map_format(), the requested file was not found!", logging::Severity::WARNING);
+		return;
+	}
+	output_file << output.dump(2);*/
 }

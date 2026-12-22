@@ -117,6 +117,11 @@ std::string get_string_from_unsigned_char_ptr(const unsigned char* ptr)
 	return string;
 }
 
+std::string get_filename_from_path(std::string_view path)
+{
+	return std::filesystem::path(path).filename().string();
+}
+
 std::string get_string_from_file(std::string_view path)
 {
 	std::string path_str = std::string(path);

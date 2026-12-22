@@ -2,7 +2,6 @@
 #include "Logging/logging.h"
 #include "Resource/resource_manager.h"
 #include "glTF/gltf_utils.h"
-#include "Common/utils.h"
 
 #include <iostream>
 

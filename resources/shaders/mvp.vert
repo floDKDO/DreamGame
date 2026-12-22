@@ -1,8 +1,5 @@
 #version 450 core
 
-#include "temp1.vert"
-#include "temp2.vert"
-
 layout (location = 0) in vec3 position_attribute_;
 layout (location = 1) in vec3 normal_attribute_;
 layout (location = 2) in vec2 texcoord_attribute_;
