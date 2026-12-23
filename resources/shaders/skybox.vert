@@ -2,7 +2,7 @@
 
 #include "common.glsl"
 
-layout (location = 0) in vec3 position_attribute_;
+layout (location = POSITION_LOCATION_INDEX_) in vec3 position_attribute_;
 
 out vec3 texcoord_;
 

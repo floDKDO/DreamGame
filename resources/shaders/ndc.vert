@@ -1,9 +1,11 @@
 #version 450 core
 
-layout (location = 0) in vec3 position_attribute_;
-layout (location = 1) in vec3 normal_attribute_;
-layout (location = 2) in vec2 texcoord_attribute_;
-layout (location = 3) in vec4 color_attribute_;
+#include "common.glsl"
+
+layout (location = POSITION_LOCATION_INDEX_) in vec3 position_attribute_;
+layout (location = NORMAL_LOCATION_INDEX_ ) in vec3 normal_attribute_;
+layout (location = TEXCOORD_LOCATION_INDEX_) in vec2 texcoord_attribute_;
+layout (location = COLOR_LOCATION_INDEX_) in vec4 color_attribute_;
 
 out VertOut
 {
