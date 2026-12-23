@@ -9,12 +9,12 @@
 namespace attribute
 {
 
-enum class Name : GLuint
+enum class Name
 {
-	POSITION = 0,
-	NORMAL = 1,
-	TEXCOORD = 2,
-	COLOR = 3
+	POSITION,
+	NORMAL,
+	TEXCOORD,
+	COLOR
 };
 
 struct Info

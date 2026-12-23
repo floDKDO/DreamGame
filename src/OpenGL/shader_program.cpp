@@ -29,15 +29,20 @@ ShaderProgram::ShaderProgram(std::string_view shader_program_name, std::vector<s
 {
 	for(const std::string& shader_path : shader_paths)
 	{
-		std::filesystem::path path = shader_path;
+		std::filesystem::path path(shader_path);
+		std::filesystem::path path_extension = path.extension();
 
-		if(path.extension() == ".vert")
+		if(path_extension == ".vert")
 		{
 			create_shader(GL_VERTEX_SHADER, shader_path);
 		}
-		else if(path.extension() == ".frag")
+		else if(path_extension == ".frag")
 		{
 			create_shader(GL_FRAGMENT_SHADER, shader_path);
+		}
+		else if(path_extension == ".glsl")
+		{
+			logging::log("A shader file that has the .glsl extension is not a shader so we can't create a shader using it", logging::Severity::WARNING);
 		}
 	}
 	link();
@@ -202,7 +207,8 @@ std::string get_included_file_name(const std::string& line)
 {
 	std::size_t index_start_delimiter = line.find_first_of("\"<");
 	std::size_t index_end_delimiter = line.find_last_of("\">");
-	if(index_start_delimiter != std::string::npos && index_end_delimiter != std::string::npos && line[index_start_delimiter] == '<' && line[index_end_delimiter] == '>')
+	if(index_start_delimiter != std::string::npos && index_end_delimiter != std::string::npos
+	&& line[index_start_delimiter] == '<' && line[index_end_delimiter] == '>')
 	{
 		logging::log("Prefer using quotation marks instead of angle brackets when including a file inside a GLSL shader file", logging::Severity::DEBUG);
 	}

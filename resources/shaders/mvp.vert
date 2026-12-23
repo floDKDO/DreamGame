@@ -1,5 +1,7 @@
 #version 450 core
 
+#include "common.glsl"
+
 layout (location = 0) in vec3 position_attribute_;
 layout (location = 1) in vec3 normal_attribute_;
 layout (location = 2) in vec2 texcoord_attribute_;
@@ -15,13 +17,13 @@ out VertOut
 
 out vec3 world_position_;
 
-layout(std140, binding = 0) uniform ProjectionMatrix
+layout(std140, binding = PROJECTION_BINDING_INDEX_) uniform ProjectionMatrix
 {
 	mat4 perspective_;
 	mat4 orthographic_;
 } projection_matrix_;
 
-layout(std140, binding = 1) uniform Camera
+layout(std140, binding = CAMERA_BINDING_INDEX_) uniform Camera
 {
 	mat4 view_matrix_;
 } camera_;

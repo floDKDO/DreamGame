@@ -1,6 +1,15 @@
 # Conventions
 - Dans les fichiers GLSL, écrire les ```#include``` juste après la ligne ```#version```
 - Dans les fichiers GLSL, utiliser l'extension .glsl pour ceux qui contiennent que des définitions de fonctions/variables
+- Dans les fichiers GLSL qui ont l'extension .glsl, ne pas écrire la ligne ```#version XXX```
+- Dans les fichiers GLSL qui ont l'extension .glsl, ne pas utiliser ```#pragma once``` (n'est pas forcément supporté) mais plutôt :
+```
+#ifndef XXX
+#define XXX
+//...
+#endif
+```
+
 - Lambdas :
 ```
 auto lambda = [](const std::string& str) -> bool

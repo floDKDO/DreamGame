@@ -1,16 +1,18 @@
 #version 450 core
 
+#include "common.glsl"
+
 layout (location = 0) in vec3 position_attribute_;
 
 out vec3 texcoord_;
 
-layout(std140, binding = 0) uniform ProjectionMatrix
+layout(std140, binding = PROJECTION_BINDING_INDEX_) uniform ProjectionMatrix
 {
 	mat4 perspective_;
 	mat4 orthographic_;
 } projection_matrix_;
 
-layout(std140, binding = 1) uniform Camera
+layout(std140, binding = CAMERA_BINDING_INDEX_) uniform Camera
 {
 	mat4 view_matrix_;
 } camera_;
