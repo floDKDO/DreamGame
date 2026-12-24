@@ -36,42 +36,6 @@ std::vector<glm::vec4> get_vec4_color_attribute(const tg3_model& model_tg3, cons
 namespace gltf
 {
 
-void open(std::string_view path, tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
-{
-	std::string path_str = std::string(path);
-	if(path_str.find(constants::models_path_) == std::string::npos)
-	{
-		logging::log("The glTF file '" + path_str + "' is not a model. Exiting!", logging::Severity::CRITICAL);
-		exit(EXIT_FAILURE);
-	}
-
-	tg3_parse_options options_tg3;
-	tg3_parse_options_init(&options_tg3);
-	tg3_error_stack_init(&error_stack_tg3);
-
-	if(tg3_parse_file(&model_tg3, &error_stack_tg3, path_str.c_str(), uint32_t(path_str.size()), &options_tg3) != TG3_OK)
-	{
-		for(uint32_t i = 0; i < error_stack_tg3.count; i++)
-		{
-			tg3_error_entry error_entry_tg3 = error_stack_tg3.entries[i];
-			std::string str = error_entry_tg3.message ? error_entry_tg3.message : "(null)";
-			logging::log("**TG3 Error** => severity: " + std::to_string(int(error_entry_tg3.severity)) + ", message: " + str, logging::Severity::CRITICAL);
-
-			if(error_entry_tg3.code == TG3_ERR_FILE_NOT_FOUND || error_entry_tg3.code == TG3_ERR_FILE_READ)
-			{
-				logging::log("Exiting the program because the file \"" + path_str + "\" does not exist or could not be read!", logging::Severity::CRITICAL);
-				exit(EXIT_FAILURE);
-			}
-		}
-	}
-}
-
-void close(tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
-{
-	tg3_error_stack_free(&error_stack_tg3);
-	tg3_model_free(&model_tg3);
-}
-
 void print_info(std::string_view path, const tg3_model& model_tg3)
 {
 	std::string path_str = std::string(path);
@@ -83,16 +47,18 @@ void print_info(std::string_view path, const tg3_model& model_tg3)
 	logging::log("    - File name: " + path_str, logging::Severity::DEBUG);
 	logging::log("    - The file contains " + std::to_string(model_tg3.scenes->nodes_count) + " root node(s).", logging::Severity::DEBUG);
 	logging::log("    - There are " + std::to_string(model_tg3.scenes_count) + " scene(s), " + std::to_string(model_tg3.nodes_count) + " node(s), "
-		+ std::to_string(model_tg3.meshes_count) + " mesh(es), " + std::to_string(model_tg3.accessors_count) + " accessor(s), "
+		+ std::to_string(model_tg3.meshes_count) + " mesh(es), " + std::to_string(model_tg3.materials_count) + " material(s), " + std::to_string(model_tg3.accessors_count) + " accessor(s), "
 		+ std::to_string(model_tg3.buffer_views_count) + " buffer view(s), " + std::to_string(model_tg3.buffers_count) + " buffer(s), "
 		+ std::to_string(model_tg3.textures_count) + " texture(s), " + std::to_string(model_tg3.samplers_count) + " sampler(s) and " + std::to_string(model_tg3.images_count) + " image(s).", logging::Severity::DEBUG);
 
 	logging::log("- File content: ", logging::Severity::DEBUG);
 	logging::log("    - Node(s) and mesh(es): ", logging::Severity::DEBUG);
+	std::vector<std::string> attributes_name;
 	for(uint32_t i = 0; i < model_tg3.nodes_count; ++i)
 	{
 		tg3_node node_tg3 = model_tg3.nodes[i];
-		logging::log("        - Node " + std::to_string(i) + ": ", logging::Severity::DEBUG);
+		std::string node_name = node_tg3.name.len > 0 ? " (" + std::string(node_tg3.name.data) + ")" : "";
+		logging::log("        - Node " + std::to_string(i) + node_name + ": ", logging::Severity::DEBUG);
 
 		if(node_tg3.ext.extras != nullptr)
 		{
@@ -103,9 +69,13 @@ void print_info(std::string_view path, const tg3_model& model_tg3)
 			}
 		}
 
-		logging::log("           .Mesh index: " + std::to_string(node_tg3.mesh) + ", rotation: (" + std::to_string(node_tg3.rotation[0]) + ", " + std::to_string(node_tg3.rotation[1])
-			+ ", " + std::to_string(node_tg3.rotation[2]) + ", " + std::to_string(node_tg3.rotation[3]) + "), scale: (" + std::to_string(node_tg3.scale[0]) + ", " + std::to_string(node_tg3.scale[1])
-			+ ", " + std::to_string(node_tg3.scale[2]) + "), translation: (" + std::to_string(node_tg3.translation[0]) + ", " + std::to_string(node_tg3.translation[1])
+		logging::log("           .Mesh: " + std::to_string(node_tg3.mesh), logging::Severity::DEBUG);
+		logging::log("           .Transformation: ", logging::Severity::DEBUG);
+		logging::log("             .Rotation:    (" + std::to_string(node_tg3.rotation[0]) + ", " + std::to_string(node_tg3.rotation[1])
+			+ ", " + std::to_string(node_tg3.rotation[2]) + ", " + std::to_string(node_tg3.rotation[3]) + ")", logging::Severity::DEBUG);
+		logging::log("             .Scale:       (" + std::to_string(node_tg3.scale[0]) + ", " + std::to_string(node_tg3.scale[1])
+			+ ", " + std::to_string(node_tg3.scale[2]) + ")", logging::Severity::DEBUG);
+		logging::log("             .Translation: (" + std::to_string(node_tg3.translation[0]) + ", " + std::to_string(node_tg3.translation[1])
 			+ ", " + std::to_string(node_tg3.translation[2]) + ")", logging::Severity::DEBUG);
 
 		if(node_tg3.mesh != -1)
@@ -115,24 +85,49 @@ void print_info(std::string_view path, const tg3_model& model_tg3)
 			for(uint32_t j = 0; j < mesh_tg3.primitives_count; ++j)
 			{
 				tg3_primitive primitive_tg3 = mesh_tg3.primitives[j];
+				logging::log("           .Primitive " + std::to_string(j) + ": ", logging::Severity::DEBUG);
+				logging::log("             .Attributes: ", logging::Severity::DEBUG);
 				for(uint32_t k = 0; k < primitive_tg3.attributes_count; k++)
 				{
 					const tg3_str_int_pair attribute_tg3 = primitive_tg3.attributes[k];
 					if(attribute_tg3.key.len > 0)
 					{
-						logging::log("           .Primitive: " + std::string(attribute_tg3.key.data) + " = " + std::to_string(attribute_tg3.value), logging::Severity::DEBUG);
+						std::string attribute_name(attribute_tg3.key.data);
+						logging::log("               " + attribute_name + " = " + std::to_string(attribute_tg3.value), logging::Severity::DEBUG);
+						attributes_name.push_back(attribute_name);
 					}
 				}
-				logging::log("           .Indices: " + std::to_string(primitive_tg3.indices), logging::Severity::DEBUG);
+				logging::log("             .Indices: " + std::to_string(primitive_tg3.indices), logging::Severity::DEBUG);
 			}
 		}
+	}
+
+	logging::log("    - Material(s): ", logging::Severity::DEBUG);
+	for(uint32_t i = 0; i < model_tg3.materials_count; ++i)
+	{
+		tg3_material material_tg3 = model_tg3.materials[i];
+		std::string material_name = material_tg3.name.len > 0 ? " (" + std::string(material_tg3.name.data) + ")" : "";
+		logging::log("        - Material " + std::to_string(i) + material_name + ": ", logging::Severity::DEBUG);
+		std::string alpha_mode = material_tg3.alpha_mode.len > 0 ? material_tg3.alpha_mode.data : "OPAQUE";
+		logging::log("           .Alpha mode = " + alpha_mode, logging::Severity::DEBUG);
+		tg3_pbr_metallic_roughness pbr_metallic_roughness_tg3 = material_tg3.pbr_metallic_roughness;
+		double base_color_factor[4];
+		for(int j = 0; j < 4; ++j)
+		{
+			base_color_factor[j] = pbr_metallic_roughness_tg3.base_color_factor[j];
+		}
+		logging::log("           .Base color factor = (" + std::to_string(base_color_factor[0]) + ", " + std::to_string(base_color_factor[1])
+			+ ", " + std::to_string(base_color_factor[2]) + ", " + std::to_string(base_color_factor[3]) + ")", logging::Severity::DEBUG);
+		tg3_texture_info texture_info_tg3 = pbr_metallic_roughness_tg3.base_color_texture;
+		logging::log("           .Base color texture (index = " + std::to_string(texture_info_tg3.index) + ", texCoord = " + std::to_string(texture_info_tg3.tex_coord) + ")", logging::Severity::DEBUG);
 	}
 
 	logging::log("    - Accessor(s): ", logging::Severity::DEBUG);
 	for(uint32_t i = 0; i < model_tg3.accessors_count; ++i)
 	{
 		tg3_accessor accessor_tg3 = model_tg3.accessors[i];
-		logging::log("        - Accessor " + std::to_string(i) + ": ", logging::Severity::DEBUG);
+		std::string attribute_name = i < attributes_name.size() ? " (" + attributes_name[i] + ")" : " ";
+		logging::log("        - Accessor " + std::to_string(i) + attribute_name +  ": ", logging::Severity::DEBUG);
 		logging::log("           .Buffer view (index = " + std::to_string(accessor_tg3.buffer_view) + ", offset = " + std::to_string(accessor_tg3.byte_offset) + ")", logging::Severity::DEBUG);
 		logging::log("           .Type = " + get_type_str(accessor_tg3.type) + ", count = " + std::to_string(accessor_tg3.count) + ", component type = "
 			+ get_component_type_str(accessor_tg3.component_type), logging::Severity::DEBUG);
@@ -184,10 +179,10 @@ void print_info(std::string_view path, const tg3_model& model_tg3)
 		}
 		else if(image_tg3.buffer_view != -1)
 		{
-			logging::log("           .Buffer view = " + std::to_string(image_tg3.buffer_view) + ": ", logging::Severity::DEBUG);
+			logging::log("           .Buffer view = " + std::to_string(image_tg3.buffer_view), logging::Severity::DEBUG);
 			if(image_tg3.mime_type.len > 0)
 			{
-				logging::log("           .Mime type = " + std::string(image_tg3.mime_type.data) + ": ", logging::Severity::DEBUG);
+				logging::log("           .Mime type = " + std::string(image_tg3.mime_type.data), logging::Severity::DEBUG);
 			}
 		}
 	}
@@ -195,6 +190,44 @@ void print_info(std::string_view path, const tg3_model& model_tg3)
 	logging::log("*********************************************************************************************", logging::Severity::DEBUG);
 	std::cout << std::endl;
 	std::cout << std::endl;
+}
+
+void open(std::string_view path, tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
+{
+	std::string path_str = std::string(path);
+	if(path_str.find(constants::models_path_) == std::string::npos)
+	{
+		logging::log("The glTF file '" + path_str + "' is not a model. Exiting!", logging::Severity::CRITICAL);
+		exit(EXIT_FAILURE);
+	}
+
+	tg3_parse_options options_tg3;
+	tg3_parse_options_init(&options_tg3);
+	tg3_error_stack_init(&error_stack_tg3);
+
+	if(tg3_parse_file(&model_tg3, &error_stack_tg3, path_str.c_str(), uint32_t(path_str.size()), &options_tg3) != TG3_OK)
+	{
+		for(uint32_t i = 0; i < error_stack_tg3.count; i++)
+		{
+			tg3_error_entry error_entry_tg3 = error_stack_tg3.entries[i];
+			std::string str = error_entry_tg3.message ? error_entry_tg3.message : "(null)";
+			logging::log("**TG3 Error** => severity: " + std::to_string(int(error_entry_tg3.severity)) + ", message: " + str, logging::Severity::CRITICAL);
+
+			if(error_entry_tg3.code == TG3_ERR_FILE_NOT_FOUND || error_entry_tg3.code == TG3_ERR_FILE_READ)
+			{
+				logging::log("Exiting the program because the file \"" + path_str + "\" does not exist or could not be read!", logging::Severity::CRITICAL);
+				exit(EXIT_FAILURE);
+			}
+		}
+	}
+
+	print_info(path, model_tg3);
+}
+
+void close(tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
+{
+	tg3_error_stack_free(&error_stack_tg3);
+	tg3_model_free(&model_tg3);
 }
 
 std::unique_ptr<Node> get_root_node(std::string_view path, const tg3_model& model_tg3)
@@ -614,9 +647,33 @@ std::size_t get_texture(const tg3_model& model_tg3, const tg3_primitive& primiti
 	//TODO : à implémenter
 	int32_t material_index = primitive_tg3.material;
 	tg3_material material_tg3 = model_tg3.materials[material_index];
-	tg3_texture_info texture_info_tg3 = material_tg3.pbr_metallic_roughness.base_color_texture;
+	tg3_str str_name_tg3 = material_tg3.name;
+	tg3_str str_alpha_mode_tg3 = material_tg3.alpha_mode;
+	tg3_pbr_metallic_roughness pbr_metallic_roughness_tg3 = material_tg3.pbr_metallic_roughness;
+	double base_color_factor[4];
+	for(int i = 0; i < 4; ++i)
+	{
+		base_color_factor[i] = pbr_metallic_roughness_tg3.base_color_factor[i];
+	}
+	tg3_texture_info texture_info_tg3 = pbr_metallic_roughness_tg3.base_color_texture;
 	int32_t texture_index = texture_info_tg3.index;
 	int32_t texcoord_index = texture_info_tg3.tex_coord;
+	//tg3_texture texture_tg3 = model_tg3.textures[texture_index];
+	int32_t accessor_index = -1;
+	for(uint32_t i = 0; i < primitive_tg3.attributes_count; ++i)
+	{
+		tg3_str str_key_tg3 = primitive_tg3.attributes[i].key;
+		if(str_key_tg3.len > 0)
+		{
+			std::string attribute_name(str_key_tg3.data);
+			if(attribute_name.find("TEXCOORD_") != std::string::npos && attribute_name[attribute_name.size() - 1] == texcoord_index)
+			{
+				accessor_index = primitive_tg3.attributes[i].value;
+				break;
+			}
+		}
+	}
+	//TODO: resource::add_material();
 
 	tg3_texture texture_tg3 = model_tg3.textures[0]; //je récupère uniquement la texture à l'indice 0
 	tg3_image image_tg3 = model_tg3.images[texture_tg3.source];

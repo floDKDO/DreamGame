@@ -8,6 +8,16 @@
 #include <string>
 #include <iostream>
 
+struct Material
+{
+	std::string name_; //id unique
+	std::string alpha_mode_; //"OPAQUE", "MASK" ou "BLEND"
+	glm::vec4 base_color_factor_; //par défaut = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f)
+	int32_t texture_gltf_index_; //baseColorTexture
+	int32_t texcoord_gltf_index_; //baseColorTexture
+};
+
+
 namespace resource
 {
 

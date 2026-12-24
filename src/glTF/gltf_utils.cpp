@@ -290,6 +290,8 @@ GLenum get_base_enum_from_channels(int channels)
 	return enum_channel;
 }
 
+
+//Selon la spécification de glTF : "When a COLOR_n attribute uses an accessor of "VEC3" type, its alpha component MUST be assumed to have a value of 1.0."
 std::vector<glm::vec4> vec3_to_vec4_colors(std::vector<glm::vec3> vector)
 {
 	std::vector<glm::vec4> vector_vec4;

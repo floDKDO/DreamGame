@@ -101,14 +101,15 @@
 				100,
 				101,
 				102,
-				103
+				103,
+				104
 			]
 		}
 	],
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Cube",
+			"name":"Cube.001",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -117,7 +118,7 @@
 		},
 		{
 			"mesh":1,
-			"name":"Cube.001",
+			"name":"Cube.002",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -131,7 +132,7 @@
 		},
 		{
 			"mesh":2,
-			"name":"Cube.002",
+			"name":"Cube.003",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -145,7 +146,7 @@
 		},
 		{
 			"mesh":3,
-			"name":"Cube.003",
+			"name":"Cube.004",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -159,7 +160,7 @@
 		},
 		{
 			"mesh":4,
-			"name":"Cube.004",
+			"name":"Cube.005",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -173,7 +174,7 @@
 		},
 		{
 			"mesh":5,
-			"name":"Cube.005",
+			"name":"Cube.006",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -187,7 +188,7 @@
 		},
 		{
 			"mesh":6,
-			"name":"Cube.006",
+			"name":"Cube.007",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -201,7 +202,7 @@
 		},
 		{
 			"mesh":7,
-			"name":"Cube.007",
+			"name":"Cube.008",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -215,7 +216,7 @@
 		},
 		{
 			"mesh":8,
-			"name":"Cube.008",
+			"name":"Cube.009",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -229,7 +230,7 @@
 		},
 		{
 			"mesh":9,
-			"name":"Cube.009",
+			"name":"Cube.010",
 			"scale":[
 				0.5,
 				0.10000000149011612,
@@ -1575,13 +1576,39 @@
 				-0.15000739693641663,
 				-4.76837158203125e-06
 			]
+		},
+		{
+			"extras":{
+				"modelName":"transparent_cube.glb"
+			},
+			"mesh":103,
+			"name":"Cube",
+			"translation":[
+				-1.8003722429275513,
+				3.0182108879089355,
+				4.499075889587402
+			]
 		}
 	],
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"DefaultMaterial.052",
+			"name":"DefaultMaterial.002",
 			"pbrMetallicRoughness":{
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"Material.008",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
 				"metallicFactor":0,
 				"roughnessFactor":0.5
 			}
@@ -1589,7 +1616,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Cube.005",
+			"name":"Cube.206",
 			"primitives":[
 				{
 					"attributes":{
@@ -1602,7 +1629,7 @@
 			]
 		},
 		{
-			"name":"Cube.006",
+			"name":"Cube.207",
 			"primitives":[
 				{
 					"attributes":{
@@ -1615,7 +1642,7 @@
 			]
 		},
 		{
-			"name":"Cube.007",
+			"name":"Cube.208",
 			"primitives":[
 				{
 					"attributes":{
@@ -1628,7 +1655,7 @@
 			]
 		},
 		{
-			"name":"Cube.008",
+			"name":"Cube.209",
 			"primitives":[
 				{
 					"attributes":{
@@ -1641,7 +1668,7 @@
 			]
 		},
 		{
-			"name":"Cube.009",
+			"name":"Cube.210",
 			"primitives":[
 				{
 					"attributes":{
@@ -1654,7 +1681,7 @@
 			]
 		},
 		{
-			"name":"Cube.010",
+			"name":"Cube.211",
 			"primitives":[
 				{
 					"attributes":{
@@ -1667,7 +1694,7 @@
 			]
 		},
 		{
-			"name":"Cube.011",
+			"name":"Cube.212",
 			"primitives":[
 				{
 					"attributes":{
@@ -1680,7 +1707,7 @@
 			]
 		},
 		{
-			"name":"Cube.012",
+			"name":"Cube.213",
 			"primitives":[
 				{
 					"attributes":{
@@ -1693,7 +1720,7 @@
 			]
 		},
 		{
-			"name":"Cube.013",
+			"name":"Cube.214",
 			"primitives":[
 				{
 					"attributes":{
@@ -1706,7 +1733,7 @@
 			]
 		},
 		{
-			"name":"Cube.014",
+			"name":"Cube.215",
 			"primitives":[
 				{
 					"attributes":{
@@ -1719,7 +1746,7 @@
 			]
 		},
 		{
-			"name":"Cube.015",
+			"name":"Cube.216",
 			"primitives":[
 				{
 					"attributes":{
@@ -1734,7 +1761,7 @@
 			]
 		},
 		{
-			"name":"Cube.016",
+			"name":"Cube.217",
 			"primitives":[
 				{
 					"attributes":{
@@ -1749,7 +1776,7 @@
 			]
 		},
 		{
-			"name":"Cube.017",
+			"name":"Cube.218",
 			"primitives":[
 				{
 					"attributes":{
@@ -1764,7 +1791,7 @@
 			]
 		},
 		{
-			"name":"Cube.018",
+			"name":"Cube.219",
 			"primitives":[
 				{
 					"attributes":{
@@ -1779,7 +1806,7 @@
 			]
 		},
 		{
-			"name":"Cube.019",
+			"name":"Cube.220",
 			"primitives":[
 				{
 					"attributes":{
@@ -1794,7 +1821,7 @@
 			]
 		},
 		{
-			"name":"Cube.020",
+			"name":"Cube.221",
 			"primitives":[
 				{
 					"attributes":{
@@ -1809,7 +1836,7 @@
 			]
 		},
 		{
-			"name":"Cube.021",
+			"name":"Cube.222",
 			"primitives":[
 				{
 					"attributes":{
@@ -1824,7 +1851,7 @@
 			]
 		},
 		{
-			"name":"Cube.022",
+			"name":"Cube.223",
 			"primitives":[
 				{
 					"attributes":{
@@ -1839,7 +1866,7 @@
 			]
 		},
 		{
-			"name":"Cube.023",
+			"name":"Cube.224",
 			"primitives":[
 				{
 					"attributes":{
@@ -1854,7 +1881,7 @@
 			]
 		},
 		{
-			"name":"Cube.024",
+			"name":"Cube.225",
 			"primitives":[
 				{
 					"attributes":{
@@ -1869,7 +1896,7 @@
 			]
 		},
 		{
-			"name":"Cube.025",
+			"name":"Cube.226",
 			"primitives":[
 				{
 					"attributes":{
@@ -1884,7 +1911,7 @@
 			]
 		},
 		{
-			"name":"Cube.026",
+			"name":"Cube.227",
 			"primitives":[
 				{
 					"attributes":{
@@ -1899,7 +1926,7 @@
 			]
 		},
 		{
-			"name":"Cube.027",
+			"name":"Cube.228",
 			"primitives":[
 				{
 					"attributes":{
@@ -1914,7 +1941,7 @@
 			]
 		},
 		{
-			"name":"Cube.028",
+			"name":"Cube.229",
 			"primitives":[
 				{
 					"attributes":{
@@ -1929,7 +1956,7 @@
 			]
 		},
 		{
-			"name":"Cube.029",
+			"name":"Cube.230",
 			"primitives":[
 				{
 					"attributes":{
@@ -1944,7 +1971,7 @@
 			]
 		},
 		{
-			"name":"Cube.030",
+			"name":"Cube.231",
 			"primitives":[
 				{
 					"attributes":{
@@ -1959,7 +1986,7 @@
 			]
 		},
 		{
-			"name":"Cube.031",
+			"name":"Cube.232",
 			"primitives":[
 				{
 					"attributes":{
@@ -1974,7 +2001,7 @@
 			]
 		},
 		{
-			"name":"Cube.032",
+			"name":"Cube.233",
 			"primitives":[
 				{
 					"attributes":{
@@ -1989,7 +2016,7 @@
 			]
 		},
 		{
-			"name":"Cube.033",
+			"name":"Cube.234",
 			"primitives":[
 				{
 					"attributes":{
@@ -2004,7 +2031,7 @@
 			]
 		},
 		{
-			"name":"Cube.034",
+			"name":"Cube.235",
 			"primitives":[
 				{
 					"attributes":{
@@ -2019,7 +2046,7 @@
 			]
 		},
 		{
-			"name":"Cube.035",
+			"name":"Cube.236",
 			"primitives":[
 				{
 					"attributes":{
@@ -2034,7 +2061,7 @@
 			]
 		},
 		{
-			"name":"Cube.036",
+			"name":"Cube.237",
 			"primitives":[
 				{
 					"attributes":{
@@ -2049,7 +2076,7 @@
 			]
 		},
 		{
-			"name":"Cube.037",
+			"name":"Cube.238",
 			"primitives":[
 				{
 					"attributes":{
@@ -2064,7 +2091,7 @@
 			]
 		},
 		{
-			"name":"Cube.038",
+			"name":"Cube.239",
 			"primitives":[
 				{
 					"attributes":{
@@ -2079,7 +2106,7 @@
 			]
 		},
 		{
-			"name":"Cube.039",
+			"name":"Cube.240",
 			"primitives":[
 				{
 					"attributes":{
@@ -2094,7 +2121,7 @@
 			]
 		},
 		{
-			"name":"Cube.040",
+			"name":"Cube.241",
 			"primitives":[
 				{
 					"attributes":{
@@ -2109,7 +2136,7 @@
 			]
 		},
 		{
-			"name":"Cube.041",
+			"name":"Cube.242",
 			"primitives":[
 				{
 					"attributes":{
@@ -2124,7 +2151,7 @@
 			]
 		},
 		{
-			"name":"Cube.042",
+			"name":"Cube.243",
 			"primitives":[
 				{
 					"attributes":{
@@ -2139,7 +2166,7 @@
 			]
 		},
 		{
-			"name":"Cube.043",
+			"name":"Cube.244",
 			"primitives":[
 				{
 					"attributes":{
@@ -2154,7 +2181,7 @@
 			]
 		},
 		{
-			"name":"Cube.044",
+			"name":"Cube.245",
 			"primitives":[
 				{
 					"attributes":{
@@ -2169,7 +2196,7 @@
 			]
 		},
 		{
-			"name":"Cube.045",
+			"name":"Cube.246",
 			"primitives":[
 				{
 					"attributes":{
@@ -2184,7 +2211,7 @@
 			]
 		},
 		{
-			"name":"Cube.046",
+			"name":"Cube.247",
 			"primitives":[
 				{
 					"attributes":{
@@ -2199,7 +2226,7 @@
 			]
 		},
 		{
-			"name":"Cube.047",
+			"name":"Cube.248",
 			"primitives":[
 				{
 					"attributes":{
@@ -2214,7 +2241,7 @@
 			]
 		},
 		{
-			"name":"Cube.048",
+			"name":"Cube.249",
 			"primitives":[
 				{
 					"attributes":{
@@ -2229,7 +2256,7 @@
 			]
 		},
 		{
-			"name":"Cube.049",
+			"name":"Cube.250",
 			"primitives":[
 				{
 					"attributes":{
@@ -2244,7 +2271,7 @@
 			]
 		},
 		{
-			"name":"Cube.050",
+			"name":"Cube.251",
 			"primitives":[
 				{
 					"attributes":{
@@ -2259,7 +2286,7 @@
 			]
 		},
 		{
-			"name":"Cube.051",
+			"name":"Cube.252",
 			"primitives":[
 				{
 					"attributes":{
@@ -2274,7 +2301,7 @@
 			]
 		},
 		{
-			"name":"Cube.052",
+			"name":"Cube.253",
 			"primitives":[
 				{
 					"attributes":{
@@ -2289,7 +2316,7 @@
 			]
 		},
 		{
-			"name":"Cube.053",
+			"name":"Cube.254",
 			"primitives":[
 				{
 					"attributes":{
@@ -2304,7 +2331,7 @@
 			]
 		},
 		{
-			"name":"Cube.054",
+			"name":"Cube.255",
 			"primitives":[
 				{
 					"attributes":{
@@ -2319,7 +2346,7 @@
 			]
 		},
 		{
-			"name":"Cube.055",
+			"name":"Cube.256",
 			"primitives":[
 				{
 					"attributes":{
@@ -2334,7 +2361,7 @@
 			]
 		},
 		{
-			"name":"Cube.056",
+			"name":"Cube.257",
 			"primitives":[
 				{
 					"attributes":{
@@ -2349,7 +2376,7 @@
 			]
 		},
 		{
-			"name":"Cube.057",
+			"name":"Cube.258",
 			"primitives":[
 				{
 					"attributes":{
@@ -2364,7 +2391,7 @@
 			]
 		},
 		{
-			"name":"Cube.058",
+			"name":"Cube.259",
 			"primitives":[
 				{
 					"attributes":{
@@ -2379,7 +2406,7 @@
 			]
 		},
 		{
-			"name":"Cube.059",
+			"name":"Cube.260",
 			"primitives":[
 				{
 					"attributes":{
@@ -2394,7 +2421,7 @@
 			]
 		},
 		{
-			"name":"Cube.060",
+			"name":"Cube.261",
 			"primitives":[
 				{
 					"attributes":{
@@ -2409,7 +2436,7 @@
 			]
 		},
 		{
-			"name":"Cube.061",
+			"name":"Cube.262",
 			"primitives":[
 				{
 					"attributes":{
@@ -2424,7 +2451,7 @@
 			]
 		},
 		{
-			"name":"Cube.062",
+			"name":"Cube.263",
 			"primitives":[
 				{
 					"attributes":{
@@ -2439,7 +2466,7 @@
 			]
 		},
 		{
-			"name":"Cube.063",
+			"name":"Cube.264",
 			"primitives":[
 				{
 					"attributes":{
@@ -2454,7 +2481,7 @@
 			]
 		},
 		{
-			"name":"Cube.064",
+			"name":"Cube.265",
 			"primitives":[
 				{
 					"attributes":{
@@ -2469,7 +2496,7 @@
 			]
 		},
 		{
-			"name":"Cube.068",
+			"name":"Cube.266",
 			"primitives":[
 				{
 					"attributes":{
@@ -2484,7 +2511,7 @@
 			]
 		},
 		{
-			"name":"Cube.078",
+			"name":"Cube.267",
 			"primitives":[
 				{
 					"attributes":{
@@ -2499,7 +2526,7 @@
 			]
 		},
 		{
-			"name":"Cube.079",
+			"name":"Cube.268",
 			"primitives":[
 				{
 					"attributes":{
@@ -2514,7 +2541,7 @@
 			]
 		},
 		{
-			"name":"Cube.080",
+			"name":"Cube.269",
 			"primitives":[
 				{
 					"attributes":{
@@ -2529,7 +2556,7 @@
 			]
 		},
 		{
-			"name":"Cube.081",
+			"name":"Cube.270",
 			"primitives":[
 				{
 					"attributes":{
@@ -2544,7 +2571,7 @@
 			]
 		},
 		{
-			"name":"Cube.082",
+			"name":"Cube.271",
 			"primitives":[
 				{
 					"attributes":{
@@ -2559,7 +2586,7 @@
 			]
 		},
 		{
-			"name":"Cube.083",
+			"name":"Cube.272",
 			"primitives":[
 				{
 					"attributes":{
@@ -2574,7 +2601,7 @@
 			]
 		},
 		{
-			"name":"Cube.084",
+			"name":"Cube.273",
 			"primitives":[
 				{
 					"attributes":{
@@ -2589,7 +2616,7 @@
 			]
 		},
 		{
-			"name":"Cube.085",
+			"name":"Cube.274",
 			"primitives":[
 				{
 					"attributes":{
@@ -2604,7 +2631,7 @@
 			]
 		},
 		{
-			"name":"Cube.086",
+			"name":"Cube.275",
 			"primitives":[
 				{
 					"attributes":{
@@ -2619,7 +2646,7 @@
 			]
 		},
 		{
-			"name":"Cube.087",
+			"name":"Cube.276",
 			"primitives":[
 				{
 					"attributes":{
@@ -2634,7 +2661,7 @@
 			]
 		},
 		{
-			"name":"Cube.088",
+			"name":"Cube.277",
 			"primitives":[
 				{
 					"attributes":{
@@ -2649,7 +2676,7 @@
 			]
 		},
 		{
-			"name":"Cube.089",
+			"name":"Cube.278",
 			"primitives":[
 				{
 					"attributes":{
@@ -2664,7 +2691,7 @@
 			]
 		},
 		{
-			"name":"Cube.090",
+			"name":"Cube.279",
 			"primitives":[
 				{
 					"attributes":{
@@ -2679,7 +2706,7 @@
 			]
 		},
 		{
-			"name":"Cube.091",
+			"name":"Cube.280",
 			"primitives":[
 				{
 					"attributes":{
@@ -2694,7 +2721,7 @@
 			]
 		},
 		{
-			"name":"Cube.092",
+			"name":"Cube.281",
 			"primitives":[
 				{
 					"attributes":{
@@ -2709,7 +2736,7 @@
 			]
 		},
 		{
-			"name":"Cube.093",
+			"name":"Cube.282",
 			"primitives":[
 				{
 					"attributes":{
@@ -2724,7 +2751,7 @@
 			]
 		},
 		{
-			"name":"Cube.094",
+			"name":"Cube.283",
 			"primitives":[
 				{
 					"attributes":{
@@ -2739,7 +2766,7 @@
 			]
 		},
 		{
-			"name":"Cube.095",
+			"name":"Cube.284",
 			"primitives":[
 				{
 					"attributes":{
@@ -2754,7 +2781,7 @@
 			]
 		},
 		{
-			"name":"Cube.096",
+			"name":"Cube.285",
 			"primitives":[
 				{
 					"attributes":{
@@ -2769,7 +2796,7 @@
 			]
 		},
 		{
-			"name":"Cube.097",
+			"name":"Cube.286",
 			"primitives":[
 				{
 					"attributes":{
@@ -2784,7 +2811,7 @@
 			]
 		},
 		{
-			"name":"Cube.098",
+			"name":"Cube.287",
 			"primitives":[
 				{
 					"attributes":{
@@ -2799,7 +2826,7 @@
 			]
 		},
 		{
-			"name":"Cube.099",
+			"name":"Cube.288",
 			"primitives":[
 				{
 					"attributes":{
@@ -2814,7 +2841,7 @@
 			]
 		},
 		{
-			"name":"Cube.100",
+			"name":"Cube.289",
 			"primitives":[
 				{
 					"attributes":{
@@ -2829,7 +2856,7 @@
 			]
 		},
 		{
-			"name":"Cube.101",
+			"name":"Cube.290",
 			"primitives":[
 				{
 					"attributes":{
@@ -2844,7 +2871,7 @@
 			]
 		},
 		{
-			"name":"Cube.102",
+			"name":"Cube.291",
 			"primitives":[
 				{
 					"attributes":{
@@ -2859,7 +2886,7 @@
 			]
 		},
 		{
-			"name":"Cube.103",
+			"name":"Cube.292",
 			"primitives":[
 				{
 					"attributes":{
@@ -2874,7 +2901,7 @@
 			]
 		},
 		{
-			"name":"Cube.104",
+			"name":"Cube.293",
 			"primitives":[
 				{
 					"attributes":{
@@ -2889,7 +2916,7 @@
 			]
 		},
 		{
-			"name":"Cube.105",
+			"name":"Cube.294",
 			"primitives":[
 				{
 					"attributes":{
@@ -2904,7 +2931,7 @@
 			]
 		},
 		{
-			"name":"Cube.107",
+			"name":"Cube.295",
 			"primitives":[
 				{
 					"attributes":{
@@ -2919,7 +2946,7 @@
 			]
 		},
 		{
-			"name":"Cube.108",
+			"name":"Cube.296",
 			"primitives":[
 				{
 					"attributes":{
@@ -2934,7 +2961,7 @@
 			]
 		},
 		{
-			"name":"Cube.109",
+			"name":"Cube.297",
 			"primitives":[
 				{
 					"attributes":{
@@ -2949,7 +2976,7 @@
 			]
 		},
 		{
-			"name":"Cube.110",
+			"name":"Cube.298",
 			"primitives":[
 				{
 					"attributes":{
@@ -2964,7 +2991,7 @@
 			]
 		},
 		{
-			"name":"Cube.111",
+			"name":"Cube.299",
 			"primitives":[
 				{
 					"attributes":{
@@ -2979,7 +3006,7 @@
 			]
 		},
 		{
-			"name":"Cube.112",
+			"name":"Cube.300",
 			"primitives":[
 				{
 					"attributes":{
@@ -2994,7 +3021,7 @@
 			]
 		},
 		{
-			"name":"Cube.113",
+			"name":"Cube.301",
 			"primitives":[
 				{
 					"attributes":{
@@ -3009,7 +3036,7 @@
 			]
 		},
 		{
-			"name":"Cube.114",
+			"name":"Cube.302",
 			"primitives":[
 				{
 					"attributes":{
@@ -3024,7 +3051,7 @@
 			]
 		},
 		{
-			"name":"Cube.115",
+			"name":"Cube.303",
 			"primitives":[
 				{
 					"attributes":{
@@ -3039,7 +3066,7 @@
 			]
 		},
 		{
-			"name":"Cube.116",
+			"name":"Cube.304",
 			"primitives":[
 				{
 					"attributes":{
@@ -3054,7 +3081,7 @@
 			]
 		},
 		{
-			"name":"Light source.002",
+			"name":"Light source.005",
 			"primitives":[
 				{
 					"attributes":{
@@ -3067,7 +3094,7 @@
 			]
 		},
 		{
-			"name":"Light source.004",
+			"name":"Light source.006",
 			"primitives":[
 				{
 					"attributes":{
@@ -3080,7 +3107,7 @@
 			]
 		},
 		{
-			"name":"Plane.001",
+			"name":"Plane.005",
 			"primitives":[
 				{
 					"attributes":{
@@ -3093,7 +3120,7 @@
 			]
 		},
 		{
-			"name":"Plane.002",
+			"name":"Plane.006",
 			"primitives":[
 				{
 					"attributes":{
@@ -3102,6 +3129,21 @@
 						"TEXCOORD_0":400
 					},
 					"indices":3
+				}
+			]
+		},
+		{
+			"name":"Cube.309",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":401,
+						"NORMAL":402,
+						"TEXCOORD_0":403,
+						"COLOR_0":404
+					},
+					"indices":405,
+					"material":1
 				}
 			]
 		}
@@ -6542,6 +6584,46 @@
 			"componentType":5126,
 			"count":24,
 			"type":"VEC2"
+		},
+		{
+			"bufferView":401,
+			"componentType":5126,
+			"count":24,
+			"max":[
+				1,
+				1,
+				1
+			],
+			"min":[
+				-1,
+				-1,
+				-1
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":402,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":403,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":404,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":405,
+			"componentType":5123,
+			"count":36,
+			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
@@ -8950,11 +9032,41 @@
 			"byteLength":192,
 			"byteOffset":106368,
 			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":106560,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":106848,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":192,
+			"byteOffset":107136,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":107328,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":72,
+			"byteOffset":107616,
+			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":106560,
+			"byteLength":107688,
 			"uri":"corridor_multiple_lights.bin"
 		}
 	]
