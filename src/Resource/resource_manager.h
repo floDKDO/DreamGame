@@ -3,6 +3,7 @@
 #include "OpenGL/shader_program.h"
 #include "Render/model_instance.h"
 #include "Render/mesh.h"
+#include "Render/material.h"
 #include "Common/texture.h"
 #include "RAII_SDL3/font.h"
 #include "RAII_SDL3/surface.h"
@@ -45,6 +46,9 @@ ModelInstance* get_model_instance(std::size_t res_id);
 std::unordered_map<std::size_t, ModelInstance>& get_all_model_instances();
 
 gltf::Model* get_model(std::size_t res_id); //ne retourne pas de const car la classe Player a besoin de modifier le modèle du joueur
+
+std::size_t add_material(Material&& material);
+Material* get_material(std::size_t res_id);
 
 std::size_t add_shader(std::string_view name, std::vector<std::string> shader_paths);
 ShaderProgram* bind_shader(std::size_t res_id); //ne retourne pas de const car les méthodes d'ajout et de modification de variables uniformes ne sont pas const

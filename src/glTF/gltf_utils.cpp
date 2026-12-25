@@ -49,7 +49,7 @@ std::string get_target_str(int32_t target)
 
 		default:
 			target_str = "****ERROR****: Unknown target!";
-			logging::log("In get_target_str(), the requested target does not exist!", logging::Severity::WARNING);
+			logging::log("In get_target_str(), the requested target '" + std::to_string(target) + "' does not exist!", logging::Severity::WARNING);
 			break;
 	}
 	return target_str;

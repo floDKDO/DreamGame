@@ -11,7 +11,8 @@ class Mesh
 		{
 			std::vector<GLushort> ebo_values_;
 			Vertices vertices_;
-			std::size_t texture_res_id_ = constants::undef_res_id_;
+			std::size_t texture_res_id_ = constants::undef_res_id_; //TODO : à supprimer
+			std::size_t material_res_id_ = constants::undef_res_id_;
 			GLenum render_mode_ = GL_TRIANGLES;
 		};
 
@@ -26,7 +27,7 @@ class Mesh
 			}
 		};
 
-		Mesh(const Id& mesh_res_id, const Info& mesh_info);
+		Mesh(const Id& mesh_id, const Info& mesh_info);
 		Mesh(const Mesh&) = delete;
 		Mesh(Mesh&& mesh);
 		Mesh& operator=(const Mesh&) = delete;
@@ -56,7 +57,7 @@ class Mesh
 		void set_cubemap_content(Texture* texture) const;
 		void create_texture();
 
-		Id mesh_res_id_;
+		Id mesh_id_;
 		Info mesh_info_;
 		GLuint ebo_gl_id_, vbo_gl_id_, vao_gl_id_;
 };

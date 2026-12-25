@@ -8,7 +8,7 @@
 Player::Player(const input::InputManager& input_manager)
 	: input_manager_(input_manager), model_instance_(nullptr)
 {
-	std::size_t player_model_instance_res_id = resource::add_model_instance(ModelInstance::Info{"Player", std::string(constants::models_path_) + "player.glb"});
+	std::size_t player_model_instance_res_id = resource::add_model_instance(ModelInstance::Info{"Player", std::string(constants::models_path_) + "player.gltf"});
 	model_instance_ = resource::get_model_instance(player_model_instance_res_id);
 	model_instance_->add_translation_y(1.0f);
 }

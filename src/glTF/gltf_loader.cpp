@@ -25,8 +25,11 @@ std::optional<tg3_accessor> get_accessor_from_attribute(std::string_view attribu
 glm::vec3 get_min_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 glm::vec3 get_max_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_node& node_tg3);
+std::size_t get_material(const tg3_model& model_tg3);
+std::vector<std::size_t> get_materials(const tg3_model& model_tg3); //TODO : retourner un seul material car je ne gère pas les meshes qui possèdent plusieurs primitives (idem que get_texture()) 
 std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3); //TODO : inutilisée pour l'instant car je ne gère pas les meshes qui possèdent plusieurs primitives
 std::size_t get_texture(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
+std::size_t get_texture2(const tg3_model& model_tg3, int32_t texture_index);
 std::vector<GLushort> get_ebo_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3);
 std::vector<glm::vec4> get_vec4_color_attribute(const tg3_model& model_tg3, const tg3_str_int_pair& attribute_tg3);
 
@@ -112,7 +115,7 @@ void print_info(std::string_view path, const tg3_model& model_tg3)
 		logging::log("           .Alpha mode = " + alpha_mode, logging::Severity::DEBUG);
 		tg3_pbr_metallic_roughness pbr_metallic_roughness_tg3 = material_tg3.pbr_metallic_roughness;
 		double base_color_factor[4];
-		for(int j = 0; j < 4; ++j)
+		for(std::size_t j = 0ULL; j < 4ULL; ++j)
 		{
 			base_color_factor[j] = pbr_metallic_roughness_tg3.base_color_factor[j];
 		}
@@ -221,7 +224,7 @@ void open(std::string_view path, tg3_model& model_tg3, tg3_error_stack& error_st
 		}
 	}
 
-	print_info(path, model_tg3);
+	//print_info(path, model_tg3);
 }
 
 void close(tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
@@ -460,14 +463,18 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		tg3_primitive primitive_tg3 = mesh_tg3.primitives[0];
 		std::vector<GLushort> ebo_values = get_ebo_values(model_tg3, primitive_tg3);
 		Vertices vertices = get_vertices(model_tg3, primitive_tg3);
+
+		//int32_t material_index = primitive_tg3.material;
+		std::size_t material_res_id = get_material(model_tg3);
+
 		if(model_tg3.textures_count > 0U)
 		{
-			std::size_t texture_res_id = get_texture(model_tg3, primitive_tg3);
-			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_id, GLenum(primitive_tg3.mode)}, mesh_index);
+			std::size_t texture_res_id = get_texture(model_tg3, primitive_tg3); //TODO : à supprimer
+			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_id, material_res_id, GLenum(primitive_tg3.mode)}, mesh_index);
 		}
 		else
 		{
-			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, constants::undef_res_id_, GLenum(primitive_tg3.mode)}, mesh_index); //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
+			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, constants::undef_res_id_, material_res_id, GLenum(primitive_tg3.mode)}, mesh_index); //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
 		}
 		return res_id;
 	}
@@ -569,6 +576,58 @@ AABBInfo get_aabb(std::string_view path, const tg3_model& model_tg3, const tg3_n
 	return {constants::undef_res_id_, std::nullopt}; //cas où le node ne possède pas de aabb
 }
 
+//récupère uniquement le material à l'indice 0
+std::size_t get_material(const tg3_model& model_tg3)
+{
+	if(model_tg3.materials_count >= 1)
+	{
+		tg3_material material_tg3 = model_tg3.materials[0];
+		std::string material_name = material_tg3.name.len > 0 ? " (" + std::string(material_tg3.name.data) + ")" : "";
+		std::string alpha_mode = material_tg3.alpha_mode.len > 0 ? material_tg3.alpha_mode.data : "OPAQUE";
+		tg3_pbr_metallic_roughness pbr_metallic_roughness_tg3 = material_tg3.pbr_metallic_roughness;
+		double base_color_factor[4];
+		for(std::size_t j = 0ULL; j < 4ULL; ++j)
+		{
+			base_color_factor[j] = pbr_metallic_roughness_tg3.base_color_factor[j];
+		}
+		glm::vec4 base_color_factor_vec(base_color_factor[0], base_color_factor[1], base_color_factor[2], base_color_factor[3]);
+		tg3_texture_info texture_info_tg3 = pbr_metallic_roughness_tg3.base_color_texture;
+		int32_t texture_index = texture_info_tg3.index;
+		//int32_t texcoord_index = texture_info_tg3.tex_coord;
+		std::size_t texture_res_id = texture_index != -1 ? get_texture2(model_tg3, texture_index) : constants::undef_res_id_; //TODO : à renommer
+		std::cout << "TEXTURE RES ID: " << texture_res_id << ", " << texture_index << ", " << material_name << std::endl;
+		return resource::add_material(Material{material_name, alpha_mode, base_color_factor_vec, texture_res_id});
+	}
+	else
+	{
+		return constants::undef_res_id_;
+	}
+}
+
+std::vector<std::size_t> get_materials(const tg3_model& model_tg3)
+{
+	std::vector<std::size_t> material_res_ids;
+	for(uint32_t i = 0U; i < model_tg3.materials_count; ++i)
+	{
+		tg3_material material_tg3 = model_tg3.materials[i];
+		std::string material_name = material_tg3.name.len > 0 ? " (" + std::string(material_tg3.name.data) + ")" : "";
+		std::string alpha_mode = material_tg3.alpha_mode.len > 0 ? material_tg3.alpha_mode.data : "OPAQUE";
+		tg3_pbr_metallic_roughness pbr_metallic_roughness_tg3 = material_tg3.pbr_metallic_roughness;
+		double base_color_factor[4];
+		for(std::size_t j = 0ULL; j < 4ULL; ++j)
+		{
+			base_color_factor[j] = pbr_metallic_roughness_tg3.base_color_factor[j];
+		}
+		glm::vec4 base_color_factor_vec(base_color_factor[0], base_color_factor[1], base_color_factor[2], base_color_factor[3]);
+		tg3_texture_info texture_info_tg3 = pbr_metallic_roughness_tg3.base_color_texture;
+		int32_t texture_index = texture_info_tg3.index;
+		//int32_t texcoord_index = texture_info_tg3.tex_coord;
+		std::size_t texture_res_id = texture_index != -1 ? get_texture2(model_tg3, texture_index) : constants::undef_res_id_; //TODO : à renommer
+		material_res_ids.push_back(resource::add_material(Material{material_name, alpha_mode, base_color_factor_vec, texture_res_id}));
+	}
+	return material_res_ids;
+}
+
 std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)
 {
 	//TODO : à implémenter
@@ -666,17 +725,80 @@ std::size_t get_texture(const tg3_model& model_tg3, const tg3_primitive& primiti
 		if(str_key_tg3.len > 0)
 		{
 			std::string attribute_name(str_key_tg3.data);
-			if(attribute_name.find("TEXCOORD_") != std::string::npos && attribute_name[attribute_name.size() - 1] == texcoord_index)
+			if(attribute_name.find(gltf::texcoord_primitive_attribute_str_) != std::string::npos && attribute_name[attribute_name.size() - 1] == texcoord_index)
 			{
 				accessor_index = primitive_tg3.attributes[i].value;
 				break;
 			}
 		}
 	}
-	//TODO: resource::add_material();
+	//resource::add_material(); //TODO
 
 	tg3_texture texture_tg3 = model_tg3.textures[0]; //je récupère uniquement la texture à l'indice 0
 	tg3_image image_tg3 = model_tg3.images[texture_tg3.source];
+
+	Texture mesh_texture;
+	mesh_texture.info_.texture_unit_ = 0;
+
+	ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_); //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte"
+	if(image_tg3.buffer_view == -1)
+	{
+		std::string image_str;
+		if(image_tg3.uri.len > 0U)
+		{
+			image_str = std::string(image_tg3.uri.data);
+		}
+
+		if(tg3_is_data_uri(image_tg3.uri.data, image_tg3.uri.len))
+		{
+			std::string image_data_base64 = image_str.substr(image_str.find(',') + 1); //+1 pour ne pas prendre la virgule
+			std::string image_data_decoded = utils::base64_decode(image_data_base64.data(), image_data_base64.size());
+
+			std::vector<unsigned char> image_data;
+			image_data.reserve(image_data_base64.size());
+			for(std::size_t j = 0ULL; j < image_data_decoded.size(); ++j)
+			{
+				image_data.push_back(image_data_decoded[j]);
+			}
+			image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), mesh_texture.original_width_, mesh_texture.original_height_, mesh_texture.original_channels_);
+		}
+		else
+		{
+			image_texture.path_ = std::string(constants::models_path_) + image_str;
+			image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, mesh_texture.original_width_, mesh_texture.original_height_, mesh_texture.original_channels_);
+		}
+	}
+	else
+	{
+		tg3_buffer_view buffer_view_tg3 = model_tg3.buffer_views[image_tg3.buffer_view];
+		tg3_buffer buffer_tg3 = model_tg3.buffers[buffer_view_tg3.buffer];
+		std::vector<unsigned char> image_data;
+		image_data.reserve(buffer_view_tg3.byte_length);
+
+		//std::copy(buffer.data.data, buffer.data.data + buffer_view.byte_length, std::back_inserter(mesh_texture.image_data_)); //TODO : mieux que la boucle for suivante ?
+		for(uint64_t j = 0ULL; j < buffer_view_tg3.byte_length; ++j)
+		{
+			image_data.push_back(buffer_tg3.data.data[buffer_view_tg3.byte_offset + j]);
+		}
+		image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), mesh_texture.original_width_, mesh_texture.original_height_, mesh_texture.original_channels_);
+	}
+
+	tg3_sampler sampler_tg3 = model_tg3.samplers[texture_tg3.sampler];
+	mesh_texture.sampling_params_.min_filter_ = sampler_tg3.min_filter;
+	mesh_texture.sampling_params_.mag_filter_ = sampler_tg3.mag_filter;
+	mesh_texture.sampling_params_.wrap_s_ = sampler_tg3.wrap_s;
+	mesh_texture.sampling_params_.wrap_t_ = sampler_tg3.wrap_t;
+
+	return resource::add_texture(std::move(mesh_texture));
+}
+
+std::size_t get_texture2(const tg3_model& model_tg3, int32_t texture_index)
+{
+	tg3_texture texture_tg3 = model_tg3.textures[texture_index];
+	tg3_image image_tg3 = model_tg3.images[texture_tg3.source];
+	std::string uri = image_tg3.uri.len > 0 ? image_tg3.uri.data : "";
+	std::string name = image_tg3.name.len > 0 ? image_tg3.name.data : "";
+	//std::cout << texture_index << ", " << name << ", " << uri << ", " << image_tg3.buffer_view << std::endl;
 
 	Texture mesh_texture;
 	mesh_texture.info_.texture_unit_ = 0;

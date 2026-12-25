@@ -19,14 +19,14 @@ const GLint z_offset_cubemap_top_ = 2;
 
 }
 
-Mesh::Mesh(const Id& mesh_res_id, const Info& mesh_info)
-	: mesh_res_id_(mesh_res_id), mesh_info_(mesh_info), ebo_gl_id_(0), vbo_gl_id_(0), vao_gl_id_(0)
+Mesh::Mesh(const Id& mesh_id, const Info& mesh_info)
+	: mesh_id_(mesh_id), mesh_info_(mesh_info), ebo_gl_id_(0), vbo_gl_id_(0), vao_gl_id_(0)
 {
 	load_mesh();
 }
 
 Mesh::Mesh(Mesh&& mesh)
-	: mesh_res_id_(mesh.mesh_res_id_), mesh_info_(mesh.mesh_info_), ebo_gl_id_(mesh.ebo_gl_id_), vbo_gl_id_(mesh.vbo_gl_id_), vao_gl_id_(mesh.vao_gl_id_)
+	: mesh_id_(mesh.mesh_id_), mesh_info_(mesh.mesh_info_), ebo_gl_id_(mesh.ebo_gl_id_), vbo_gl_id_(mesh.vbo_gl_id_), vao_gl_id_(mesh.vao_gl_id_)
 {
 	mesh.ebo_gl_id_ = 0; //glDeleteBuffers silently ignores 0's and names that do not correspond to existing buffer objects.
 	mesh.vbo_gl_id_ = 0; //idem
@@ -42,7 +42,7 @@ Mesh& Mesh::operator=(Mesh&& mesh)
 
 	destroy_all_buffers();
 
-	mesh_res_id_ = mesh.mesh_res_id_;
+	mesh_id_ = mesh.mesh_id_;
 	mesh_info_ = mesh.mesh_info_;
 	ebo_gl_id_ = mesh.ebo_gl_id_;
 	vbo_gl_id_ = mesh.vbo_gl_id_;
@@ -68,6 +68,10 @@ void Mesh::load_mesh()
 	if(mesh_info_.texture_res_id_ == constants::undef_res_id_)
 	{
 		mesh_info_.texture_res_id_ = resource::get_texture_res_id_from_tid(constants::white_pixel_texture_path_);
+		if(Material* material = resource::get_material(mesh_info_.material_res_id_); material != nullptr)
+		{
+			material->texture_res_id_ = mesh_info_.texture_res_id_; //TODO : pas ouf
+		}
 	}
 	create_texture();
 }
@@ -218,7 +222,19 @@ void Mesh::set_cubemap_content(Texture* texture) const
 
 void Mesh::create_texture()
 {
-	Texture* texture = resource::get_texture(mesh_info_.texture_res_id_);
+	Material* material = resource::get_material(mesh_info_.material_res_id_);
+	if(material == nullptr)
+	{
+		logging::log("The material is nullptr!", logging::Severity::WARNING);
+		return;
+	}
+	if(material->texture_res_id_ == constants::undef_res_id_)
+	{
+		logging::log("The material doesn't have a texture!", logging::Severity::WARNING);
+		return;
+	}
+	std::size_t texture_res_id = material == nullptr || material->texture_res_id_ == constants::undef_res_id_ ? mesh_info_.texture_res_id_ : material->texture_res_id_; //TODO : pas ouf du tout
+	Texture* texture = resource::get_texture(texture_res_id);
 	if(texture == nullptr)
 	{
 		logging::log("The texture is nullptr!", logging::Severity::WARNING);
@@ -263,7 +279,20 @@ void Mesh::create_texture()
 
 void Mesh::edit_text_texture(int new_width, int new_height, void* new_pixels) const
 {
-	Texture* texture = resource::get_texture(mesh_info_.texture_res_id_); //le mesh d'un Text ne contient qu'une seule texture
+	Material* material = resource::get_material(mesh_info_.material_res_id_);
+	if(material == nullptr)
+	{
+		logging::log("The material is nullptr!", logging::Severity::WARNING);
+		return;
+	}
+	if(material->texture_res_id_ == constants::undef_res_id_)
+	{
+		logging::log("The material doesn't have a texture!", logging::Severity::WARNING);
+		return;
+	}
+	std::size_t texture_res_id = material == nullptr || material->texture_res_id_ == constants::undef_res_id_ ? mesh_info_.texture_res_id_ : material->texture_res_id_; //TODO : pas ouf du tout
+	Texture* texture = resource::get_texture(texture_res_id);
+	//Texture* texture = resource::get_texture(mesh_info_.texture_res_id_); //le mesh d'un Text ne contient qu'une seule texture
 	TextTexture& texture_text = std::get<TextTexture>(texture->specific_info_);
 
 	int old_width, old_height;
@@ -288,17 +317,53 @@ void Mesh::edit_text_texture(int new_width, int new_height, void* new_pixels) co
 
 int Mesh::get_original_texture_width() const
 {
-	return resource::get_texture(mesh_info_.texture_res_id_)->original_width_; //le mesh d'une Image ne contient qu'une seule texture
+	Material* material = resource::get_material(mesh_info_.material_res_id_);
+	if(material == nullptr)
+	{
+		logging::log("The material is nullptr!", logging::Severity::WARNING);
+		return 0;
+	}
+	if(material->texture_res_id_ == constants::undef_res_id_)
+	{
+		logging::log("The material doesn't have a texture!", logging::Severity::WARNING);
+		return 0;
+	}
+	std::size_t texture_res_id = material == nullptr || material->texture_res_id_ == constants::undef_res_id_ ? mesh_info_.texture_res_id_ : material->texture_res_id_; //TODO : pas ouf du tout
+	return resource::get_texture(texture_res_id)->original_width_;
+
+	//return resource::get_texture(mesh_info_.texture_res_id_)->original_width_; //le mesh d'une Image ne contient qu'une seule texture
 }
 
 int Mesh::get_original_texture_height() const
 {
-	return resource::get_texture(mesh_info_.texture_res_id_)->original_height_; //le mesh d'une Image ne contient qu'une seule texture
+	Material* material = resource::get_material(mesh_info_.material_res_id_);
+	if(material == nullptr)
+	{
+		logging::log("The material is nullptr!", logging::Severity::WARNING);
+		return 0;
+	}
+	if(material->texture_res_id_ == constants::undef_res_id_)
+	{
+		logging::log("The material doesn't have a texture!", logging::Severity::WARNING);
+		return 0;
+	}
+	std::size_t texture_res_id = material == nullptr || material->texture_res_id_ == constants::undef_res_id_ ? mesh_info_.texture_res_id_ : material->texture_res_id_; //TODO : pas ouf du tout
+	return resource::get_texture(texture_res_id)->original_height_;
+
+	//return resource::get_texture(mesh_info_.texture_res_id_)->original_height_; //le mesh d'une Image ne contient qu'une seule texture
 }
 
 std::size_t Mesh::get_texture_res_id() const
 {
-	return mesh_info_.texture_res_id_;
+	Material* material = resource::get_material(mesh_info_.material_res_id_);
+	if(material == nullptr)
+	{
+		logging::log("The material is nullptr!", logging::Severity::WARNING);
+		return constants::undef_res_id_;
+	}
+	std::size_t texture_res_id = material == nullptr || material->texture_res_id_ == constants::undef_res_id_ ? mesh_info_.texture_res_id_ : material->texture_res_id_; //TODO : pas ouf du tout
+	return texture_res_id;
+	//return mesh_info_.texture_res_id_;
 }
 
 void Mesh::render(GLenum mode) const

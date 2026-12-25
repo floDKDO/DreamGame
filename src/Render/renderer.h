@@ -40,9 +40,9 @@ class Renderer
 
 		RenderQueue render_queue_;
 		Cubemap skybox_;
-		Textbox textbox_;
+		//Textbox textbox_;
 		Image test_image_;
-		Text test_text_;
+		//Text test_text_;
 		FBO fbo_;
 		std::size_t mesh_res_id_; //TODO à supprimer
 };

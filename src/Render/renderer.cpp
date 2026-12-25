@@ -6,12 +6,12 @@
 #include <algorithm>
 
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
-	: backend_(backend), camera_(camera), textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/"),
-	test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !"),
+	: backend_(backend), camera_(camera), /*textbox_(input_manager),*/ skybox_(std::string(constants::cubemaps_path_) + "skybox/"),
+	test_image_(std::string(constants::images_path_) + "yuri_tea.png"), //test_text_("Ceci est un texte de test !"),
 	fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
 	mesh_res_id_(resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), constants::undef_res_id_})) //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
 {
-	textbox_.set_dialogues({{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, {"Unknown", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}});
+	//textbox_.set_dialogues({{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, {"Unknown", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}});
 }
 
 void Renderer::build_phong_render_queue()
@@ -28,8 +28,8 @@ void Renderer::build_2d_render_queue()
 {
 	render_queue_.render_queue_2d_.clear();
 	render_queue_.render_queue_2d_.push_back(test_image_.get_render_info());
-	render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
-	compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
+	//render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
+	//compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
 }
 
 void Renderer::bind_texture_of_mesh(const Mesh* mesh, ShaderProgram* shader_program, const std::string& uniform_variable) //utilisation de std::string car on veut s'assurer que la chaîne soit terminée par un '\0'
@@ -179,5 +179,5 @@ void Renderer::render()
 
 void Renderer::update([[maybe_unused]] float delta_time)
 {
-	textbox_.update(delta_time);
+	//textbox_.update(delta_time);
 }

@@ -6,10 +6,10 @@
 InGameState::InGameState(const input::InputManager& input_manager, Backend& backend)
 	: State(input_manager, backend), player_(input_manager_),
 	camera_(input_manager_, player_.get_model_instance()->get_position()),
-	test_map_(std::string(constants::maps_path_) + "corridor_multiple_lights.gltf"), gizmo_(nullptr),
+	test_map_(std::string(constants::maps_path_) + "corridor_gltf_models.gltf"), gizmo_(nullptr),
 	renderer_(backend_, input_manager_, camera_)
 {
-	std::size_t gizmo_model_instance_res_id = resource::add_model_instance(ModelInstance::Info{"Axis guizmo", std::string(constants::models_path_) + "axis_gizmo.glb"});
+	std::size_t gizmo_model_instance_res_id = resource::add_model_instance(ModelInstance::Info{"Axis guizmo", std::string(constants::models_path_) + "axis_gizmo.gltf"});
 	gizmo_ = resource::get_model_instance(gizmo_model_instance_res_id);
 
 	/*std::size_t map_music_res_id = resource::add_al_source(std::string(constants::musics_path_) + test_map_.get_map_music(), true);

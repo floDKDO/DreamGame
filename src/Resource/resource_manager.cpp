@@ -8,16 +8,6 @@
 #include <string>
 #include <iostream>
 
-struct Material
-{
-	std::string name_; //id unique
-	std::string alpha_mode_; //"OPAQUE", "MASK" ou "BLEND"
-	glm::vec4 base_color_factor_; //par défaut = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f)
-	int32_t texture_gltf_index_; //baseColorTexture
-	int32_t texcoord_gltf_index_; //baseColorTexture
-};
-
-
 namespace resource
 {
 
@@ -30,6 +20,7 @@ Resources<std::string, al::Buffer> al_buffers_;
 Resources<std::size_t, al::Source> al_sources_; //template specialization (voir "resources.h")
 Resources<std::size_t, ModelInstance> model_instances_; //instances de modèles glTF, chacun avec sa propre transformation. Template specialization (voir "resources.h")
 Resources<std::string, gltf::Model> models_; //modèles glTF (rempli par la méthode load_gltf_file() de gltf_loader.cpp)
+Resources<std::string, Material> materials_;
 
 //Ces méthodes sont placées là (donc pas dans le header) car elles sont utilisées uniquement dans ce fichier .cpp
 ShaderProgram* get_shader(std::size_t res_id);
@@ -51,6 +42,7 @@ void destroy_all_resources()
 	al_sources_.clear();
 	al_buffers_.clear();
 	shader_programs_.clear();
+	materials_.clear();
 	model_instances_.clear();
 	models_.clear();
 	meshes_.clear();
@@ -83,6 +75,7 @@ std::size_t add_texture(Texture&& texture)
 		texture_key = "Text " + std::to_string(GlobalResId::get());
 	}
 
+	//std::cout << "KKKKEEEYYYY: " << texture_key << std::endl;
 	return textures_.insert_resource(texture_key, std::move(texture));
 }
 
@@ -240,6 +233,16 @@ ModelInstance* get_model_instance(std::size_t res_id)
 std::unordered_map<std::size_t, ModelInstance>& get_all_model_instances()
 {
 	return model_instances_.get_all_resources();
+}
+
+std::size_t add_material(Material&& material)
+{
+	return materials_.insert_resource(material.name_, std::move(material)); //TODO : pas ouf 
+}
+
+Material* get_material(std::size_t res_id)
+{
+	return materials_.get_resource(res_id);
 }
 
 std::size_t add_shader(std::string_view name, std::vector<std::string> shader_paths)
