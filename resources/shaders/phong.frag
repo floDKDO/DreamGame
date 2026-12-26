@@ -14,6 +14,7 @@ out vec4 out_color_;
 
 
 uniform sampler2D texture_sampler0_;
+uniform vec4 base_color_factor_;
 
 uniform vec3 view_position_;
 
@@ -63,5 +64,5 @@ void main()
 		result += point_light(light_positions_[i]);
 	}
 
-	out_color_ = result * frag_in_.color_ * texture(texture_sampler0_, frag_in_.texcoord_);
+	out_color_ = result * base_color_factor_ * frag_in_.color_ * texture(texture_sampler0_, frag_in_.texcoord_);
 }

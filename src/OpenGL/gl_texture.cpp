@@ -121,7 +121,7 @@ void GLTexture::create_texture()
 		unsigned char* pixels = image_texture.pixels_;
 		if(pixels == nullptr) //TODO : cas qui arrive pour le FBO
 		{
-			//std::cout << "IMAGE VIDE ! " << vao_gl_id_ << ", " << vbo_gl_id_ << ", " << ebo_gl_id_ << std::endl;
+			
 		}
 		set_2d_texture_content(width, height, pixels);
 	}

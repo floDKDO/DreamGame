@@ -39,6 +39,9 @@ void Renderer::bind_texture_of_mesh(const Mesh* mesh, ShaderProgram* shader_prog
 		GLuint texture_unit = gl_texture->get_texture_unit();
 		glBindTextureUnit(texture_unit, gl_texture->get_gl_id());
 		shader_program->set_uniform_1i(uniform_variable.c_str(), texture_unit);
+
+		Material* material = resource::get_material(mesh->get_material_res_id());
+		shader_program->set_uniform_4f("base_color_factor_", material->base_color_factor_);
 	}
 }
 

@@ -11,8 +11,9 @@ in VertOut
 out vec4 out_color_;
 
 uniform float alpha_ = 0.0f;
+uniform vec4 base_color_factor_;
 
 void main()
 { 
-    out_color_ = vec4(frag_in_.color_.xyz, alpha_);
+    out_color_ = base_color_factor_ * vec4(frag_in_.color_.xyz, alpha_);
 }

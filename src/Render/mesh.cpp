@@ -129,6 +129,11 @@ void Mesh::destroy_all_buffers()
 	vao_gl_id_ = 0;
 }
 
+std::size_t Mesh::get_material_res_id() const
+{
+	return mesh_info_.material_res_id_;
+}
+
 std::size_t Mesh::get_texture_res_id() const
 {
 	Material* material = resource::get_material(mesh_info_.material_res_id_);

@@ -24,8 +24,14 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"Test.001",
+			"name":"Test.002",
 			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.8899918794631958,
+					1,
+					0,
+					1
+				],
 				"baseColorTexture":{
 					"index":0
 				},
@@ -36,19 +42,16 @@
 	],
 	"meshes":[
 		{
-			"name":"Wall.001",
+			"name":"Wall.002",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":0,
 						"NORMAL":1,
 						"TEXCOORD_0":2,
-						"COLOR_0":3,
-						"COLOR_1":4,
-						"COLOR_2":5,
-						"COLOR_3":6
+						"COLOR_0":3
 					},
-					"indices":7,
+					"indices":4,
 					"material":0
 				}
 			]
@@ -105,27 +108,6 @@
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":24,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":5,
-			"componentType":5123,
-			"count":24,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":6,
-			"componentType":5123,
-			"count":24,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":7,
-			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
 		}
@@ -157,26 +139,8 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":192,
-			"byteOffset":1056,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":192,
-			"byteOffset":1248,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":192,
-			"byteOffset":1440,
-			"target":34962
-		},
-		{
-			"buffer":0,
 			"byteLength":72,
-			"byteOffset":1632,
+			"byteOffset":1056,
 			"target":34963
 		}
 	],
@@ -188,7 +152,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1704,
+			"byteLength":1128,
 			"uri":"wall.bin"
 		}
 	]

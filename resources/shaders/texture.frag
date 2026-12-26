@@ -11,6 +11,7 @@ in VertOut
 out vec4 out_color_;
 
 uniform sampler2D texture_sampler0_;
+uniform vec4 base_color_factor_;
 
 void main()
 {
@@ -19,5 +20,5 @@ void main()
 	{
 		discard;
 	}
-	out_color_ = texture_color * frag_in_.color_;
+	out_color_ = base_color_factor_ * frag_in_.color_ * texture_color;
 }
