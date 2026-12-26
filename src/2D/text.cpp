@@ -46,7 +46,13 @@ void Text::recreate_text()
 {
 	init_surface_from_text();
 	transform_2d_.size_ = glm::vec2(surface_.get_width(), surface_.get_height());
-	resource::get_mesh(render_info_.mesh_res_id_)->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
+
+	Mesh* mesh = resource::get_mesh(render_info_.mesh_res_id_);
+	std::size_t texture_res_id = mesh->get_texture_res_id();
+	GLTexture* gl_texture = resource::get_gl_texture(texture_res_id);
+	gl_texture->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
+
+	//resource::get_mesh(render_info_.mesh_res_id_)->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
 	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 

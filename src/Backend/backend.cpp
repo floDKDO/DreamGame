@@ -114,11 +114,13 @@ void Backend::init_seamless()
 
 void Backend::init_white_pixel_texture()
 {
-	Texture white_pixel{TextureInfo{}, SamplingParameters{}};
+	//Empêcher la création du Material par défaut pour tous les modèles exportés sans Materiel ("Materials No export" dans Blender)
+	//=> tous les meshes qui n'ont pas de Material vont utiliser celui-ci par défaut
+	Texture white_pixel;
 	ImageTexture image_texture{std::string(constants::white_pixel_texture_path_)};
 	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, white_pixel.original_width_, white_pixel.original_height_, white_pixel.original_channels_);
 	white_pixel.specific_info_ = image_texture;
-	resource::add_texture(std::move(white_pixel));
+	resource::add_material(Material{std::string(constants::default_material_name_), "OPAQUE", glm::vec4(1.0f), resource::add_gl_texture(std::move(white_pixel))});
 }
 
 void Backend::init_imgui() const

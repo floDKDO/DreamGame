@@ -19,6 +19,8 @@ inline constexpr std::string_view white_pixel_texture_path_ = "resources/images/
 
 inline constexpr std::string_view default_text_font_ = "resources/fonts/Aller_Rg.ttf";
 
+inline constexpr std::string_view default_material_name_ = "Default material";
+
 inline constexpr int initial_window_width_ = 1280;
 inline constexpr int initial_window_height_ = 720;
 

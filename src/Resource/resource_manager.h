@@ -9,6 +9,7 @@
 #include "RAII_SDL3/surface.h"
 #include "OpenAL/source.h"
 #include "OpenAL/buffer.h"
+#include "OpenGL/gl_texture.h"
 #include "glTF/model.h"
 
 #include <string_view>
@@ -19,10 +20,17 @@ namespace resource
 
 void destroy_all_resources();
 
+//TODO : à supprimer à terme ?
 std::size_t add_texture(Texture&& texture);
 Texture* get_texture(std::size_t res_id); //ne retourne pas de const Texture* car la fonction glCreateTextures() modifie son troisième paramètre
 Texture* get_texture(std::string_view tid); //ne retourne pas de const Texture* car la fonction glCreateTextures() modifie son troisième paramètre
 std::size_t get_texture_res_id_from_tid(std::string_view tid);
+
+//TODO : renommer get_texture() à terme ?
+std::size_t add_gl_texture(Texture&& texture);
+GLTexture* get_gl_texture(std::size_t res_id); //TODO : retourner un const ?
+GLTexture* get_gl_texture(std::string_view tid); //TODO : retourner un const ?
+std::size_t get_gl_texture_res_id_from_tid(std::string_view tid);
 
 std::size_t add_al_buffer(std::string_view path);
 al::Buffer* get_al_buffer(std::size_t res_id);
@@ -49,6 +57,7 @@ gltf::Model* get_model(std::size_t res_id); //ne retourne pas de const car la cl
 
 std::size_t add_material(Material&& material);
 Material* get_material(std::size_t res_id);
+std::size_t get_material_res_id_from_tid(std::string_view tid);
 
 std::size_t add_shader(std::string_view name, std::vector<std::string> shader_paths);
 ShaderProgram* bind_shader(std::size_t res_id); //ne retourne pas de const car les méthodes d'ajout et de modification de variables uniformes ne sont pas const

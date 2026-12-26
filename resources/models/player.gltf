@@ -23,16 +23,6 @@
 			]
 		}
 	],
-	"materials":[
-		{
-			"doubleSided":true,
-			"name":"DefaultMaterial.014",
-			"pbrMetallicRoughness":{
-				"metallicFactor":0,
-				"roughnessFactor":0.5
-			}
-		}
-	],
 	"meshes":[
 		{
 			"name":"Player",
@@ -44,8 +34,7 @@
 						"TEXCOORD_0":2,
 						"COLOR_0":3
 					},
-					"indices":4,
-					"material":0
+					"indices":4
 				}
 			]
 		}
@@ -81,9 +70,10 @@
 		},
 		{
 			"bufferView":3,
-			"componentType":5126,
+			"componentType":5123,
 			"count":2118,
-			"type":"VEC3"
+			"normalized":true,
+			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
@@ -113,20 +103,20 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":25416,
+			"byteLength":16944,
 			"byteOffset":67776,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":6144,
-			"byteOffset":93192,
+			"byteOffset":84720,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":99336,
+			"byteLength":90864,
 			"uri":"player.bin"
 		}
 	]

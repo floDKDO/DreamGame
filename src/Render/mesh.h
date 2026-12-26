@@ -11,7 +11,7 @@ class Mesh
 		{
 			std::vector<GLushort> ebo_values_;
 			Vertices vertices_;
-			std::size_t texture_res_id_ = constants::undef_res_id_; //TODO : à supprimer
+			//std::size_t texture_res_id_ = constants::undef_res_id_; //TODO : à supprimer
 			std::size_t material_res_id_ = constants::undef_res_id_;
 			GLenum render_mode_ = GL_TRIANGLES;
 		};
@@ -35,9 +35,10 @@ class Mesh
 		~Mesh();
 
 		void render(GLenum mode = GL_FILL) const;
-		void edit_text_texture(int new_width, int new_height, void* new_pixels) const;
-		int get_original_texture_width() const;
-		int get_original_texture_height() const;
+
+		/*void edit_text_texture(int new_width, int new_height, void* new_pixels) const; //TODO : à supprimer
+		int get_original_texture_width() const; //TODO : à supprimer
+		int get_original_texture_height() const; //TODO : à supprimer*/
 		std::size_t get_texture_res_id() const;
 
 		static const int32_t absent_mesh_file_index;
@@ -49,13 +50,13 @@ class Mesh
 		void create_vbo();
 		void create_vao();
 		void destroy_all_buffers();
-		void init_texture(Texture* texture) const;
-		void create_and_bind_texture(Texture* texture) const;
-		void set_texture_storage(Texture* texture, int width, int height) const;
-		void set_texture_parameters(const Texture* texture) const;
-		void set_2d_texture_content(Texture* texture, int width, int height, void* pixels) const;
-		void set_cubemap_content(Texture* texture) const;
-		void create_texture();
+		/*void init_texture(Texture* texture) const; //TODO : à supprimer
+		void create_and_bind_texture(Texture* texture) const; //TODO : à supprimer
+		void set_texture_storage(Texture* texture, int width, int height) const; //TODO : à supprimer
+		void set_texture_parameters(const Texture* texture) const; //TODO : à supprimer
+		void set_2d_texture_content(Texture* texture, int width, int height, void* pixels) const; //TODO : à supprimer
+		void set_cubemap_content(Texture* texture) const; //TODO : à supprimer
+		void create_texture(); //TODO : à supprimer*/
 
 		Id mesh_id_;
 		Info mesh_info_;

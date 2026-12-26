@@ -6,12 +6,12 @@
 #include <algorithm>
 
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
-	: backend_(backend), camera_(camera), /*textbox_(input_manager),*/ skybox_(std::string(constants::cubemaps_path_) + "skybox/"),
-	test_image_(std::string(constants::images_path_) + "yuri_tea.png"), //test_text_("Ceci est un texte de test !"),
+	: backend_(backend), camera_(camera), textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/"),
+	test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !"),
 	fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
 	mesh_res_id_(resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), constants::undef_res_id_})) //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
 {
-	//textbox_.set_dialogues({{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, {"Unknown", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}});
+	textbox_.set_dialogues({{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, {"Unknown", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}});
 }
 
 void Renderer::build_phong_render_queue()
@@ -28,16 +28,27 @@ void Renderer::build_2d_render_queue()
 {
 	render_queue_.render_queue_2d_.clear();
 	render_queue_.render_queue_2d_.push_back(test_image_.get_render_info());
-	//render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
-	//compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
+	render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
+	compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
 }
 
 void Renderer::bind_texture_of_mesh(const Mesh* mesh, ShaderProgram* shader_program, const std::string& uniform_variable) //utilisation de std::string car on veut s'assurer que la chaîne soit terminée par un '\0'
 {
-	if(const Texture* texture = resource::get_texture(mesh->get_texture_res_id()); texture != nullptr)
+	if(const GLTexture* gl_texture = resource::get_gl_texture(mesh->get_texture_res_id()); gl_texture != nullptr)
 	{
-		glBindTextureUnit(texture->info_.texture_unit_, texture->info_.gl_id_);
-		shader_program->set_uniform_1i(uniform_variable.c_str(), texture->info_.texture_unit_);
+		GLuint texture_unit = gl_texture->get_texture_unit();
+		glBindTextureUnit(texture_unit, gl_texture->get_gl_id());
+		shader_program->set_uniform_1i(uniform_variable.c_str(), texture_unit);
+	}
+}
+
+void Renderer::unbind_texture_of_mesh(const Mesh* mesh, ShaderProgram* shader_program, const std::string& uniform_variable) //utilisation de std::string car on veut s'assurer que la chaîne soit terminée par un '\0'
+{
+	if(const GLTexture* gl_texture = resource::get_gl_texture(mesh->get_texture_res_id()); gl_texture != nullptr)
+	{
+		GLuint texture_unit = gl_texture->get_texture_unit();
+		glBindTextureUnit(texture_unit, 0); //unbind
+		shader_program->set_uniform_1i(uniform_variable.c_str(), texture_unit);
 	}
 }
 
@@ -78,6 +89,7 @@ void Renderer::skybox_pass()
 		const Mesh* skybox_mesh = resource::get_mesh(render_info_skybox.mesh_res_id_);
 		bind_texture_of_mesh(skybox_mesh, shader_program_skybox, "cubemap_sampler0_");
 		skybox_mesh->render();
+		//unbind_texture_of_mesh(skybox_mesh, shader_program_skybox, "cubemap_sampler0_"); //TODO : pas ouf, il faudrait trier les textures au lieu d'unbind à chaque fois
 		backend_.depth_write(true);
 	}
 }
@@ -99,8 +111,9 @@ void Renderer::phong_pass()
 			{
 				shader_program_phong->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
 				const Mesh* phong_mesh = resource::get_mesh(render_info.mesh_res_id_);
-				bind_texture_of_mesh(phong_mesh, shader_program_phong, "texture_sampler0_");
+				bind_texture_of_mesh(phong_mesh, shader_program_phong, "texture_sampler0_"); //TODO : doit toujours être appelé (les objets qui n'ont pas de texture utilisent le pixel blanc)
 				phong_mesh->render();
+				//unbind_texture_of_mesh(phong_mesh, shader_program_phong, "texture_sampler0_"); //TODO : pas ouf, il faudrait trier les textures au lieu d'unbind à chaque fois
 
 				if(const Mesh* aabb_mesh = resource::get_aabb_mesh(render_info.aabb_mesh_res_id_); aabb_mesh != nullptr)
 				{
@@ -126,6 +139,7 @@ void Renderer::pass_2d()
 				const Mesh* mesh_2d = resource::get_mesh(render_info.mesh_res_id_);
 				bind_texture_of_mesh(mesh_2d, shader_program_2d, "texture_sampler0_");
 				mesh_2d->render();
+				//unbind_texture_of_mesh(mesh_2d, shader_program_2d, "texture_sampler0_"); //TODO : pas ouf, il faudrait trier les textures au lieu d'unbind à chaque fois
 			}
 		}
 	}
@@ -143,6 +157,7 @@ void Renderer::post_processing_pass()
 		const Mesh* fbo_mesh = resource::get_mesh(fbo_.get_mesh_res_id());
 		bind_texture_of_mesh(fbo_mesh, shader_program_ndc, "texture_sampler0_");
 		fbo_mesh->render();
+		unbind_texture_of_mesh(fbo_mesh, shader_program_ndc, "texture_sampler0_"); //TODO : pas ouf, il faudrait trier les textures au lieu d'unbind à chaque fois
 	}
 }
 
@@ -179,5 +194,5 @@ void Renderer::render()
 
 void Renderer::update([[maybe_unused]] float delta_time)
 {
-	//textbox_.update(delta_time);
+	textbox_.update(delta_time);
 }

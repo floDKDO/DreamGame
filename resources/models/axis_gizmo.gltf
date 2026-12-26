@@ -18,16 +18,6 @@
 			"name":"Axis guizmo"
 		}
 	],
-	"materials":[
-		{
-			"doubleSided":true,
-			"name":"DefaultMaterial.028",
-			"pbrMetallicRoughness":{
-				"metallicFactor":0,
-				"roughnessFactor":0.5
-			}
-		}
-	],
 	"meshes":[
 		{
 			"name":"Axis guizmo.001",
@@ -39,8 +29,7 @@
 						"TEXCOORD_0":2,
 						"COLOR_0":3
 					},
-					"indices":4,
-					"material":0
+					"indices":4
 				}
 			]
 		}
@@ -76,9 +65,10 @@
 		},
 		{
 			"bufferView":3,
-			"componentType":5126,
+			"componentType":5123,
 			"count":96,
-			"type":"VEC3"
+			"normalized":true,
+			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
@@ -108,20 +98,20 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":1152,
+			"byteLength":768,
 			"byteOffset":3072,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":4224,
+			"byteOffset":3840,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":4512,
+			"byteLength":4128,
 			"uri":"axis_gizmo.bin"
 		}
 	]

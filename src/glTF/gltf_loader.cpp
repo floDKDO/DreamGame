@@ -467,7 +467,9 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		//int32_t material_index = primitive_tg3.material;
 		std::size_t material_res_id = get_material(model_tg3);
 
-		if(model_tg3.textures_count > 0U)
+		res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, material_res_id, GLenum(primitive_tg3.mode)}, mesh_index);
+
+		/*if(model_tg3.textures_count > 0U)
 		{
 			std::size_t texture_res_id = get_texture(model_tg3, primitive_tg3); //TODO : à supprimer
 			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, texture_res_id, material_res_id, GLenum(primitive_tg3.mode)}, mesh_index);
@@ -475,7 +477,7 @@ std::size_t get_mesh(std::string_view path, const tg3_model& model_tg3, const tg
 		else
 		{
 			res_id = resource::add_mesh(path, Mesh::Info{ebo_values, vertices, constants::undef_res_id_, material_res_id, GLenum(primitive_tg3.mode)}, mesh_index); //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
-		}
+		}*/
 		return res_id;
 	}
 	std::string node_name = (node_tg3.name.len > 0U) ? std::string(node_tg3.name.data) : "";
@@ -644,7 +646,7 @@ std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_prim
 		tg3_image image_tg3 = model_tg3.images[texture_tg3.source];
 
 		Texture mesh_texture;
-		mesh_texture.info_.texture_unit_ = i;
+		//mesh_texture.info_.texture_unit_ = i; //TODO
 
 		ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_); //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte"
 		if(image_tg3.buffer_view == -1)
@@ -690,12 +692,12 @@ std::vector<std::size_t> get_textures(const tg3_model& model_tg3, const tg3_prim
 		}
 
 		tg3_sampler sampler_tg3 = model_tg3.samplers[texture_tg3.sampler];
-		mesh_texture.sampling_params_.min_filter_ = sampler_tg3.min_filter;
-		mesh_texture.sampling_params_.mag_filter_ = sampler_tg3.mag_filter;
-		mesh_texture.sampling_params_.wrap_s_ = sampler_tg3.wrap_s;
-		mesh_texture.sampling_params_.wrap_t_ = sampler_tg3.wrap_t;
+		mesh_texture.sampling_params_.min_filter_ = static_cast<Filter>(sampler_tg3.min_filter); //TODO : pas ouf
+		mesh_texture.sampling_params_.mag_filter_ = static_cast<Filter>(sampler_tg3.mag_filter); //TODO : pas ouf
+		mesh_texture.sampling_params_.wrap_s_ = static_cast<WrappingMode>(sampler_tg3.wrap_s); //TODO : pas ouf
+		mesh_texture.sampling_params_.wrap_t_ = static_cast<WrappingMode>(sampler_tg3.wrap_t); //TODO : pas ouf
 
-		texture_res_ids.push_back(resource::add_texture(std::move(mesh_texture)));
+		texture_res_ids.push_back(resource::add_gl_texture(std::move(mesh_texture)));
 	}
 	return texture_res_ids;
 }
@@ -738,7 +740,7 @@ std::size_t get_texture(const tg3_model& model_tg3, const tg3_primitive& primiti
 	tg3_image image_tg3 = model_tg3.images[texture_tg3.source];
 
 	Texture mesh_texture;
-	mesh_texture.info_.texture_unit_ = 0;
+	//mesh_texture.info_.texture_unit_ = 0; //TODO
 
 	ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_); //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte"
 	if(image_tg3.buffer_view == -1)
@@ -784,12 +786,12 @@ std::size_t get_texture(const tg3_model& model_tg3, const tg3_primitive& primiti
 	}
 
 	tg3_sampler sampler_tg3 = model_tg3.samplers[texture_tg3.sampler];
-	mesh_texture.sampling_params_.min_filter_ = sampler_tg3.min_filter;
-	mesh_texture.sampling_params_.mag_filter_ = sampler_tg3.mag_filter;
-	mesh_texture.sampling_params_.wrap_s_ = sampler_tg3.wrap_s;
-	mesh_texture.sampling_params_.wrap_t_ = sampler_tg3.wrap_t;
+	mesh_texture.sampling_params_.min_filter_ = static_cast<Filter>(sampler_tg3.min_filter); //TODO : pas ouf
+	mesh_texture.sampling_params_.mag_filter_ = static_cast<Filter>(sampler_tg3.mag_filter); //TODO : pas ouf
+	mesh_texture.sampling_params_.wrap_s_ = static_cast<WrappingMode>(sampler_tg3.wrap_s); //TODO : pas ouf
+	mesh_texture.sampling_params_.wrap_t_ = static_cast<WrappingMode>(sampler_tg3.wrap_t); //TODO : pas ouf
 
-	return resource::add_texture(std::move(mesh_texture));
+	return resource::add_gl_texture(std::move(mesh_texture));
 }
 
 std::size_t get_texture2(const tg3_model& model_tg3, int32_t texture_index)
@@ -801,7 +803,7 @@ std::size_t get_texture2(const tg3_model& model_tg3, int32_t texture_index)
 	//std::cout << texture_index << ", " << name << ", " << uri << ", " << image_tg3.buffer_view << std::endl;
 
 	Texture mesh_texture;
-	mesh_texture.info_.texture_unit_ = 0;
+	//mesh_texture.info_.texture_unit_ = 0; //TODO
 
 	ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_); //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte"
 	if(image_tg3.buffer_view == -1)
@@ -847,12 +849,12 @@ std::size_t get_texture2(const tg3_model& model_tg3, int32_t texture_index)
 	}
 
 	tg3_sampler sampler_tg3 = model_tg3.samplers[texture_tg3.sampler];
-	mesh_texture.sampling_params_.min_filter_ = sampler_tg3.min_filter;
-	mesh_texture.sampling_params_.mag_filter_ = sampler_tg3.mag_filter;
-	mesh_texture.sampling_params_.wrap_s_ = sampler_tg3.wrap_s;
-	mesh_texture.sampling_params_.wrap_t_ = sampler_tg3.wrap_t;
+	mesh_texture.sampling_params_.min_filter_ = static_cast<Filter>(sampler_tg3.min_filter); //TODO : pas ouf
+	mesh_texture.sampling_params_.mag_filter_ = static_cast<Filter>(sampler_tg3.mag_filter); //TODO : pas ouf
+	mesh_texture.sampling_params_.wrap_s_ = static_cast<WrappingMode>(sampler_tg3.wrap_s); //TODO : pas ouf
+	mesh_texture.sampling_params_.wrap_t_ = static_cast<WrappingMode>(sampler_tg3.wrap_t); //TODO : pas ouf
 
-	return resource::add_texture(std::move(mesh_texture));
+	return resource::add_gl_texture(std::move(mesh_texture));
 }
 
 std::vector<GLushort> get_ebo_values(const tg3_model& model_tg3, const tg3_primitive& primitive_tg3)

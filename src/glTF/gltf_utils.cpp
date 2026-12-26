@@ -207,6 +207,43 @@ std::string get_filter_str(int32_t filter)
 	return filter_str;
 }
 
+GLint get_gl_filter_from_gltf(Filter filter)
+{
+	GLint gl_filter;
+	switch(filter)
+	{
+		case Filter::NEAREST:
+			gl_filter = GL_NEAREST;
+			break;
+
+		case Filter::LINEAR:
+			gl_filter = GL_LINEAR;
+			break;
+
+		case Filter::NEAREST_MIPMAP_NEAREST:
+			gl_filter = GL_NEAREST_MIPMAP_NEAREST;
+			break;
+
+		case Filter::LINEAR_MIPMAP_NEAREST:
+			gl_filter = GL_LINEAR_MIPMAP_NEAREST;
+			break;
+
+		case Filter::NEAREST_MIPMAP_LINEAR:
+			gl_filter = GL_NEAREST_MIPMAP_LINEAR;
+			break;
+
+		case Filter::LINEAR_MIPMAP_LINEAR:
+			gl_filter = GL_LINEAR_MIPMAP_LINEAR;
+			break;
+
+		default:
+			gl_filter = GL_LINEAR; //valeur par défaut
+			logging::log("In get_gl_filter_from_gltf(), the requested filter does not exist!", logging::Severity::WARNING);
+			break;
+	}
+	return gl_filter;
+}
+
 std::string get_wrap_str(int32_t wrap)
 {
 	std::string wrap_str;
@@ -230,6 +267,31 @@ std::string get_wrap_str(int32_t wrap)
 			break;
 	}
 	return wrap_str;
+}
+
+GLint get_gl_wrap_from_gltf(WrappingMode wrap)
+{
+	GLint gl_wrap;
+	switch(wrap)
+	{
+		case WrappingMode::CLAMP_TO_EDGE:
+			gl_wrap = GL_CLAMP_TO_EDGE;
+			break;
+
+		case WrappingMode::MIRRORED_REPEAT:
+			gl_wrap = GL_MIRRORED_REPEAT;
+			break;
+
+		case WrappingMode::REPEAT:
+			gl_wrap = GL_REPEAT;
+			break;
+
+		default:
+			gl_wrap = GL_REPEAT; //valeur par défaut
+			logging::log("In get_gl_wrap_from_gltf(), the requested wrap does not exist!", logging::Severity::WARNING);
+			break;
+	}
+	return gl_wrap;
 }
 
 GLenum get_sized_enum_from_channels(int channels)

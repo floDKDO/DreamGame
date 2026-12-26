@@ -8,8 +8,9 @@ Image::Image(std::string_view path)
 {
 	std::size_t mesh_res_id = resource::add_2d_image(path);
 	const Mesh* mesh = resource::get_mesh(mesh_res_id);
-	original_texture_width_ = mesh->get_original_texture_width();
-	original_texture_height_ = mesh->get_original_texture_height();
+	GLTexture* gl_texture = resource::get_gl_texture(mesh->get_texture_res_id());
+	original_texture_width_ = gl_texture->get_original_texture_width();
+	original_texture_height_ = gl_texture->get_original_texture_height();
 	transform_2d_.size_ = glm::vec2(original_texture_width_, original_texture_height_);
 	render_info_ = Renderable::RenderInfo{"Image: " + std::string(path), utils::get_2d_model_matrix(transform_2d_), mesh_res_id, constants::undef_res_id_, true};
 }

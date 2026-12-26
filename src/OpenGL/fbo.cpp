@@ -8,7 +8,7 @@
 FBO::FBO(int width, int height)
 	: width_(width), height_(height)
 {
-	texture_res_id_ = resource::add_texture(Texture{TextureInfo{}, SamplingParameters{}, width_, height_});
+	texture_res_id_ = resource::add_gl_texture(Texture{SamplingParameters{}, TextureType::TEXTURE_2D, width_, height_});
 	mesh_res_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(), texture_res_id_});
 
 	//std::cout << resource::get_mesh(mesh_res_id_)->vao_gl_id_ << ", " << resource::get_mesh(mesh_res_id_)->vbo_gl_id_ << ", " << resource::get_mesh(mesh_res_id_)->ebo_gl_id_ << std::endl;
@@ -17,7 +17,7 @@ FBO::FBO(int width, int height)
 	glNamedRenderbufferStorage(rbo_gl_id_, GL_DEPTH24_STENCIL8, width_, height_);
 
 	glCreateFramebuffers(1, &fbo_gl_id_);
-	glNamedFramebufferTexture(fbo_gl_id_, GL_COLOR_ATTACHMENT0, resource::get_texture(texture_res_id_)->info_.gl_id_, 0);
+	glNamedFramebufferTexture(fbo_gl_id_, GL_COLOR_ATTACHMENT0, resource::get_gl_texture(texture_res_id_)->get_gl_id(), 0);
 	glNamedFramebufferRenderbuffer(fbo_gl_id_, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo_gl_id_);
 	
 	if(glCheckNamedFramebufferStatus(fbo_gl_id_, GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
