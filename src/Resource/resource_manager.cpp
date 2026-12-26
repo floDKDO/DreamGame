@@ -4,7 +4,6 @@
 #include "Logging/logging.h"
 #include "glTF/gltf_loader.h"
 
-#include <stb/stb_image.h>
 #include <string>
 #include <iostream>
 
@@ -15,12 +14,7 @@ Resources<std::string, ShaderProgram> shader_programs_;
 Resources<Mesh::Id, Mesh> meshes_;
 Resources<Mesh::Id, Mesh> aabb_meshes_;
 Resources<sdl::Font::Id, sdl::Font> fonts_;
-
-//TODO : à supprimer
-Resources<std::string, Texture> textures_; //si la texture possède un path, sa clef est le path. Si la texture est au format embedded glTF, toujours l'insérer cas peu commun et pas vraiment possible d'identifer de manière unique ce type de texture sans lire tout leur contenu)
-
-Resources<std::string, GLTexture> gl_textures_;
-
+Resources<std::string, GLTexture> gl_textures_; //si la texture possède un path, sa clef est le path. Si la texture est au format embedded glTF, toujours l'insérer (cas peu commun et pas vraiment possible d'identifier de manière unique ce type de texture sans lire tout leur contenu)
 Resources<std::string, al::Buffer> al_buffers_;
 Resources<std::size_t, al::Source> al_sources_; //template specialization (voir "resources.h")
 Resources<std::size_t, ModelInstance> model_instances_; //instances de modèles glTF, chacun avec sa propre transformation. Template specialization (voir "resources.h")
@@ -35,13 +29,9 @@ std::size_t get_res_id_from_font_id(sdl::Font::Id font_id);
 
 void destroy_all_resources()
 {
-	for(auto& [name, texture] : textures_.get_all_resources())
+	for(auto& [name, texture] : gl_textures_.get_all_resources())
 	{
-		if(std::holds_alternative<ImageTexture>(texture.specific_info_))
-		{
-			ImageTexture& image_texture = std::get<ImageTexture>(texture.specific_info_);
-			stbi_image_free(image_texture.pixels_);
-		}
+		texture.destroy_image_texture();
 	}
 
 	al_sources_.clear();
@@ -53,56 +43,7 @@ void destroy_all_resources()
 	meshes_.clear();
 	aabb_meshes_.clear();
 	fonts_.clear();
-	textures_.clear();
 	gl_textures_.clear();
-}
-
-std::size_t add_texture(Texture&& texture)
-{
-	std::string texture_key;
-	if(std::holds_alternative<ImageTexture>(texture.specific_info_))
-	{
-		ImageTexture& image_texture = std::get<ImageTexture>(texture.specific_info_);
-		if(!image_texture.path_.empty())
-		{
-			texture_key = image_texture.path_;
-		}
-		else
-		{
-			//Comme les images "embedded glTF" n'ont pas de path, la clef étant "", elle ne serait pas unique pour plusieurs images sans path
-			//Pour assurer que chacune de ces images aient un path fictif unique, je lui ajoute la valeur du compteur global (incrémenté à chaque ajout) => le path n'étant pas consulté donc la valeur de cette clef n'a aucune importance
-			//De toute façon, pour ce type d'image, aucune vérification n'est effectuée : elles sont ajoutées dans tous les cas dans textures_
-			texture_key = "Empty path " + std::to_string(GlobalResId::get());
-		}
-	}
-	else if(std::holds_alternative<TextTexture>(texture.specific_info_))
-	{
-		//Idem ici pour les textures de type "text"
-		texture_key = "Text " + std::to_string(GlobalResId::get());
-	}
-
-	//std::cout << "KKKKEEEYYYY: " << texture_key << std::endl;
-
-	//TODO
-	//std::size_t texture_res_id = textures_.insert_resource(texture_key, std::move(texture));
-	//gl_textures_.insert_resource(texture_key, GLTexture(texture_res_id));
-
-	return textures_.insert_resource(texture_key, std::move(texture));
-}
-
-Texture* get_texture(std::size_t res_id)
-{
-	return textures_.get_resource(res_id);
-}
-
-Texture* get_texture(std::string_view tid)
-{
-	return textures_.get_resource(std::string(tid));
-}
-
-std::size_t get_texture_res_id_from_tid(std::string_view tid)
-{
-	return textures_.get_res_id_from_tid(std::string(tid));
 }
 
 std::size_t add_gl_texture(Texture&& texture)
@@ -119,7 +60,7 @@ std::size_t add_gl_texture(Texture&& texture)
 		{
 			//Comme les images "embedded glTF" n'ont pas de path, la clef étant "", elle ne serait pas unique pour plusieurs images sans path
 			//Pour assurer que chacune de ces images aient un path fictif unique, je lui ajoute la valeur du compteur global (incrémenté à chaque ajout) => le path n'étant pas consulté donc la valeur de cette clef n'a aucune importance
-			//De toute façon, pour ce type d'image, aucune vérification n'est effectuée : elles sont ajoutées dans tous les cas dans textures_
+			//De toute façon, pour ce type d'image, aucune vérification n'est effectuée : elles sont ajoutées dans tous les cas dans gl_textures_
 			texture_key = "Empty path " + std::to_string(GlobalResId::get());
 		}
 	}
@@ -128,14 +69,7 @@ std::size_t add_gl_texture(Texture&& texture)
 		//Idem ici pour les textures de type "text"
 		texture_key = "Text " + std::to_string(GlobalResId::get());
 	}
-
-	//std::cout << "KKKKEEEYYYY: " << texture_key << std::endl;
-
-	//TODO
-	//std::size_t texture_res_id = textures_.insert_resource(texture_key, std::move(texture));
 	return gl_textures_.insert_resource(texture_key, GLTexture(std::move(texture)));
-
-	//return textures_.insert_resource(texture_key, std::move(texture));
 }
 
 GLTexture* get_gl_texture(std::size_t res_id)
@@ -183,7 +117,7 @@ std::size_t add_2d_text(std::string_view text, const sdl::Surface& surface, glm:
 {
 	int width = text.empty() ? 0 : surface.get_width();
 	int height = text.empty() ? 0 : surface.get_height();
-	Texture texture{SamplingParameters{}, TextureType::TEXTURE_2D, width, height, 4, false, text.empty() ? TextTexture{} : TextTexture{surface.get_pixels()}};
+	Texture texture{TextureType::TEXTURE_2D, Info{width, height, 4, false}, SamplingParams{}, text.empty() ? TextTexture{} : TextTexture{surface.get_pixels()}};
 	std::size_t material_res_id = add_material(Material{"Material Text " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
 	return add_mesh(text, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(color), material_res_id, GL_TRIANGLES});
 }
@@ -192,7 +126,7 @@ std::size_t add_2d_image(std::string_view path)
 {
 	Texture texture;
 	ImageTexture image_texture{std::string(path)};
-	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, texture.original_width_, texture.original_height_, texture.original_channels_);
+	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, texture.info_.original_width_, texture.info_.original_height_, texture.info_.original_channels_);
 	texture.specific_info_ = image_texture;
 	std::size_t material_res_id = add_material(Material{"Material Image " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
 	return add_mesh(path, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(), material_res_id, GL_TRIANGLES});
@@ -200,10 +134,10 @@ std::size_t add_2d_image(std::string_view path)
 
 std::size_t add_cubemap(std::string_view directory_path)
 {
-	SamplingParameters sampling_parameters;
-	sampling_parameters.wrap_s_ = WrappingMode::CLAMP_TO_EDGE;
-	sampling_parameters.wrap_t_ = WrappingMode::CLAMP_TO_EDGE;
-	sampling_parameters.wrap_r_ = WrappingMode::CLAMP_TO_EDGE;
+	SamplingParams sampling_params;
+	sampling_params.wrap_s_ = WrapMode::CLAMP_TO_EDGE;
+	sampling_params.wrap_t_ = WrapMode::CLAMP_TO_EDGE;
+	sampling_params.wrap_r_ = WrapMode::CLAMP_TO_EDGE;
 
 	std::string file_extension = utils::get_extension_from_cubemap_directory(directory_path);
 	std::string directory_separator = directory_path[directory_path.size() - 1] == '/' ? "" : "/";
@@ -237,9 +171,9 @@ std::size_t add_cubemap(std::string_view directory_path)
 	cubemap_texture.right_ = image_texture_right;
 	cubemap_texture.top_ = image_texture_top;
 
-	Texture texture{sampling_parameters, TextureType::TEXTURE_CUBE_MAP, width, height, channels, true, cubemap_texture};
-	std::size_t texture_res_id = add_gl_texture(std::move(texture));
-	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), texture_res_id, GL_TRIANGLES});
+	Texture texture{TextureType::TEXTURE_CUBE_MAP, Info{width, height, channels, true}, sampling_params, cubemap_texture};
+	std::size_t material_res_id = add_material(Material{"Material Cubemap " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
+	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), material_res_id, GL_TRIANGLES});
 }
 
 Mesh* get_mesh(std::size_t res_id)
@@ -293,7 +227,7 @@ std::unordered_map<std::size_t, ModelInstance>& get_all_model_instances()
 
 std::size_t add_material(Material&& material)
 {
-	return materials_.insert_resource(material.name_, std::move(material)); //TODO : pas ouf (deux fois le name)
+	return materials_.insert_resource(material.name_, std::move(material));
 }
 
 Material* get_material(std::size_t res_id)

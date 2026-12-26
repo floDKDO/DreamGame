@@ -2,18 +2,8 @@
 
 //#include "RAII_SDL3/surface.h"
 
-#include <GL/glew.h> //TODO : à supprimer
 #include <string>
 #include <variant>
-
-//TODO : à supprimer
-//struct TextureInfo
-//{
-//	bool should_have_mipmaps_ = true;
-//	GLenum target_ = GL_TEXTURE_2D;
-//	GLuint gl_id_ = 0; //valeur retournée par la fonction glCreateTextures()
-//	GLuint texture_unit_ = 0;
-//};
 
 //les valeurs viennent de glTF
 enum class Filter : int32_t
@@ -27,20 +17,20 @@ enum class Filter : int32_t
 };
 
 //les valeurs viennent de glTF
-enum class WrappingMode : int32_t
+enum class WrapMode : int32_t
 {
 	CLAMP_TO_EDGE = 33071,
 	MIRRORED_REPEAT = 33648,
 	REPEAT = 10497
 };
 
-struct SamplingParameters
+struct SamplingParams
 {
 	Filter mag_filter_ = Filter::LINEAR;
 	Filter min_filter_ = Filter::NEAREST_MIPMAP_LINEAR;
-	WrappingMode wrap_s_ = WrappingMode::REPEAT;
-	WrappingMode wrap_t_ = WrappingMode::REPEAT;
-	WrappingMode wrap_r_ = WrappingMode::REPEAT;
+	WrapMode wrap_s_ = WrapMode::REPEAT;
+	WrapMode wrap_t_ = WrapMode::REPEAT;
+	WrapMode wrap_r_ = WrapMode::REPEAT;
 };
 
 struct ImageTexture
@@ -75,18 +65,18 @@ enum class TextureType
 	TEXTURE_CUBE_MAP
 };
 
-//TODO : voir pour l'ordre des champs
-struct Texture
+struct Info
 {
-	//TextureInfo info_; //TODO : à commenter ? (mettre dans GLTexture ?)
-	SamplingParameters sampling_params_;
-	TextureType type_ = TextureType::TEXTURE_2D; //TODO : soit placer autre part, soit utiliser les designated initializers de C++20
-	
-	//TODO : mettre dans une struct ?
 	int original_width_ = 0;
 	int original_height_ = 0;
 	int original_channels_ = 4; //TODO : n'est pour l'instant pas utilisé par TextTexture
 	bool should_have_mipmaps_ = true;
+};
 
+struct Texture
+{
+	TextureType type_ = TextureType::TEXTURE_2D; //TODO : soit placer autre part, soit utiliser les designated initializers de C++20
+	Info info_;
+	SamplingParams sampling_params_;
 	std::variant<ImageTexture, CubemapTexture, TextTexture> specific_info_;
 };

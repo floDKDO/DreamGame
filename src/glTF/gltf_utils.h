@@ -24,9 +24,11 @@ std::string get_type_str(int32_t type);
 std::string get_component_type_str(int32_t component_type);
 std::size_t get_component_type_size(int32_t component_type);
 std::string get_filter_str(int32_t filter);
-GLint get_gl_filter_from_gltf(Filter filter);
+Filter get_filter_from_gltf(int32_t filter);
+GLint get_gl_filter_from_gltf(Filter texture_filter);
 std::string get_wrap_str(int32_t wrap);
-GLint get_gl_wrap_from_gltf(WrappingMode wrap); //TODO : wrap ou wrapping
+WrapMode get_wrap_from_gltf(int32_t wrap);
+GLint get_gl_wrap_from_gltf(WrapMode texture_wrap);
 GLenum get_sized_enum_from_channels(int channels);
 GLenum get_base_enum_from_channels(int channels);
 std::vector<glm::vec4> vec3_to_vec4_colors(std::vector<glm::vec3> vector);

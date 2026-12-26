@@ -207,10 +207,47 @@ std::string get_filter_str(int32_t filter)
 	return filter_str;
 }
 
-GLint get_gl_filter_from_gltf(Filter filter)
+Filter get_filter_from_gltf(int32_t filter)
+{
+	Filter texture_filter;
+	switch(filter)
+	{
+		case GL_NEAREST:
+			texture_filter = Filter::NEAREST;
+			break;
+
+		case GL_LINEAR:
+			texture_filter = Filter::LINEAR;
+			break;
+
+		case GL_NEAREST_MIPMAP_NEAREST:
+			texture_filter = Filter::NEAREST_MIPMAP_NEAREST;
+			break;
+
+		case GL_LINEAR_MIPMAP_NEAREST:
+			texture_filter = Filter::LINEAR_MIPMAP_NEAREST;
+			break;
+
+		case GL_NEAREST_MIPMAP_LINEAR:
+			texture_filter = Filter::NEAREST_MIPMAP_LINEAR;
+			break;
+
+		case GL_LINEAR_MIPMAP_LINEAR:
+			texture_filter = Filter::LINEAR_MIPMAP_LINEAR;
+			break;
+
+		default:
+			texture_filter = Filter::LINEAR; //valeur par défaut
+			logging::log("In get_filter_from_gltf(), the requested filter does not exist!", logging::Severity::WARNING);
+			break;
+	}
+	return texture_filter;
+}
+
+GLint get_gl_filter_from_gltf(Filter texture_filter)
 {
 	GLint gl_filter;
-	switch(filter)
+	switch(texture_filter)
 	{
 		case Filter::NEAREST:
 			gl_filter = GL_NEAREST;
@@ -269,20 +306,45 @@ std::string get_wrap_str(int32_t wrap)
 	return wrap_str;
 }
 
-GLint get_gl_wrap_from_gltf(WrappingMode wrap)
+WrapMode get_wrap_from_gltf(int32_t wrap)
 {
-	GLint gl_wrap;
+	WrapMode texture_wrap;
 	switch(wrap)
 	{
-		case WrappingMode::CLAMP_TO_EDGE:
+		case GL_CLAMP_TO_EDGE:
+			texture_wrap = WrapMode::CLAMP_TO_EDGE;
+			break;
+
+		case GL_MIRRORED_REPEAT:
+			texture_wrap = WrapMode::MIRRORED_REPEAT;
+			break;
+
+		case GL_REPEAT:
+			texture_wrap = WrapMode::REPEAT;
+			break;
+
+		default:
+			texture_wrap = WrapMode::REPEAT; //valeur par défaut
+			logging::log("In get_wrap_from_gltf(), the requested wrap does not exist!", logging::Severity::WARNING);
+			break;
+	}
+	return texture_wrap;
+}
+
+GLint get_gl_wrap_from_gltf(WrapMode texture_wrap)
+{
+	GLint gl_wrap;
+	switch(texture_wrap)
+	{
+		case WrapMode::CLAMP_TO_EDGE:
 			gl_wrap = GL_CLAMP_TO_EDGE;
 			break;
 
-		case WrappingMode::MIRRORED_REPEAT:
+		case WrapMode::MIRRORED_REPEAT:
 			gl_wrap = GL_MIRRORED_REPEAT;
 			break;
 
-		case WrappingMode::REPEAT:
+		case WrapMode::REPEAT:
 			gl_wrap = GL_REPEAT;
 			break;
 

@@ -37,5 +37,4 @@ class Text : public Renderable
 		std::size_t font_res_id_;
 		sdl::Surface surface_;
 		std::string text_;
-		std::size_t texture_res_id_; //TODO
 };

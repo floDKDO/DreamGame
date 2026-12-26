@@ -52,7 +52,6 @@ void Text::recreate_text()
 	GLTexture* gl_texture = resource::get_gl_texture(texture_res_id);
 	gl_texture->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
 
-	//resource::get_mesh(render_info_.mesh_res_id_)->edit_text_texture(int(transform_2d_.size_.x), int(transform_2d_.size_.y), surface_.get_pixels());
 	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 

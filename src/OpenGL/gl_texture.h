@@ -2,10 +2,11 @@
 
 #include "Common/texture.h"
 
+#include <GL/glew.h>
+
 class GLTexture
 {
 	public:
-		//explicit GLTexture(std::size_t texture_res_id);
 		explicit GLTexture(Texture&& texture);
 
 		void edit_text_texture(int new_width, int new_height, void* new_pixels);
@@ -14,6 +15,7 @@ class GLTexture
 		std::size_t get_texture_res_id() const;
 		GLuint get_gl_id() const;
 		GLuint get_texture_unit() const;
+		void destroy_image_texture();
 
 	private:
 		struct Info
@@ -26,13 +28,11 @@ class GLTexture
 		void init_texture();
 		void create_and_bind_texture();
 		void set_texture_storage(int width, int height) const;
-		void set_texture_parameters() const;
+		void set_texture_params() const;
 		void set_2d_texture_content(int width, int height, void* pixels) const;
 		void set_cubemap_content();
 		void create_texture();
 
-		std::size_t texture_res_id_; //TODO : n'a plus de sens car Texture ne sera plus une ressource 
-		//Texture* texture_;
 		Texture texture_;
-		Info texture_gl_info_; //TODO : renommer
+		Info info_;
 };

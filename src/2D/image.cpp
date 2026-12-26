@@ -2,8 +2,6 @@
 #include "Resource/resource_manager.h"
 #include "Common/utils.h"
 
-//#include <glm/gtc/type_ptr.hpp>
-
 Image::Image(std::string_view path)
 {
 	std::size_t mesh_res_id = resource::add_2d_image(path);

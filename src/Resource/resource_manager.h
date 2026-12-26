@@ -1,5 +1,8 @@
 #pragma once
 
+#include "OpenAL/source.h"
+#include "OpenAL/buffer.h"
+#include "OpenGL/gl_texture.h"
 #include "OpenGL/shader_program.h"
 #include "Render/model_instance.h"
 #include "Render/mesh.h"
@@ -7,9 +10,6 @@
 #include "Common/texture.h"
 #include "RAII_SDL3/font.h"
 #include "RAII_SDL3/surface.h"
-#include "OpenAL/source.h"
-#include "OpenAL/buffer.h"
-#include "OpenGL/gl_texture.h"
 #include "glTF/model.h"
 
 #include <string_view>
@@ -20,16 +20,9 @@ namespace resource
 
 void destroy_all_resources();
 
-//TODO : à supprimer à terme ?
-std::size_t add_texture(Texture&& texture);
-Texture* get_texture(std::size_t res_id); //ne retourne pas de const Texture* car la fonction glCreateTextures() modifie son troisième paramètre
-Texture* get_texture(std::string_view tid); //ne retourne pas de const Texture* car la fonction glCreateTextures() modifie son troisième paramètre
-std::size_t get_texture_res_id_from_tid(std::string_view tid);
-
-//TODO : renommer get_texture() à terme ?
 std::size_t add_gl_texture(Texture&& texture);
-GLTexture* get_gl_texture(std::size_t res_id); //TODO : retourner un const ?
-GLTexture* get_gl_texture(std::string_view tid); //TODO : retourner un const ?
+GLTexture* get_gl_texture(std::size_t res_id);
+GLTexture* get_gl_texture(std::string_view tid);
 std::size_t get_gl_texture_res_id_from_tid(std::string_view tid);
 
 std::size_t add_al_buffer(std::string_view path);
