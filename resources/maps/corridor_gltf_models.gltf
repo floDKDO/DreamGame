@@ -93,7 +93,9 @@
 				92,
 				93,
 				94,
-				95
+				95,
+				96,
+				97
 			]
 		}
 	],
@@ -1422,6 +1424,35 @@
 				11.602331161499023,
 				-1.534611701965332
 			]
+		},
+		{
+			"extras":{
+				"modelName":"light_source.gltf"
+			},
+			"mesh":95,
+			"name":"Light source.001",
+			"scale":[
+				0.5,
+				0.5,
+				0.5
+			],
+			"translation":[
+				-10.415285110473633,
+				-0.45358002185821533,
+				-8.045928001403809
+			]
+		},
+		{
+			"extras":{
+				"modelName":"transparent_cube.gltf"
+			},
+			"mesh":96,
+			"name":"Cube.004",
+			"translation":[
+				-1.7323652505874634,
+				0.40602269768714905,
+				-8.31997299194336
+			]
 		}
 	],
 	"materials":[
@@ -1520,9 +1551,21 @@
 			"doubleSided":true,
 			"name":"Wall",
 			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":1
-				},
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
+		},
+		{
+			"alphaMode":"BLEND",
+			"doubleSided":true,
+			"name":"Glass",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.8216153383255005,
+					0.8167235255241394,
+					1,
+					0.25
+				],
 				"metallicFactor":0,
 				"roughnessFactor":0.5
 			}
@@ -3201,28 +3244,46 @@
 					"material":11
 				}
 			]
+		},
+		{
+			"name":"Light source",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":632,
+						"NORMAL":633,
+						"TEXCOORD_0":634
+					},
+					"indices":619
+				}
+			]
+		},
+		{
+			"name":"Cube.004",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":635,
+						"NORMAL":636,
+						"TEXCOORD_0":637
+					},
+					"indices":579,
+					"material":12
+				}
+			]
 		}
 	],
 	"textures":[
 		{
 			"sampler":0,
 			"source":0
-		},
-		{
-			"sampler":0,
-			"source":1
 		}
 	],
 	"images":[
 		{
 			"mimeType":"image/png",
 			"name":"yuri_tea",
-			"uri":"../images/yuri_tea.png"
-		},
-		{
-			"mimeType":"image/jpeg",
-			"name":"wall",
-			"uri":"../images/wall.jpg"
+			"uri":"yuri_tea.png"
 		}
 	],
 	"accessors":[
@@ -8217,6 +8278,62 @@
 			"count":24,
 			"normalized":true,
 			"type":"VEC4"
+		},
+		{
+			"bufferView":632,
+			"componentType":5126,
+			"count":48,
+			"max":[
+				2,
+				5,
+				2
+			],
+			"min":[
+				-2,
+				-1,
+				-2
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":633,
+			"componentType":5126,
+			"count":48,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":634,
+			"componentType":5126,
+			"count":48,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":635,
+			"componentType":5126,
+			"count":24,
+			"max":[
+				1,
+				1,
+				1
+			],
+			"min":[
+				-1,
+				-1,
+				-1
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":636,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":637,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC2"
 		}
 	],
 	"bufferViews":[
@@ -12011,6 +12128,42 @@
 			"byteLength":192,
 			"byteOffset":148896,
 			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":576,
+			"byteOffset":149088,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":576,
+			"byteOffset":149664,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":384,
+			"byteOffset":150240,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":150624,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":150912,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":192,
+			"byteOffset":151200,
+			"target":34962
 		}
 	],
 	"samplers":[
@@ -12021,7 +12174,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":149088,
+			"byteLength":151392,
 			"uri":"corridor_gltf_models.bin"
 		}
 	]

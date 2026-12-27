@@ -146,6 +146,16 @@ std::size_t Mesh::get_texture_res_id() const
 	return texture_res_id;
 }
 
+bool Mesh::has_transparent_material() const
+{
+	Material* material = resource::get_material(mesh_info_.material_res_id_);
+	if(material == nullptr)
+	{
+		return false;
+	}
+	return material->alpha_mode_ == "BLEND";
+}
+
 void Mesh::render(GLenum mode) const
 {
 	glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, -1, "Entering binding VAO and drawing code.");

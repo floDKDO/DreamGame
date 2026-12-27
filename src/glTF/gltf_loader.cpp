@@ -223,7 +223,10 @@ void open(std::string_view path, tg3_model& model_tg3, tg3_error_stack& error_st
 		}
 	}
 
-	//print_info(path, model_tg3);
+	//if(path.find("light") != std::string::npos)
+	//{
+	//	print_info(path, model_tg3);
+	//}
 }
 
 void close(tg3_model& model_tg3, tg3_error_stack& error_stack_tg3)
@@ -570,7 +573,7 @@ std::size_t get_material(const tg3_model& model_tg3)
 	if(model_tg3.materials_count >= 1)
 	{
 		tg3_material material_tg3 = model_tg3.materials[0];
-		std::string material_name = material_tg3.name.len > 0 ? " (" + std::string(material_tg3.name.data) + ")" : "";
+		std::string material_name = material_tg3.name.len > 0 ? std::string(material_tg3.name.data) : "";
 		std::string alpha_mode = material_tg3.alpha_mode.len > 0 ? material_tg3.alpha_mode.data : "OPAQUE";
 		tg3_pbr_metallic_roughness pbr_metallic_roughness_tg3 = material_tg3.pbr_metallic_roughness;
 		double base_color_factor[4];

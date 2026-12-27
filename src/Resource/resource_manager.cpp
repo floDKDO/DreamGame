@@ -4,7 +4,6 @@
 #include "Logging/logging.h"
 #include "glTF/gltf_loader.h"
 
-#include <string>
 #include <iostream>
 
 namespace resource

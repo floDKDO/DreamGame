@@ -8,22 +8,25 @@
 		{
 			"name":"Scene",
 			"nodes":[
-				0
+				0,
+				1
 			]
 		}
 	],
 	"nodes":[
 		{
 			"extras":{
-				"modelName":"light_source.gltf"
+				"modelName":"transparent_cube.gltf"
 			},
 			"mesh":0,
-			"name":"Light source",
-			"scale":[
-				0.5,
-				0.5,
-				0.5
-			],
+			"name":"Cube.004"
+		},
+		{
+			"extras":{
+				"modelName":"light_source.gltf"
+			},
+			"mesh":1,
+			"name":"Light source.001",
 			"translation":[
 				0,
 				-1.5,
@@ -33,7 +36,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Light source",
+			"name":"Cube.004",
 			"primitives":[
 				{
 					"attributes":{
@@ -44,11 +47,59 @@
 					"indices":3
 				}
 			]
+		},
+		{
+			"name":"Light source.004",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6,
+						"COLOR_0":7
+					},
+					"indices":8
+				}
+			]
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
+			"componentType":5126,
+			"count":24,
+			"max":[
+				1,
+				1,
+				1
+			],
+			"min":[
+				-1,
+				-1,
+				-1
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":1,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":2,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":3,
+			"componentType":5123,
+			"count":36,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":4,
 			"componentType":5126,
 			"count":48,
 			"max":[
@@ -64,19 +115,26 @@
 			"type":"VEC3"
 		},
 		{
-			"bufferView":1,
+			"bufferView":5,
 			"componentType":5126,
 			"count":48,
 			"type":"VEC3"
 		},
 		{
-			"bufferView":2,
+			"bufferView":6,
 			"componentType":5126,
 			"count":48,
 			"type":"VEC2"
 		},
 		{
-			"bufferView":3,
+			"bufferView":7,
+			"componentType":5123,
+			"count":48,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"bufferView":8,
 			"componentType":5123,
 			"count":72,
 			"type":"SCALAR"
@@ -85,32 +143,62 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":576,
+			"byteLength":288,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":576,
+			"byteLength":288,
+			"byteOffset":288,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":192,
 			"byteOffset":576,
 			"target":34962
 		},
 		{
 			"buffer":0,
+			"byteLength":72,
+			"byteOffset":768,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":576,
+			"byteOffset":840,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":576,
+			"byteOffset":1416,
+			"target":34962
+		},
+		{
+			"buffer":0,
 			"byteLength":384,
-			"byteOffset":1152,
+			"byteOffset":1992,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":384,
+			"byteOffset":2376,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":144,
-			"byteOffset":1536,
+			"byteOffset":2760,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":1680,
+			"byteLength":2904,
 			"uri":"light_source.bin"
 		}
 	]

@@ -448,7 +448,7 @@ void print_opengl_stuff()
 	logging::log("OpenGL Shading Language Version: " + utils::get_string_from_unsigned_char_ptr(glGetString(GL_SHADING_LANGUAGE_VERSION)), logging::Severity::DEBUG);
 	std::cout << std::endl;
 
-	int max_combined_texture_units;
+	/*int max_combined_texture_units;
 	glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &max_combined_texture_units);
 
 	int max_vertex_texture_units;
@@ -476,5 +476,5 @@ void print_opengl_stuff()
 		 + "\n  - max geometry shader texture units: " + std::to_string(max_geometry_texture_units)
 		 + "\n  - max fragment shader texture units: " + std::to_string(max_fragment_texture_units)
 		 + "\n  - max compute shader texture units: " + std::to_string(max_compute_texture_units), logging::Severity::DEBUG);
-	std::cout << std::endl;
+	std::cout << std::endl;*/
 }

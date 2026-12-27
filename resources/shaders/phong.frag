@@ -64,5 +64,5 @@ void main()
 		result += point_light(light_positions_[i]);
 	}
 
-	out_color_ = result * base_color_factor_ * frag_in_.color_ * texture(texture_sampler0_, frag_in_.texcoord_);
+	out_color_ = /*result **/ base_color_factor_ * frag_in_.color_ * texture(texture_sampler0_, frag_in_.texcoord_);
 }
