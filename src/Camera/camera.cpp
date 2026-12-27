@@ -14,7 +14,7 @@ const float Camera::EulerAngles::max_pitch_ = 40.0f;
 
 Camera::Camera(const input::InputManager& input_manager, const glm::vec3& target_position)
 	: input_manager_(input_manager), 
-	target_position_(target_position), camera_y_offset_(0.0f, 2.5f, 0.0f), distance_camera_target_(10.0f), //TODO : hardcodés
+	target_position_(target_position), camera_y_offset_(0.0f, 2.5f, 0.0f), distance_camera_target_(7.0f), //TODO : hardcodés
 	camera_position_(glm::vec3(0.0f)), //la position de la caméra sera automatiquement modifiée dans la fonction update() donc on peut la mettre à 0 ici
 	view_matrix_(1.0f),
 	euler_angles_(), ubo_camera_(CAMERA_BINDING_INDEX_, sizeof(glm::mat4))

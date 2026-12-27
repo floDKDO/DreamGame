@@ -161,6 +161,8 @@ void Backend::init_openal()
 		logging::log("alcMakeContextCurrent() returned an error!", logging::Severity::CRITICAL);
 	}
 
+	logging::log("Init OpenAL", logging::Severity::DEBUG);
+
 	if(alIsExtensionPresent("AL_EXT_debug") == AL_TRUE)
 	{
 		logging::log("The OpenAL debug extension is available", logging::Severity::DEBUG);
@@ -189,6 +191,7 @@ void Backend::destroy_openal()
 	{
 		logging::log("alcCloseDevice() returned an error!", logging::Severity::CRITICAL);
 	}
+	logging::log("Quit OpenAL", logging::Severity::DEBUG);
 }
 
 void Backend::begin_frame() const
@@ -448,6 +451,7 @@ void print_opengl_stuff()
 	logging::log("OpenGL Shading Language Version: " + utils::get_string_from_unsigned_char_ptr(glGetString(GL_SHADING_LANGUAGE_VERSION)), logging::Severity::DEBUG);
 	std::cout << std::endl;
 
+	//TODO
 	/*int max_combined_texture_units;
 	glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &max_combined_texture_units);
 

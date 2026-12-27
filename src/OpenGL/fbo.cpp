@@ -8,8 +8,10 @@
 FBO::FBO(int width, int height)
 	: width_(width), height_(height)
 {
+	//TODO : mettre cette construction dans une méthode de resource_manager
 	texture_res_id_ = resource::add_gl_texture(Texture{TextureType::TEXTURE_2D, Info{width_, height_}, SamplingParams{}});
-	mesh_res_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(), texture_res_id_});
+	material_res_id_ = resource::add_material(Material{"FBO", "OPAQUE", glm::vec4(1.0f), texture_res_id_});
+	mesh_res_id_ = resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(), material_res_id_});
 
 	//std::cout << resource::get_mesh(mesh_res_id_)->vao_gl_id_ << ", " << resource::get_mesh(mesh_res_id_)->vbo_gl_id_ << ", " << resource::get_mesh(mesh_res_id_)->ebo_gl_id_ << std::endl;
 

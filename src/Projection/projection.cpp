@@ -9,7 +9,7 @@ namespace projection
 
 glm::mat4 get_perspective_matrix()
 {
-	return glm::perspectiveRH(glm::radians(45.0f), float(utils::get_viewport_width()) / float(utils::get_viewport_height()), 0.1f, 100.0f); //TODO : hardcodé
+	return glm::perspectiveRH(glm::radians(60.0f), float(utils::get_viewport_width()) / float(utils::get_viewport_height()), 0.1f, 100.0f); //TODO : hardcodé
 }
 
 glm::mat4 get_orthographic_matrix()

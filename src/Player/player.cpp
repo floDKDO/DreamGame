@@ -57,7 +57,7 @@ void Player::update(float delta_time, glm::vec3 camera_forward, glm::vec3 camera
 		model_instance_->add_translation((input_info.x_movement_intensity_ * sensitivity * delta_time) * camera_right);
 	}
 
-	//model_instance_->add_translation(glm::vec3(0.0f, -0.1f, 0.0f)); //gravité
+	model_instance_->add_translation(glm::vec3(0.0f, -0.1f, 0.0f)); //gravité
 	//model_instance_->rotate(glm::angleAxis(-glm::degrees(atan2((input_info.x_movement_intensity_ * sensitivity * delta_time)/* * camera_right.x*/, (input_info.y_movement_intensity_ * sensitivity * delta_time)/* * camera_forward.z*/)), glm::vec3(0.0f, 1.0f, 0.0f)));
 
 	handle_collisions();

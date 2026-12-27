@@ -26,7 +26,7 @@ class Camera
 			static const float max_pitch_;
 
 			//valeur des angles en degrés
-			float pitch_ = 0.0f;
+			float pitch_ = 30.0f;
 			float yaw_ = 0.0f;
 			float roll_ = 0.0f; //inutilisé pour l'instant
 		};

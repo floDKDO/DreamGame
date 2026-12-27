@@ -217,6 +217,7 @@ void Renderer::post_processing_pass()
 		const Mesh* fbo_mesh = resource::get_mesh(fbo_.get_mesh_res_id());
 		bind_texture_of_mesh(fbo_mesh, shader_program_ndc, "texture_sampler0_");
 		fbo_mesh->render();
+		backend_.depth_write(true);
 	}
 }
 
@@ -224,6 +225,7 @@ void Renderer::fade_pass()
 {
 	if(ShaderProgram* shader_program_color = resource::bind_shader("Color"); shader_program_color != nullptr)
 	{
+		shader_program_color->set_uniform_4f("base_color_factor_", glm::vec4(1.0f));
 		glDisable(GL_DEPTH_TEST);
 		glEnable(GL_BLEND);
 		glBlendEquation(GL_FUNC_ADD);
@@ -243,11 +245,11 @@ void Renderer::fade_pass()
 
 void Renderer::render()
 {
-	//fbo_.bind();
+	fbo_.bind();
 	skybox_pass();
 	phong_pass();
 	pass_2d();
-	//post_processing_pass();
+	post_processing_pass();
 	//fade_pass();
 }
 
