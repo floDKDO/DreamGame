@@ -24,7 +24,7 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"Wall.001",
+			"name":"Wall",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -43,9 +43,10 @@
 						"POSITION":0,
 						"NORMAL":1,
 						"TEXCOORD_0":2,
-						"COLOR_0":3
+						"COLOR_0":3,
+						"COLOR_1":4
 					},
-					"indices":4,
+					"indices":5,
 					"material":0
 				}
 			]
@@ -61,7 +62,7 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"wall",
-			"uri":"../images/wall.jpg"
+			"uri":"textures/wall.jpg"
 		}
 	],
 	"accessors":[
@@ -95,12 +96,20 @@
 		},
 		{
 			"bufferView":3,
-			"componentType":5126,
+			"componentType":5121,
 			"count":24,
-			"type":"VEC3"
+			"normalized":true,
+			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
+			"componentType":5123,
+			"count":24,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"bufferView":5,
 			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
@@ -127,8 +136,14 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":288,
+			"byteLength":96,
 			"byteOffset":768,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":192,
+			"byteOffset":864,
 			"target":34962
 		},
 		{

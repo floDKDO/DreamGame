@@ -43,7 +43,7 @@ unsigned char* checked_stbi_load(std::string_view path, int& width, int& height,
 	unsigned char* pixels;
 	if((pixels = stbi_load(path_str.c_str(), &width, &height, &channels, 0)) == nullptr)
 	{
-		logging::log("stbi_load() returned nullptr: " + std::string(stbi_failure_reason()), logging::Severity::CRITICAL);
+		logging::log("stbi_load() returned nullptr for path '" + std::string(path) + "': " + std::string(stbi_failure_reason()), logging::Severity::CRITICAL);
 		exit(EXIT_FAILURE);
 	}
 	return pixels;
@@ -57,7 +57,7 @@ unsigned char* checked_stbi_load(std::string_view path)
 	unsigned char* pixels;
 	if((pixels = stbi_load(path_str.c_str(), &width, &height, &channels, 0)) == nullptr)
 	{
-		logging::log("stbi_load() returned nullptr: " + std::string(stbi_failure_reason()), logging::Severity::CRITICAL);
+		logging::log("stbi_load() returned nullptr for path '" + std::string(path) + "': " + std::string(stbi_failure_reason()), logging::Severity::CRITICAL);
 		exit(EXIT_FAILURE);
 	}
 	return pixels;
