@@ -4,7 +4,6 @@
 #include "Common/transform.h"
 #include "Render/renderable.h"
 
-#include <string_view>
 #include <memory>
 #include <optional>
 
@@ -16,6 +15,7 @@ class Node : public Renderable
 	public:
 		struct Info
 		{
+			std::string name_;
 			Transform transform_;
 			glm::mat4 parent_matrix_;
 			std::size_t mesh_res_id_ = constants::undef_res_id_;
@@ -23,7 +23,7 @@ class Node : public Renderable
 			bool is_empty_node_ = false; //<=> empty node sur Blender (le noeud n'a pas de mesh ni d'AABB)
 		};
 
-		Node(std::string_view name, const Info& node_info);
+		explicit Node(const Info& node_info);
 
 		void add_child(std::unique_ptr<Node> child_node);
 		glm::mat4 get_parent_matrix() const;

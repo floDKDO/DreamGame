@@ -27,7 +27,8 @@ class Window
 		void set_opengl_attributes() const;
 		void set_hints() const;
 		void set_opengl_context();
-		void set_icon() const;
+		void set_swap_interval() const;
+		void set_icon();
 		void set_title(std::string_view title) const;
 		void destroy();
 

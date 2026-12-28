@@ -141,9 +141,9 @@ glm::vec3 get_camera_forward(glm::mat4 view_matrix)
 	return glm::vec3(-view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
 }
 
-glm::vec3 get_camera_left(glm::mat4 view_matrix) //TODO : je pourrais directement récupérer le vecteur "right"
+glm::vec3 get_camera_right(glm::mat4 view_matrix)
 {
-	return glm::vec3(-view_matrix[0][0], -view_matrix[1][0], -view_matrix[2][0]);
+	return glm::vec3(view_matrix[0][0], view_matrix[1][0], view_matrix[2][0]);
 }
 
 GLfloat ieee754_to_float(uint64_t ieee754_number)

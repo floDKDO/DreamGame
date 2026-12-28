@@ -167,6 +167,7 @@ void Renderer::phong_pass()
 				const Mesh* phong_mesh = resource::get_mesh(render_info.mesh_res_id_);
 				bind_texture_of_mesh(phong_mesh, shader_program_phong, "texture_sampler0_");
 				
+				//TODO : pas ouf
 				if(phong_mesh->has_transparent_material())
 				{
 					glDisable(GL_CULL_FACE);
@@ -256,4 +257,6 @@ void Renderer::render()
 void Renderer::update([[maybe_unused]] float delta_time)
 {
 	textbox_.update(delta_time);
+
+	//std::cout << glm::length(player_.get_model_instance()->get_position() - glm::vec3(4.0f, 0.0f, 3.0f)) << std::endl; //TODO : le joueur peut interagir avec des PNJs / objets (si la valeur retournée par glm::length() est en-dessous d'un certain seuil)
 }

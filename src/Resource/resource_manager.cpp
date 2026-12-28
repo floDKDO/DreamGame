@@ -30,7 +30,7 @@ void destroy_all_resources()
 {
 	for(auto& [name, texture] : gl_textures_.get_all_resources())
 	{
-		texture.destroy_image_texture();
+		texture.destroy_image_texture(); //appel à stbi_image_free()
 	}
 
 	al_sources_.clear();
@@ -173,6 +173,13 @@ std::size_t add_cubemap(std::string_view directory_path)
 	Texture texture{TextureType::TEXTURE_CUBE_MAP, Info{width, height, channels, true}, sampling_params, cubemap_texture};
 	std::size_t material_res_id = add_material(Material{"Material Cubemap " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
 	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), material_res_id, GL_TRIANGLES});
+}
+
+std::size_t add_fbo(int width, int height)
+{
+	Texture texture{TextureType::TEXTURE_2D, Info{width, height}, SamplingParams{}};
+	std::size_t material_res_id = add_material(Material{"Material FBO " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
+	return add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(), material_res_id});
 }
 
 Mesh* get_mesh(std::size_t res_id)

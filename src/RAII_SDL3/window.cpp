@@ -10,8 +10,6 @@ namespace sdl
 Window::Window() 
 	: window_icon_()
 {
-	window_icon_.load_png(constants::window_icon_path_);
-
 	set_opengl_attributes();
 
 	if((window_ = SDL_CreateWindow("DreamGame, FPS: ", constants::initial_window_width_, constants::initial_window_height_, SDL_WINDOW_RESIZABLE | /*SDL_WINDOW_MAXIMIZED |*/ SDL_WINDOW_OPENGL)) == nullptr)
@@ -21,6 +19,7 @@ Window::Window()
 
 	set_hints();
 	set_opengl_context();
+	set_swap_interval();
 	set_icon();
 }
 
@@ -115,14 +114,23 @@ void Window::set_opengl_context()
 		SDL_Log("(SDL_GL_CreateContext) %s\n", SDL_GetError());
 	}
 
-	if(!(SDL_GL_MakeCurrent(window_, context_)))
+	if(!SDL_GL_MakeCurrent(window_, context_))
 	{
 		SDL_Log("(SDL_GL_MakeCurrent) %s\n", SDL_GetError());
 	}
 }
 
-void Window::set_icon() const
+void Window::set_swap_interval() const
 {
+	if(!SDL_GL_SetSwapInterval(1)) //nombre de FPS ne dépasse pas le taux de rafraîchissement de l'écran
+	{
+		SDL_Log("(SDL_GL_SetSwapInterval) %s\n", SDL_GetError());
+	}
+}
+
+void Window::set_icon()
+{
+	window_icon_.load_png(constants::window_icon_path_);
 	if(!SDL_SetWindowIcon(window_, window_icon_.fetch()))
 	{
 		SDL_Log("(SDL_SetWindowIcon) %s\n", SDL_GetError());

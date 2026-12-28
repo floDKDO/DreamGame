@@ -1,15 +1,16 @@
 #include "node.h"
 #include "Common/utils.h"
+#include "Logging/logging.h"
 
 #include <iostream>
 
 namespace gltf
 {
 
-Node::Node(std::string_view name, const Info& node_info)
+Node::Node(const Info& node_info)
 	: node_info_(node_info)
 {
-	render_info_ = Renderable::RenderInfo{std::string(name), compute_model_matrix(), node_info_.mesh_res_id_, node_info_.aabb_info_.mesh_res_id_, true};
+	render_info_ = Renderable::RenderInfo{std::string(node_info_.name_), compute_model_matrix(), node_info_.mesh_res_id_, node_info_.aabb_info_.mesh_res_id_, true};
 }
 
 glm::mat4 Node::compute_model_matrix() const
@@ -22,9 +23,8 @@ glm::mat4 Node::compute_model_matrix() const
 	=> det(model_matrix) >= 0.0f -> CCW, det(model_matrix) < 0.0f -> CW */
 	if(glm::determinant(model_matrix) < 0.0f)
 	{
-		//TODO : winding order
+		logging::log("The winding order of the '" + node_info_.name_ + "' node is clockwise (the opposite of what it should be)", logging::Severity::NOTICE);
 	}
-
 	return model_matrix;
 }
 

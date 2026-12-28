@@ -342,7 +342,7 @@ std::unique_ptr<gltf::Node> get_node(std::string_view path, glm::mat4 parent_mat
 	}
 
 	bool is_empty_node = node_tg3.children_count >= 1U && node_tg3.mesh == -1;
-	std::unique_ptr<gltf::Node> node = std::make_unique<gltf::Node>(std::string_view(node_name), gltf::Node::Info{get_transform(node_tg3), parent_matrix,
+	std::unique_ptr<gltf::Node> node = std::make_unique<gltf::Node>(gltf::Node::Info{node_name, get_transform(node_tg3), parent_matrix,
 		is_empty_node ? constants::undef_res_id_ : get_mesh(path, model_tg3, node_tg3),
 		is_empty_node ? AABBInfo{constants::undef_res_id_, std::nullopt} : get_aabb(path, model_tg3, node_tg3)}
 	);
