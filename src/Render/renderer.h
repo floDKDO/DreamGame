@@ -7,6 +7,7 @@
 #include "Render/cubemap.h"
 #include "2D/textbox.h"
 #include "glTF/node.h"
+#include "Transition/pending_fades.h"
 #include "mesh.h"
 
 #include <map>
@@ -18,6 +19,8 @@ class Renderer
 
 		void render();
 		void update([[maybe_unused]] float delta_time); //TODO : pas ouf d'avoir une méthode update dans le Renderer
+		void add_fade(Fade::Info fade_info);
+		bool is_fading() const;
 
 	private:
 		struct RenderQueue
@@ -48,10 +51,10 @@ class Renderer
 		const Camera& camera_;
 
 		RenderQueue render_queue_;
+		PendingFades pending_fades_;
 		Cubemap skybox_;
 		Textbox textbox_;
 		Image test_image_;
 		Text test_text_;
 		FBO fbo_;
-		std::size_t fade_mesh_res_id_; //TODO à supprimer
 };

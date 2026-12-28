@@ -1,7 +1,6 @@
 #pragma once
 
-#include "Input/input_manager.h"
-#include "Backend/backend.h"
+#include "game.h"
 
 class State
 {
@@ -13,10 +12,9 @@ class State
 		virtual void update(float delta_time) = 0;
 	
 	protected:
-		State(const input::InputManager& input_manager, Backend& backend);
+		explicit State(Game& game);
 
-		const input::InputManager& input_manager_;
-		Backend& backend_;
+		Game& game_;
 
 	private:
 };

@@ -10,7 +10,7 @@
 Game::Game()
 	: backend_(), input_manager_(), camera_(input_manager_), renderer_(backend_, input_manager_, camera_), running_(true)
 {
-	create_all_states(input_manager_, backend_, camera_);
+	create_all_states(*this);
 }
 
 void Game::run()
@@ -75,6 +75,21 @@ void Game::handle_events()
 		//ImGui_ImplSDL3_ProcessEvent(&e); //TODO
 		////////////////////////////////////////////////////////////////////////////////////////
 	}
+}
+
+void Game::add_fade(Fade::Info fade_info)
+{
+	renderer_.add_fade(fade_info);
+}
+
+const input::InputManager& Game::get_input_manager() const
+{
+	return input_manager_;
+}
+
+Camera& Game::get_camera()
+{
+	return camera_;
 }
 
 void Game::render()

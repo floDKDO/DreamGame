@@ -1,13 +1,11 @@
 #pragma once
 
 #include "state.h"
-#include "Input/input_manager.h"
-#include "Backend/backend.h"
 
 class TitleScreenState : public State
 {
 	public:
-		TitleScreenState(const input::InputManager& input_manager, Backend& backend);
+		explicit TitleScreenState(Game& game);
 		void on_show() override;
 		void on_hide() override;
 		void display() override;

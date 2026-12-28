@@ -2,19 +2,19 @@
 
 #include <iostream>
 
-MainMenuState::MainMenuState(const input::InputManager& input_manager, Backend& backend)
-	: State(input_manager, backend)
+MainMenuState::MainMenuState(Game& game)
+	: State(game)
 {}
 
 void MainMenuState::on_show()
 {
-	//TODO : fondu
+	game_.add_fade(Fade::Info{});
 	std::cout << "ON SHOW! (main menu)\n";
 }
 
 void MainMenuState::on_hide()
 {
-	//TODO : fondu
+	game_.add_fade(Fade::Info{});
 	std::cout << "ON HIDE! (main menu)\n";
 }
 

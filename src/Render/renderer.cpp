@@ -1,15 +1,11 @@
 #include "Render/renderer.h"
 #include "Resource/resource_manager.h"
-#include "Common/utils.h"
 #include "Common/constants.h"
-
-#include <algorithm>
 
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
 	: backend_(backend), camera_(camera), textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/"),
 	test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !"),
-	fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
-	fade_mesh_res_id_(resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(1.0f, 0.0f, 0.0f, 0.0f)), constants::undef_res_id_})) //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de material
+	fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
 {
 	textbox_.set_dialogues({
 		{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, 
@@ -195,23 +191,38 @@ void Renderer::fade_pass()
 {
 	if(ShaderProgram* shader_program_color = resource::bind_shader("Color"); shader_program_color != nullptr)
 	{
-		shader_program_color->set_uniform_4f("base_color_factor_", glm::vec4(1.0f));
-		glDisable(GL_DEPTH_TEST);
-		glEnable(GL_BLEND);
-		glBlendEquation(GL_FUNC_ADD);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		//glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
-		static float alpha = 0.0f;
-		static Uint64 then = SDL_GetTicks() + 5000U;
-		float div = std::clamp(float(SDL_GetTicks()) / float(then), 0.0f, 1.0f);
-		shader_program_color->set_uniform_1f("alpha_", alpha);
-		resource::get_mesh(fade_mesh_res_id_)->render();
-		alpha = utils::lerp(0.0f, 1.0f, div);
-		//TODO : ajouter l'opération inverse (passer d'un écran opaque à un écran sans l'effet)
-		glDisable(GL_BLEND);
-		glEnable(GL_DEPTH_TEST);
-		backend_.depth_write(true);
+		if(pending_fades_.iteration_condition())
+		{
+			const Fade& fade = pending_fades_.get_current_fade();
+			shader_program_color->set_uniform_4f("base_color_factor_", glm::vec4(1.0f));
+			glDisable(GL_DEPTH_TEST);
+			glEnable(GL_BLEND);
+			glBlendEquation(GL_FUNC_ADD);
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			//glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
+			shader_program_color->set_uniform_1f("alpha_", fade.get_alpha());
+			resource::get_mesh(fade.get_mesh_res_id())->render();
+
+			glDisable(GL_BLEND);
+			glEnable(GL_DEPTH_TEST);
+			backend_.depth_write(true);
+
+			if(fade.is_finished())
+			{
+				pending_fades_.next_iteration();
+			}
+		}
 	}
+}
+
+void Renderer::add_fade(Fade::Info fade_info)
+{
+	pending_fades_.add_fade(fade_info);;
+}
+
+bool Renderer::is_fading() const
+{
+	return pending_fades_.is_fading();
 }
 
 void Renderer::render()
@@ -221,12 +232,17 @@ void Renderer::render()
 	phong_pass();
 	pass_2d();
 	post_processing_pass();
-	//fade_pass();
+	fade_pass();
 }
 
 void Renderer::update([[maybe_unused]] float delta_time)
 {
 	textbox_.update(delta_time);
+
+	if(pending_fades_.iteration_condition())
+	{
+		pending_fades_.get_current_fade().update(delta_time);
+	}
 
 	//std::cout << glm::length(player_.get_model_instance()->get_position() - glm::vec3(4.0f, 0.0f, 3.0f)) << std::endl; //TODO : le joueur peut interagir avec des PNJs / objets (si la valeur retournée par glm::length() est en-dessous d'un certain seuil)
 }

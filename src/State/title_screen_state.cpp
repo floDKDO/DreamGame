@@ -2,19 +2,19 @@
 
 #include <iostream>
 
-TitleScreenState::TitleScreenState(const input::InputManager& input_manager, Backend& backend)
-	: State(input_manager, backend)
+TitleScreenState::TitleScreenState(Game& game)
+	: State(game)
 {}
 
 void TitleScreenState::on_show()
 {
-	//TODO : fondu
+	game_.add_fade(Fade::Info{});
 	std::cout << "ON SHOW! (title screen)\n";
 }
 
 void TitleScreenState::on_hide()
 {
-	//TODO : fondu
+	game_.add_fade(Fade::Info{});
 	std::cout << "ON HIDE! (title screen)\n";
 }
 

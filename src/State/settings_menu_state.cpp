@@ -2,19 +2,19 @@
 
 #include <iostream>
 
-SettingsMenuState::SettingsMenuState(const input::InputManager& input_manager, Backend& backend)
-	: State(input_manager, backend)
+SettingsMenuState::SettingsMenuState(Game& game)
+	: State(game)
 {}
 
 void SettingsMenuState::on_show()
 {
-	//TODO : fondu
+	game_.add_fade(Fade::Info{});
 	std::cout << "ON SHOW! (settings menu)\n";
 }
 
 void SettingsMenuState::on_hide()
 {
-	//TODO : fondu
+	game_.add_fade(Fade::Info{});
 	std::cout << "ON HIDE! (settings menu)\n";
 }
 

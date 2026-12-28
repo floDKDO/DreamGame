@@ -10,6 +10,9 @@ class Game
 		Game();
 
 		void run();
+		void add_fade(Fade::Info fade_info);
+		const input::InputManager& get_input_manager() const;
+		Camera& get_camera(); //TODO : pas ouf que la méthode ne soit pas const
 
 	private:
 		void handle_events();
