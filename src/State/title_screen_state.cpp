@@ -20,7 +20,7 @@ void TitleScreenState::on_hide()
 
 void TitleScreenState::display()
 {
-
+	//TODO : quoi mettre ?
 }
 
 void TitleScreenState::update([[maybe_unused]] float delta_time)

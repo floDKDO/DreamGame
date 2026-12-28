@@ -8,9 +8,9 @@
 #include <iostream>
 
 Game::Game()
-	: backend_(), input_manager_(), running_(true)
+	: backend_(), input_manager_(), camera_(input_manager_), renderer_(backend_, input_manager_, camera_), running_(true)
 {
-	create_all_states(input_manager_, backend_);
+	create_all_states(input_manager_, backend_, camera_);
 }
 
 void Game::run()
@@ -79,7 +79,7 @@ void Game::handle_events()
 
 void Game::render()
 {
-	get_current_state()->display();
+	renderer_.render();
 
 	//TODO
 	////////////////////////////////////////////////////////////////////////////////////////
@@ -102,5 +102,7 @@ void Game::update_fps_count(Uint64& last_fps_refresh, unsigned int& frame_count_
 void Game::update(float delta_time)
 {
 	input_manager_.update(delta_time);
+	camera_.update(delta_time);
+	renderer_.update(delta_time);
 	get_current_state()->update(delta_time);
 }

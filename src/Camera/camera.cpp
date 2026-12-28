@@ -4,17 +4,14 @@
 #include <algorithm>
 #include <iostream>
 
-//#define GLM_ENABLE_EXPERIMENTAL
-//#include <glm/gtx/io.hpp>
-
 const float Camera::EulerAngles::min_pitch_ = -25.0f;
 const float Camera::EulerAngles::max_pitch_ = 40.0f;
 
 //glm::vec3 camera_front = glm::vec3(0.0f, 0.0f, -1.0f);
 
-Camera::Camera(const input::InputManager& input_manager, const glm::vec3& target_position)
+Camera::Camera(const input::InputManager& input_manager)
 	: input_manager_(input_manager), 
-	target_position_(target_position), camera_y_offset_(0.0f, 2.5f, 0.0f), distance_camera_target_(7.0f), //TODO : hardcodés
+	target_position_(glm::vec3(0.0f)), camera_y_offset_(0.0f, 2.5f, 0.0f), distance_camera_target_(7.0f), //TODO : hardcodés
 	camera_position_(glm::vec3(0.0f)), //la position de la caméra sera automatiquement modifiée dans la fonction update() donc on peut la mettre à 0 ici
 	view_matrix_(1.0f),
 	euler_angles_(), ubo_camera_(CAMERA_BINDING_INDEX_, sizeof(glm::mat4))
@@ -30,6 +27,13 @@ void Camera::update(float delta_time)
 	//camera_position_ = target_position_ + camera_y_offset_;
 	view_matrix_ = look_at(camera_position_, /*camera_position_ + camera_front*/ target_position_ + camera_y_offset_, get_camera_up());
 	ubo_camera_.set_uniform_variable(view_matrix_, 0);
+
+	//std::cout << target_position_ << std::endl;
+}
+
+void Camera::set_target_position(glm::vec3 target_position)
+{
+	target_position_ = target_position;
 }
 
 glm::vec3 Camera::get_camera_position() const

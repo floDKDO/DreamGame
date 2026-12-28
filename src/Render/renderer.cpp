@@ -9,7 +9,7 @@ Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, c
 	: backend_(backend), camera_(camera), textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/"),
 	test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !"),
 	fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
-	fade_mesh_res_id_(resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(0.0f)), constants::undef_res_id_})) //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de texture
+	fade_mesh_res_id_(resource::add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(glm::vec4(1.0f, 0.0f, 0.0f, 0.0f)), constants::undef_res_id_})) //TODO : pas ouf de définir nous-même constants::undef_res_id_ pour dire qu'il n'y a pas de material
 {
 	textbox_.set_dialogues({
 		{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, 
@@ -202,11 +202,12 @@ void Renderer::fade_pass()
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		//glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
 		static float alpha = 0.0f;
-		static Uint64 then = SDL_GetTicks() + 5000;
+		static Uint64 then = SDL_GetTicks() + 5000U;
 		float div = std::clamp(float(SDL_GetTicks()) / float(then), 0.0f, 1.0f);
 		shader_program_color->set_uniform_1f("alpha_", alpha);
 		resource::get_mesh(fade_mesh_res_id_)->render();
 		alpha = utils::lerp(0.0f, 1.0f, div);
+		//TODO : ajouter l'opération inverse (passer d'un écran opaque à un écran sans l'effet)
 		glDisable(GL_BLEND);
 		glEnable(GL_DEPTH_TEST);
 		backend_.depth_write(true);

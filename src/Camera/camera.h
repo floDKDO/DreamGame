@@ -9,10 +9,11 @@
 class Camera
 {
 	public:
-		Camera(const input::InputManager& input_manager, const glm::vec3& target_position);
+		explicit Camera(const input::InputManager& input_manager);
 
 		void update(float delta_time);
 
+		void set_target_position(glm::vec3 target_position);
 		glm::vec3 get_camera_position() const;
 		glm::vec3 get_camera_forward() const;
 		glm::vec3 get_camera_right() const;
@@ -35,7 +36,7 @@ class Camera
 		glm::vec3 compute_euler_angles(float delta_time);
 
 		const input::InputManager& input_manager_;
-		const glm::vec3& target_position_;
+		glm::vec3 target_position_;
 		glm::vec3 camera_y_offset_;
 		float distance_camera_target_;
 		glm::vec3 camera_position_;

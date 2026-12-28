@@ -26,36 +26,6 @@ std::string MapFile::get_map_music() const
 	return std::string(map_data_["mapMusic"]);
 }
 
-void MapFile::add_models() const
-{
-	for(const auto& model : map_data_["models"].items())
-	{
-		json model_value = model.value();
-
-		json translation = model_value["translation"];
-		glm::vec3 translation_vec(translation[0], translation[1], translation[2]);
-
-		json rotation = model_value["rotation"];
-		glm::quat rotation_quat(rotation[3], rotation[0], rotation[1], rotation[2]);
-
-		json scale = model_value["scale"];
-		glm::vec3 scale_vec(scale[0], scale[1], scale[2]);
-
-		Transform transform;
-		transform.position_ = translation_vec;
-		transform.rotation_ = rotation_quat;
-		transform.scale_ = scale_vec;
-
-		std::string model_filename = model_value["modelFilename"];
-		std::string model_ambient_sound = model_value["ambientSound"];
-		if(!model_ambient_sound.empty())
-		{
-			model_ambient_sound = std::string(constants::sounds_path_) + model_ambient_sound;
-		}
-		resource::add_model_instance(ModelInstance::Info{model_value["instanceName"], std::string(constants::models_path_) + model_filename, transform, model_ambient_sound});
-	}
-}
-
 void MapFile::open()
 {
 	std::filesystem::path path(map_file_path_);
@@ -90,7 +60,7 @@ void MapFile::gltf_to_map_format()
 	map_data_["models"] = {};
 	map_data_["mapName"] = scene["name"];
 	map_data_["mapMusic"] = "test.wav"; //TODO : hardcodé
-	
+
 	int j = 0;
 	json& models = map_data_["models"];
 	json& nodes = gltf_data_["nodes"];
@@ -153,4 +123,34 @@ void MapFile::gltf_to_map_format()
 		return;
 	}
 	output_file << output.dump(2);*/
+}
+
+void MapFile::add_models() const
+{
+	for(const auto& model : map_data_["models"].items())
+	{
+		json model_value = model.value();
+
+		json translation = model_value["translation"];
+		glm::vec3 translation_vec(translation[0], translation[1], translation[2]);
+
+		json rotation = model_value["rotation"];
+		glm::quat rotation_quat(rotation[3], rotation[0], rotation[1], rotation[2]);
+
+		json scale = model_value["scale"];
+		glm::vec3 scale_vec(scale[0], scale[1], scale[2]);
+
+		Transform transform;
+		transform.position_ = translation_vec;
+		transform.rotation_ = rotation_quat;
+		transform.scale_ = scale_vec;
+
+		std::string model_filename = model_value["modelFilename"];
+		std::string model_ambient_sound = model_value["ambientSound"];
+		if(!model_ambient_sound.empty())
+		{
+			model_ambient_sound = std::string(constants::sounds_path_) + model_ambient_sound;
+		}
+		resource::add_model_instance(ModelInstance::Info{model_value["instanceName"], std::string(constants::models_path_) + model_filename, transform, model_ambient_sound});
+	}
 }

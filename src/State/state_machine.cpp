@@ -9,10 +9,10 @@
 std::stack<std::pair<StateId, State*>> state_stack_;
 std::unordered_map<StateId, std::unique_ptr<State>> state_map_;
 
-void create_all_states(const input::InputManager& input_manager, Backend& backend)
+void create_all_states(const input::InputManager& input_manager, Backend& backend, Camera& camera)
 {
 	state_map_.insert({StateId::TITLE_SCREEN, std::make_unique<TitleScreenState>(input_manager, backend)});
-	state_map_.insert({StateId::IN_GAME , std::make_unique<InGameState>(input_manager, backend)});
+	state_map_.insert({StateId::IN_GAME , std::make_unique<InGameState>(input_manager, backend, camera)});
 	push_state(StateId::IN_GAME);
 }
 

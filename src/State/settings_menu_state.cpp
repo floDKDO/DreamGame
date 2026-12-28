@@ -20,7 +20,7 @@ void SettingsMenuState::on_hide()
 
 void SettingsMenuState::display()
 {
-
+	//TODO : quoi mettre ?
 }
 
 void SettingsMenuState::update([[maybe_unused]] float delta_time)
