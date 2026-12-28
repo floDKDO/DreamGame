@@ -3,8 +3,6 @@
 #include "Common/utils.h"
 #include "Common/constants.h"
 
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtx/io.hpp>
 #include <algorithm>
 
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
@@ -19,69 +17,24 @@ Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, c
 	});
 }
 
-void Renderer::build_phong_render_queue()
+void Renderer::build_phong_render_queues()
 {
-	//TODO : le code n'est pas du tout performant !
-
-	render_queue_.render_queue_phong_.clear();
+	render_queue_.render_queue_phong_opaque_.clear();
+	render_queue_.distances_from_camera_.clear();
+	render_queue_.render_queue_phong_transparent_.clear();
 	for(auto& [model_res_id, model_instance] : resource::get_all_model_instances())
 	{
 		const gltf::Model* model = resource::get_model(model_instance.get_model_res_id());
 		compute_node_render_info(model->get_root_node(), model_instance.get_model_matrix());
 	}
+	sort_transparent_renderables();
+}
 
-	std::vector<Renderable::RenderInfo> opaque_nodes;
-	for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_phong_)
+void Renderer::sort_transparent_renderables()
+{
+	for(const auto& [key, value] : render_queue_.distances_from_camera_)
 	{
-		if(Mesh* mesh = resource::get_mesh(render_info.mesh_res_id_); mesh != nullptr)
-		{
-			if(!mesh->has_transparent_material())
-			{
-				opaque_nodes.push_back(render_info);
-			}
-		}
-	}
-
-	std::vector<Renderable::RenderInfo> transparent_nodes;
-	for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_phong_)
-	{
-		if(Mesh* mesh = resource::get_mesh(render_info.mesh_res_id_); mesh != nullptr)
-		{
-			if(mesh->has_transparent_material())
-			{
-				transparent_nodes.push_back(render_info);
-			}
-		}
-	}
-	
-	//On cherche les plus grandes distances depuis la caméra
-	std::vector<Renderable::RenderInfo> sorted_transparent_nodes;
-	float length = 0.0f;
-	std::size_t index = -1;
-	for(std::size_t i = 0; i < transparent_nodes.size(); ++i)
-	{
-		for(std::size_t j = i; j < transparent_nodes.size(); ++j)
-		{
-			glm::vec3 node_position = glm::vec3(transparent_nodes[j].model_matrix_[3]);
-			if(float computed_length = glm::length(camera_.get_camera_position() - node_position); computed_length > length)
-			{
-				length = computed_length;
-				index = j;
-			}
-		}
-		if(index != -1)
-		{
-			sorted_transparent_nodes.push_back(transparent_nodes[index]);
-		}
-		length = 0.0f;
-		index = -1;
-	}
-
-	render_queue_.render_queue_phong_.clear();
-	render_queue_.render_queue_phong_ = opaque_nodes; 
-	for(const Renderable::RenderInfo& render_info : sorted_transparent_nodes)
-	{
-		render_queue_.render_queue_phong_.push_back(render_info);
+		render_queue_.render_queue_phong_transparent_.push_back(value);
 	}
 }
 
@@ -113,7 +66,20 @@ void Renderer::compute_node_render_info(const gltf::Node* node, glm::mat4 model_
 	{
 		Renderable::RenderInfo render_info = node->get_render_info();
 		render_info.model_matrix_ = model_matrix * render_info.model_matrix_;
-		render_queue_.render_queue_phong_.push_back(render_info);
+
+		if(Mesh* mesh = resource::get_mesh(render_info.mesh_res_id_); mesh != nullptr) //Forcément vrai pour un noeud qui n'est pas empty
+		{
+			if(mesh->has_transparent_material())
+			{
+				glm::vec3 node_position = glm::vec3(render_info.model_matrix_[3]); //récupérer la partie "translation" de la model matrix (= dernière colonne)
+				float computed_length = glm::length(camera_.get_camera_position() - node_position);
+				render_queue_.distances_from_camera_.insert({computed_length, render_info}); //on insert d'abord dans la map pour qu'elle contienne les RenderInfo triés selon leur distance à la caméra. Une fois remplie, la map est copiée dans render_queue_phong_transparent_
+			}
+			else
+			{
+				render_queue_.render_queue_phong_opaque_.push_back(render_info);
+			}
+		}
 	}
 	for(const std::unique_ptr<gltf::Node>& child_node : node->get_children_nodes())
 	{
@@ -132,25 +98,40 @@ void Renderer::compute_textbox_render_info(const Textbox& textbox)
 	render_queue_.render_queue_2d_.push_back(textbox_image.get_render_info());
 }
 
+void Renderer::render_mesh_with_texture(std::size_t mesh_res_id, ShaderProgram* shader_program, const std::string& sampler_uniform_name)
+{
+	const Mesh* mesh = resource::get_mesh(mesh_res_id);
+	bind_texture_of_mesh(mesh, shader_program, sampler_uniform_name);
+	mesh->render();
+}
+
 void Renderer::skybox_pass()
 {
 	if(ShaderProgram* shader_program_skybox = resource::bind_shader("Skybox"); shader_program_skybox != nullptr)
 	{
 		backend_.depth_write(false); //comme les depth values de la skybox sont sûrement plus petites que celles des modèles, on désactive l'écriture dans le depth buffer (il reste rempli de 1.0 donc les modèles pourront s'afficher)
-
-		//TODO : nom ?
-		Renderable::RenderInfo render_info_skybox{"Skybox", glm::mat4(1.0f), skybox_.get_mesh_res_id(), constants::undef_res_id_, true}; //TODO : pas de model matrix (matrice identité)
-
-		const Mesh* skybox_mesh = resource::get_mesh(render_info_skybox.mesh_res_id_);
-		bind_texture_of_mesh(skybox_mesh, shader_program_skybox, "cubemap_sampler0_");
-		skybox_mesh->render();
+		Renderable::RenderInfo render_info_skybox{"Cubemap " + skybox_.get_directory_path(), glm::mat4(1.0f), skybox_.get_mesh_res_id(), constants::undef_res_id_, true}; //TODO : pas de model matrix (matrice identité)
+		render_mesh_with_texture(render_info_skybox.mesh_res_id_, shader_program_skybox, "cubemap_sampler0_");
 		backend_.depth_write(true);
+	}
+}
+
+void Renderer::render_phong(const Renderable::RenderInfo& render_info, ShaderProgram* shader_program)
+{
+	if(render_info.draw_)
+	{
+		shader_program->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
+		render_mesh_with_texture(render_info.mesh_res_id_, shader_program, "texture_sampler0_");
+		if(const Mesh* aabb_mesh = resource::get_aabb_mesh(render_info.aabb_mesh_res_id_); aabb_mesh != nullptr)
+		{
+			aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
+		}
 	}
 }
 
 void Renderer::phong_pass()
 {
-	build_phong_render_queue();
+	build_phong_render_queues();
 
 	if(ShaderProgram* shader_program_phong = resource::bind_shader("Phong"); shader_program_phong != nullptr)
 	{
@@ -159,31 +140,23 @@ void Renderer::phong_pass()
 		glCullFace(GL_BACK);
 
 		shader_program_phong->set_uniform_3f("view_position_", camera_.get_camera_position());
-		for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_phong_)
+		for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_phong_opaque_)
 		{
-			if(render_info.draw_)
-			{
-				shader_program_phong->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-				const Mesh* phong_mesh = resource::get_mesh(render_info.mesh_res_id_);
-				bind_texture_of_mesh(phong_mesh, shader_program_phong, "texture_sampler0_");
-				
-				//TODO : pas ouf
-				if(phong_mesh->has_transparent_material())
-				{
-					glDisable(GL_CULL_FACE);
-					glEnable(GL_BLEND);
-					glBlendEquation(GL_FUNC_ADD);
-					glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-				}
-				phong_mesh->render();
-				if(const Mesh* aabb_mesh = resource::get_aabb_mesh(render_info.aabb_mesh_res_id_); aabb_mesh != nullptr)
-				{
-					aabb_mesh->render(GL_LINE); //affichage wireframe pour AABB
-				}
-			}
+			render_phong(render_info, shader_program_phong);
 		}
-		glDisable(GL_BLEND);
 		glDisable(GL_CULL_FACE);
+
+		if(render_queue_.render_queue_phong_transparent_.size() > 0)
+		{
+			glEnable(GL_BLEND);
+			glBlendEquation(GL_FUNC_ADD);
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			for(const Renderable::RenderInfo& render_info : render_queue_.render_queue_phong_transparent_)
+			{
+				render_phong(render_info, shader_program_phong);
+			}
+			glDisable(GL_BLEND);
+		}
 	}
 }
 
@@ -198,9 +171,7 @@ void Renderer::pass_2d()
 			if(render_info.draw_)
 			{
 				shader_program_2d->set_uniform_matrix_4fv("model_matrix_", glm::value_ptr(render_info.model_matrix_));
-				const Mesh* mesh_2d = resource::get_mesh(render_info.mesh_res_id_);
-				bind_texture_of_mesh(mesh_2d, shader_program_2d, "texture_sampler0_");
-				mesh_2d->render();
+				render_mesh_with_texture(render_info.mesh_res_id_, shader_program_2d, "texture_sampler0_");
 			}
 		}
 	}
@@ -215,9 +186,7 @@ void Renderer::post_processing_pass()
 		glClearColor(0.5f, 0.5f, 0.5f, 1.0f); //TODO : hardcodé
 		glClear(GL_COLOR_BUFFER_BIT);
 		backend_.depth_write(false);
-		const Mesh* fbo_mesh = resource::get_mesh(fbo_.get_mesh_res_id());
-		bind_texture_of_mesh(fbo_mesh, shader_program_ndc, "texture_sampler0_");
-		fbo_mesh->render();
+		render_mesh_with_texture(fbo_.get_mesh_res_id(), shader_program_ndc, "texture_sampler0_");
 		backend_.depth_write(true);
 	}
 }

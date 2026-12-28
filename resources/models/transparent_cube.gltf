@@ -18,7 +18,7 @@
 				"modelName":"transparent_cube.gltf"
 			},
 			"mesh":0,
-			"name":"Cube.004"
+			"name":"Transparent cube"
 		}
 	],
 	"materials":[
@@ -40,7 +40,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Cube.004",
+			"name":"Transparent cube",
 			"primitives":[
 				{
 					"attributes":{

@@ -18,7 +18,7 @@
 				"modelName":"plane.gltf"
 			},
 			"mesh":0,
-			"name":"Plane.002"
+			"name":"Plane"
 		}
 	],
 	"materials":[
@@ -36,7 +36,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Plane.007",
+			"name":"Plane",
 			"primitives":[
 				{
 					"attributes":{
@@ -96,10 +96,9 @@
 		},
 		{
 			"bufferView":3,
-			"componentType":5121,
+			"componentType":5126,
 			"count":24,
-			"normalized":true,
-			"type":"VEC4"
+			"type":"VEC3"
 		},
 		{
 			"bufferView":4,
@@ -136,20 +135,20 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":96,
+			"byteLength":288,
 			"byteOffset":768,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":192,
-			"byteOffset":864,
+			"byteOffset":1056,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":1056,
+			"byteOffset":1248,
 			"target":34963
 		}
 	],
@@ -161,7 +160,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1128,
+			"byteLength":1320,
 			"uri":"plane.bin"
 		}
 	]

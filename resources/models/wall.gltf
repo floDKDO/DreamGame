@@ -42,7 +42,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Wall.001",
+			"name":"Wall",
 			"primitives":[
 				{
 					"attributes":{
@@ -50,9 +50,10 @@
 						"NORMAL":1,
 						"TEXCOORD_0":2,
 						"COLOR_0":3,
-						"COLOR_1":4
+						"COLOR_1":4,
+						"COLOR_2":5
 					},
-					"indices":5,
+					"indices":6,
 					"material":0
 				}
 			]
@@ -117,6 +118,13 @@
 		{
 			"bufferView":5,
 			"componentType":5123,
+			"count":24,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"bufferView":6,
+			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
 		}
@@ -154,8 +162,14 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":72,
+			"byteLength":192,
 			"byteOffset":1056,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":72,
+			"byteOffset":1248,
 			"target":34963
 		}
 	],
@@ -167,7 +181,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1128,
+			"byteLength":1320,
 			"uri":"wall.bin"
 		}
 	]
