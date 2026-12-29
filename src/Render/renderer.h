@@ -34,7 +34,6 @@ class Renderer
 		};
 
 		void build_phong_render_queues();
-		void sort_transparent_renderables();
 		void build_2d_render_queue();
 		void bind_texture_of_mesh(const Mesh* mesh, ShaderProgram* shader_program, const std::string& uniform_variable); //utilisation de std::string car on veut s'assurer que la chaîne soit terminée par un '\0'
 		void compute_node_render_info(const gltf::Node* node, glm::mat4 model_matrix);

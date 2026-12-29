@@ -23,11 +23,6 @@ void Renderer::build_phong_render_queues()
 		const gltf::Model* model = resource::get_model(model_instance.get_model_res_id());
 		compute_node_render_info(model->get_root_node(), model_instance.get_model_matrix());
 	}
-	sort_transparent_renderables();
-}
-
-void Renderer::sort_transparent_renderables()
-{
 	for(const auto& [key, value] : render_queue_.distances_from_camera_)
 	{
 		render_queue_.render_queue_phong_transparent_.push_back(value);

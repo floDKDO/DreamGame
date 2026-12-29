@@ -1,0 +1,59 @@
+#Infos supplémentaires : 
+            
+# affiche le contenu du champ modelName (= custom properties) pour les noeuds qui possèdent ce champ
+'''
+for object in bpy.data.objects:
+    if "modelName" in object:
+        print(object.get("modelName"))
+    else:
+        print(object.get("name"))
+'''
+
+#bpy.context.collection.objects[0]["modelName"] = "wall.gltf" : modifier la valeur de la custom properties "modelName"
+#bpy.data.objects[1].data.name : accès au nom du mesh
+#bpy.context.collection.objects[0].data.name : accès au nom du mesh
+#bpy.context.collection.objects[3] : accès aux root nodes
+#bpy.context.collection.objects.get("Yup2Zup").children_recursive : accès à tous les enfants (récursivement) d'un noeud (retourne une liste)
+#bpy.context.collection.objects.get("Yup2Zup").type == "EMPTY" : vérifier qu'un noeud est un empty node
+#bpy.context.object : récupérer le noeud actuellement sélectionné
+#bpy.context.collection.objects[0].data == None : tester si un noeud possède un Mesh (retourne True si le noeud ne possède pas de mesh)
+
+# accès à tous les root nodes
+'''
+for object in bpy.context.collection.objects:
+    if object.parent is None:
+        print(object)
+'''
+
+
+#importer un modèle glTF avec bpy.ops.import_scene.gltf()
+# => tout laisser par défaut hors filepath
+
+
+'''
+Les paramètres que je dois modifier quand j'exporte un modèle glTF sont les suivants : 
+- Nom du fichier => filepath="modele.gltf"
+- +Y Up => export_yup=True
+- Custom Properties => export_extras=True
+- Format glTF => export_format="GLTF_SEPARATE"
+- Dossier Textures => export_texture_dir="textures/"
+- Eventuellement Materials No export => export_materials="NONE" ou export_materials="EXPORT"
+'''
+
+
+'''
+Pseudo-code pour ajouter la custom properties "modelName" à un modèle glTF : 
+- lancer le script à la main (on met nous-même le nom du fichier souhaité dans le script)
+- créer la custom properties modelName (vérifier qu'il ne la possède pas déjà)
+'''
+
+
+'''
+Pseudo-code pour renommer les noeuds/meshes : 
+- importer un fichier glTF (dossier models/) et supprimer tous les autres noeuds déjà présents avant l'importation
+- le modèle importé doit déjà disposer de la custom properties "modelName"
+- lancer le script qui doit : 
+    - regarder si le noeud est un empty node : 
+        - si oui : alors renommer le root node (nom = valeur de "modelName" en ajoutant une majuscule à la première lettre), tous ses enfants (même nom suffixé par un nombre partant de 0) et leur mesh (idem que son noeud)
+        - si non : alors renommer le noeud (nom = valeur de "modelName" en ajoutant une majuscule à la première lettre) et son mesh (même nom que le noeud)
+'''
