@@ -51,7 +51,6 @@ class Renderer
 
 		RenderQueue render_queue_;
 		PendingFades pending_fades_;
-		Cubemap skybox_;
 		Textbox textbox_;
 		Image test_image_;
 		Text test_text_;

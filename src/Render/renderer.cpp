@@ -3,9 +3,8 @@
 #include "Common/constants.h"
 
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
-	: backend_(backend), camera_(camera), textbox_(input_manager), skybox_(std::string(constants::cubemaps_path_) + "skybox/"),
-	test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !"),
-	fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
+	: backend_(backend), camera_(camera), textbox_(input_manager), test_image_(std::string(constants::images_path_) + "yuri_tea.png"), 
+	test_text_("Ceci est un texte de test !"), fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
 {
 	textbox_.set_dialogues({
 		{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, 
@@ -101,7 +100,7 @@ void Renderer::skybox_pass()
 	if(ShaderProgram* shader_program_skybox = resource::bind_shader("Skybox"); shader_program_skybox != nullptr)
 	{
 		backend_.depth_write(false); //comme les depth values de la skybox sont sûrement plus petites que celles des modèles, on désactive l'écriture dans le depth buffer (il reste rempli de 1.0 donc les modèles pourront s'afficher)
-		Renderable::RenderInfo render_info_skybox{"Cubemap " + skybox_.get_directory_path(), glm::mat4(1.0f), skybox_.get_mesh_res_id(), constants::undef_res_id_, true}; //TODO : pas de model matrix (matrice identité)
+		Renderable::RenderInfo render_info_skybox{"Cubemap skybox", glm::mat4(1.0f), resource::get_cubemap_mesh_res_id(), constants::undef_res_id_, true}; //TODO : pas de model matrix (matrice identité)
 		render_mesh_with_texture(render_info_skybox.mesh_res_id_, shader_program_skybox, "cubemap_sampler0_");
 		backend_.depth_write(true);
 	}

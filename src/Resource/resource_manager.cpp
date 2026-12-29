@@ -19,6 +19,7 @@ Resources<std::size_t, al::Source> al_sources_; //template specialization (voir 
 Resources<std::size_t, ModelInstance> model_instances_; //instances de modèles glTF, chacun avec sa propre transformation. Template specialization (voir "resources.h")
 Resources<std::string, gltf::Model> models_; //modèles glTF (rempli par la méthode load_gltf_file() de gltf_loader.cpp)
 Resources<std::string, Material> materials_;
+std::size_t cubemap_mesh_res_id_ = constants::undef_res_id_; //une seule cubemap (ici skybox) peut être active à la fois
 
 //Ces méthodes sont placées là (donc pas dans le header) car elles sont utilisées uniquement dans ce fichier .cpp
 ShaderProgram* get_shader(std::size_t res_id);
@@ -43,6 +44,11 @@ void destroy_all_resources()
 	aabb_meshes_.clear();
 	fonts_.clear();
 	gl_textures_.clear();
+}
+
+std::size_t get_cubemap_mesh_res_id()
+{
+	return cubemap_mesh_res_id_;
 }
 
 std::size_t add_gl_texture(Texture&& texture)
@@ -172,7 +178,9 @@ std::size_t add_cubemap(std::string_view directory_path)
 
 	Texture texture{TextureType::TEXTURE_CUBE_MAP, Info{width, height, channels, true}, sampling_params, cubemap_texture};
 	std::size_t material_res_id = add_material(Material{"Material Cubemap " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
-	return add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), material_res_id, GL_TRIANGLES});
+
+	cubemap_mesh_res_id_ = add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), material_res_id, GL_TRIANGLES});
+	return cubemap_mesh_res_id_;
 }
 
 std::size_t add_fbo(int width, int height)

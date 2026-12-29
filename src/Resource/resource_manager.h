@@ -20,6 +20,8 @@ namespace resource
 
 void destroy_all_resources();
 
+std::size_t get_cubemap_mesh_res_id();
+
 std::size_t add_gl_texture(Texture&& texture);
 GLTexture* get_gl_texture(std::size_t res_id);
 GLTexture* get_gl_texture(std::string_view tid);

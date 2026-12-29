@@ -14,6 +14,7 @@ MapFile::MapFile(std::string_view map_file_path)
 	open();
 	gltf_to_map_format();
 	add_models();
+	add_cubemap();
 }
 
 std::string MapFile::get_map_name() const
@@ -60,6 +61,7 @@ void MapFile::gltf_to_map_format()
 	map_data_["models"] = {};
 	map_data_["mapName"] = scene["name"];
 	map_data_["mapMusic"] = "test.wav"; //TODO : hardcodé
+	map_data_["mapSkybox"] = std::string(constants::cubemaps_path_) + "skybox/"; //TODO : hardcodé
 
 	int j = 0;
 	json& models = map_data_["models"];
@@ -153,4 +155,9 @@ void MapFile::add_models() const
 		}
 		resource::add_model_instance(ModelInstance::Info{model_value["instanceName"], std::string(constants::models_path_) + model_filename, transform, model_ambient_sound});
 	}
+}
+
+void MapFile::add_cubemap() const
+{
+	resource::add_cubemap(map_data_["mapSkybox"]);
 }
