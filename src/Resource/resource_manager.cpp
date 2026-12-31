@@ -130,17 +130,19 @@ std::size_t add_mesh_2d_text(std::string_view text, const sdl::Surface& surface,
 {
 	int width = text.empty() ? 0 : surface.get_width();
 	int height = text.empty() ? 0 : surface.get_height();
-	Texture texture{TextureType::TEXTURE_2D, TextureKind::COLOR, Info{width, height, 4, false}, SamplingParams{}, text.empty() ? TextTexture{} : TextTexture{surface.get_pixels()}};
+	Texture texture{TextureType::TEXTURE_2D, TextureKind::COLOR, TextureInfo{width, height, 4, false}, SamplingParams{}, text.empty() ? TextTexture{} : TextTexture{surface.get_pixels()}};
 	std::size_t material_res_id = add_material(Material{"Material Text " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
 	return add_mesh(text, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(color), material_res_id, GL_TRIANGLES});
 }
 
 std::size_t add_mesh_2d_image(std::string_view path)
 {
-	Texture texture;
 	ImageTexture image_texture{std::string(path)};
-	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, texture.info_.original_width_, texture.info_.original_height_, texture.info_.original_channels_);
+	TextureInfo texture_info;
+	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, texture_info.original_width_, texture_info.original_height_, texture_info.original_channels_);
+	Texture texture;
 	texture.specific_info_ = image_texture;
+	texture.info_ = texture_info;
 	std::size_t material_res_id = add_material(Material{"Material Image " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
 	return add_mesh(path, Mesh::Info{utils::get_2d_ebo_values(), utils::get_2d_vertices(), material_res_id, GL_TRIANGLES});
 }
@@ -184,7 +186,7 @@ std::size_t add_mesh_cubemap(std::string_view directory_path)
 	cubemap_texture.right_ = image_texture_right;
 	cubemap_texture.top_ = image_texture_top;
 
-	Texture texture{TextureType::TEXTURE_CUBE_MAP, TextureKind::COLOR, Info{width, height, channels, true}, sampling_params, cubemap_texture};
+	Texture texture{TextureType::TEXTURE_CUBE_MAP, TextureKind::COLOR, TextureInfo{width, height, channels, true}, sampling_params, cubemap_texture};
 	std::size_t material_res_id = add_material(Material{"Material Cubemap " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture))});
 
 	cubemap_mesh_res_id_ = add_mesh(directory_path, Mesh::Info{utils::get_3d_ebo_values(), utils::get_3d_vertices(), material_res_id, GL_TRIANGLES});
@@ -193,7 +195,7 @@ std::size_t add_mesh_cubemap(std::string_view directory_path)
 
 std::size_t add_mesh_color_buffer_fbo(int width, int height)
 {
-	Texture texture_color_buffer{TextureType::TEXTURE_2D, TextureKind::COLOR, Info{width, height}, SamplingParams{}};
+	Texture texture_color_buffer{TextureType::TEXTURE_2D, TextureKind::COLOR, TextureInfo{width, height}, SamplingParams{}};
 	std::size_t material_color_buffer_res_id = add_material(Material{"Material FBO " + std::to_string(GlobalResId::get()), "OPAQUE", glm::vec4(1.0f), add_gl_texture(std::move(texture_color_buffer))});
 	return add_mesh(Mesh::Info{utils::get_screen_ebo_values(), utils::get_screen_vertices(), material_color_buffer_res_id});
 }

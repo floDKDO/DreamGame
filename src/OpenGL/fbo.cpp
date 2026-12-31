@@ -6,7 +6,7 @@
 
 FBO::FBO(int width, int height)
 	: width_(width), height_(height), mesh_color_buffer_res_id_(resource::add_mesh_color_buffer_fbo(width, height)),
-	texture_depth_buffer_res_id_(resource::add_gl_texture(Texture{TextureType::TEXTURE_2D, TextureKind::DEPTH, Info{width, height}, SamplingParams{}}))
+	texture_depth_buffer_res_id_(resource::add_gl_texture(Texture{TextureType::TEXTURE_2D, TextureKind::DEPTH, TextureInfo{width, height}, SamplingParams{}}))
 {
 	GLTexture* gl_texture_color_buffer = resource::get_gl_texture(resource::get_mesh(mesh_color_buffer_res_id_)->get_texture_res_id());
 	GLTexture* gl_texture_depth_buffer = resource::get_gl_texture(texture_depth_buffer_res_id_);
@@ -21,9 +21,19 @@ FBO::FBO(int width, int height)
 	}
 }
 
-std::size_t FBO::get_mesh_res_id() const
+GLuint FBO::get_fbo_gl_id() const
+{
+	return fbo_gl_id_;
+}
+
+std::size_t FBO::get_mesh_color_buffer_res_id() const
 {
 	return mesh_color_buffer_res_id_;
+}
+
+std::size_t FBO::get_texture_depth_buffer_res_id() const
+{
+	return texture_depth_buffer_res_id_;
 }
 
 void FBO::bind() const

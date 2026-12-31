@@ -74,7 +74,7 @@ enum class TextureKind
 	DEPTH_STENCIL
 };
 
-struct Info
+struct TextureInfo
 {
 	int original_width_ = 0;
 	int original_height_ = 0;
@@ -86,7 +86,7 @@ struct Texture
 {
 	TextureType type_ = TextureType::TEXTURE_2D; //TODO : soit placer autre part, soit utiliser les designated initializers de C++20
 	TextureKind kind_ = TextureKind::COLOR;
-	Info info_;
+	TextureInfo info_;
 	SamplingParams sampling_params_;
 
 	std::variant<std::monostate, ImageTexture, CubemapTexture, TextTexture> specific_info_;

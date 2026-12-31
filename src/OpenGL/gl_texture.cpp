@@ -3,6 +3,7 @@
 #include "Logging/logging.h"
 
 #include <stb/stb_image.h>
+#include <iostream>
 
 namespace
 {
@@ -128,10 +129,6 @@ void GLTexture::create_texture()
 	{
 		ImageTexture& image_texture = std::get<ImageTexture>(texture_.specific_info_);
 		unsigned char* pixels = image_texture.pixels_;
-		if(pixels == nullptr) //TODO : cas qui arrive pour le FBO
-		{
-			
-		}
 		set_2d_texture_content(width, height, pixels);
 	}
 	else if(std::holds_alternative<TextTexture>(texture_.specific_info_))

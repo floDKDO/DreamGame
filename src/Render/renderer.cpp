@@ -167,16 +167,22 @@ void Renderer::pass_2d()
 	}
 }
 
-void Renderer::post_processing_pass()
+void Renderer::post_processing_fog_pass()
 {
-	if(ShaderProgram* shader_program_ndc = resource::bind_shader("NDC"); shader_program_ndc != nullptr)
+	if(ShaderProgram* shader_program_fog = resource::bind_shader("Fog"); shader_program_fog != nullptr)
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glViewport(0, 0, backend_.get_window_size().x, backend_.get_window_size().y);
 		glClearColor(0.5f, 0.5f, 0.5f, 1.0f); //TODO : hardcodé
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		backend_.depth_write(false);
-		render_mesh_with_texture(fbo_.get_mesh_res_id(), shader_program_ndc, "texture_sampler0_");
+		shader_program_fog->set_uniform_4f("fog_color_", glm::vec4(0.9f, 0.9f, 0.9f, 1.0f));
+		if(const GLTexture* gl_texture = resource::get_gl_texture(fbo_.get_texture_depth_buffer_res_id()); gl_texture != nullptr)
+		{
+			glBindTextureUnit(1, gl_texture->get_gl_id());
+			shader_program_fog->set_uniform_1i("texture_sampler1_", 1); //Info : j'ai hardcodé la texture unit (1 car 0 est utilisée par texture_sampler0_)
+		}
+		render_mesh_with_texture(fbo_.get_mesh_color_buffer_res_id(), shader_program_fog, "texture_sampler0_");
 		backend_.depth_write(true);
 	}
 }
@@ -224,8 +230,8 @@ void Renderer::render()
 	fbo_.bind();
 	skybox_pass();
 	phong_pass();
-	pass_2d();
-	post_processing_pass();
+	post_processing_fog_pass();
+	pass_2d(); //placée après post_processing_fog_pass() car les éléments 2D ne doivent pas être affectés par le post-processing
 	fade_pass();
 }
 

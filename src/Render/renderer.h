@@ -43,7 +43,7 @@ class Renderer
 		void render_phong(const Renderable::RenderInfo& render_info, ShaderProgram* shader_program);
 		void phong_pass();
 		void pass_2d();
-		void post_processing_pass();
+		void post_processing_fog_pass();
 		void fade_pass();
 
 		Backend& backend_;

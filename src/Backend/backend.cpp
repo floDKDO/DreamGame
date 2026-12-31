@@ -104,6 +104,7 @@ void Backend::init_shaders() const
 	resource::add_shader("NDC",    {"resources/shaders/ndc.vert",    "resources/shaders/texture.frag"});
 	resource::add_shader("Color",  {"resources/shaders/ndc.vert",    "resources/shaders/color.frag"});
 	resource::add_shader("Skybox", {"resources/shaders/skybox.vert", "resources/shaders/skybox.frag"});
+	resource::add_shader("Fog",    {"resources/shaders/ndc.vert",    "resources/shaders/fog.frag"});
 }
 
 void Backend::init_seamless()
@@ -116,10 +117,10 @@ void Backend::init_white_pixel_texture()
 {
 	//Empêcher la création du Material par défaut pour tous les modèles exportés sans Materiel ("Materials No export" dans Blender)
 	//=> tous les meshes qui n'ont pas de Material vont utiliser celui-ci par défaut
-	Texture white_pixel;
 	ImageTexture image_texture{std::string(constants::white_pixel_texture_path_)};
-	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, white_pixel.info_.original_width_, white_pixel.info_.original_height_, white_pixel.info_.original_channels_);
-	white_pixel.specific_info_ = image_texture;
+	TextureInfo texture_info;
+	image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, texture_info.original_width_, texture_info.original_height_, texture_info.original_channels_);
+	Texture white_pixel{TextureType::TEXTURE_2D, TextureKind::COLOR, texture_info, SamplingParams{}, image_texture};
 	resource::add_material(Material{std::string(constants::default_material_name_), "OPAQUE", glm::vec4(1.0f), resource::add_gl_texture(std::move(white_pixel))});
 }
 

@@ -695,10 +695,8 @@ std::size_t get_texture(const tg3_model& model_tg3, int32_t texture_index)
 	std::string uri = image_tg3.uri.len > 0 ? image_tg3.uri.data : "";
 	std::string name = image_tg3.name.len > 0 ? image_tg3.name.data : "";
 
-	Texture mesh_texture;
-	//mesh_texture.info_.texture_unit_ = 0; //TODO
-	mesh_texture.specific_info_ = ImageTexture{}; //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte" ou "cubemap"
-	ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_);
+	ImageTexture image_texture; //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte" ou "cubemap"
+	TextureInfo texture_info;
 	
 	if(image_tg3.buffer_view == -1)
 	{
@@ -719,12 +717,12 @@ std::size_t get_texture(const tg3_model& model_tg3, int32_t texture_index)
 			{
 				image_data.push_back(image_data_decoded[j]);
 			}
-			image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), mesh_texture.info_.original_width_, mesh_texture.info_.original_height_, mesh_texture.info_.original_channels_);
+			image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), texture_info.original_width_, texture_info.original_height_, texture_info.original_channels_);
 		}
 		else
 		{
 			image_texture.path_ = std::string(constants::models_path_) + image_str;
-			image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, mesh_texture.info_.original_width_, mesh_texture.info_.original_height_, mesh_texture.info_.original_channels_);
+			image_texture.pixels_ = utils::checked_stbi_load(image_texture.path_, texture_info.original_width_, texture_info.original_height_, texture_info.original_channels_);
 		}
 	}
 	else
@@ -739,8 +737,13 @@ std::size_t get_texture(const tg3_model& model_tg3, int32_t texture_index)
 		{
 			image_data.push_back(buffer_tg3.data.data[buffer_view_tg3.byte_offset + j]);
 		}
-		image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), mesh_texture.info_.original_width_, mesh_texture.info_.original_height_, mesh_texture.info_.original_channels_);
+		image_texture.pixels_ = utils::checked_stbi_load_from_memory(image_data.data(), image_data.size(), texture_info.original_width_, texture_info.original_height_, texture_info.original_channels_);
 	}
+
+	Texture mesh_texture;
+	//mesh_texture.info_.texture_unit_ = 0; //TODO
+	mesh_texture.specific_info_ = image_texture;
+	mesh_texture.info_ = texture_info;
 
 	tg3_sampler sampler_tg3 = model_tg3.samplers[texture_tg3.sampler];
 	mesh_texture.sampling_params_.min_filter_ = gltf::get_filter_from_gltf(sampler_tg3.min_filter);
