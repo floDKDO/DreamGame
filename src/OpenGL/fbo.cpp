@@ -5,16 +5,15 @@
 //TODO : manque un appel à glDeleteRenderbuffers()
 
 FBO::FBO(int width, int height)
-	: width_(width), height_(height), mesh_res_id_(resource::add_fbo(width, height))
+	: width_(width), height_(height), mesh_color_buffer_res_id_(resource::add_mesh_color_buffer_fbo(width, height)),
+	texture_depth_buffer_res_id_(resource::add_gl_texture(Texture{TextureType::TEXTURE_2D, TextureKind::DEPTH, Info{width, height}, SamplingParams{}}))
 {
-	GLTexture* gl_texture = resource::get_gl_texture(resource::get_mesh(mesh_res_id_)->get_texture_res_id());
-
-	glCreateRenderbuffers(1, &rbo_gl_id_);
-	glNamedRenderbufferStorage(rbo_gl_id_, GL_DEPTH24_STENCIL8, width_, height_);
+	GLTexture* gl_texture_color_buffer = resource::get_gl_texture(resource::get_mesh(mesh_color_buffer_res_id_)->get_texture_res_id());
+	GLTexture* gl_texture_depth_buffer = resource::get_gl_texture(texture_depth_buffer_res_id_);
 	
 	glCreateFramebuffers(1, &fbo_gl_id_);
-	glNamedFramebufferTexture(fbo_gl_id_, GL_COLOR_ATTACHMENT0, gl_texture->get_gl_id(), 0);
-	glNamedFramebufferRenderbuffer(fbo_gl_id_, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo_gl_id_);
+	glNamedFramebufferTexture(fbo_gl_id_, GL_COLOR_ATTACHMENT0, gl_texture_color_buffer->get_gl_id(), 0);
+	glNamedFramebufferTexture(fbo_gl_id_, GL_DEPTH_ATTACHMENT, gl_texture_depth_buffer->get_gl_id(), 0); //TODO : hardcodé le fait qu'on utilise une texture pour le depth buffer (seul, pas de stencil buffer)
 	
 	if(glCheckNamedFramebufferStatus(fbo_gl_id_, GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 	{
@@ -24,7 +23,7 @@ FBO::FBO(int width, int height)
 
 std::size_t FBO::get_mesh_res_id() const
 {
-	return mesh_res_id_;
+	return mesh_color_buffer_res_id_;
 }
 
 void FBO::bind() const
@@ -32,4 +31,10 @@ void FBO::bind() const
 	glBindFramebuffer(GL_FRAMEBUFFER, fbo_gl_id_);
 	glViewport(0, 0, width_, height_);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+}
+
+void FBO::blit(GLuint dest_framebuffer_gl_id, GLbitfield mask, GLenum filter) const
+{
+	//TODO : obligatoire d'utiliser GL_NEAREST si mask vaut GL_DEPTH_BUFFER_BIT ou GL_STENCIL_BUFFER_BIT donc le paramètre filter est utile uniquement si mask vaut GL_COLOR_BUFFER_BIT
+	glBlitNamedFramebuffer(fbo_gl_id_, dest_framebuffer_gl_id, 0, 0, width_, height_, 0, 0, width_, height_, mask, filter);
 }

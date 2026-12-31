@@ -4,7 +4,7 @@
 
 Image::Image(std::string_view path)
 {
-	std::size_t mesh_res_id = resource::add_2d_image(path);
+	std::size_t mesh_res_id = resource::add_mesh_2d_image(path);
 	const Mesh* mesh = resource::get_mesh(mesh_res_id);
 	GLTexture* gl_texture = resource::get_gl_texture(mesh->get_texture_res_id());
 	original_texture_width_ = gl_texture->get_original_texture_width();

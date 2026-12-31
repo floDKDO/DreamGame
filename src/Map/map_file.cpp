@@ -159,5 +159,5 @@ void MapFile::add_models() const
 
 void MapFile::add_cubemap() const
 {
-	resource::add_cubemap(map_data_["mapSkybox"]);
+	resource::add_mesh_cubemap(map_data_["mapSkybox"]);
 }

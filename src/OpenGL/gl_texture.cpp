@@ -42,7 +42,16 @@ void GLTexture::create_and_bind_texture()
 
 void GLTexture::set_texture_storage(int width, int height) const
 {
-	GLenum internal_format = gltf::get_sized_enum_from_channels(texture_.info_.original_channels_);
+	GLenum internal_format = gltf::get_sized_enum_from_channels(texture_.info_.original_channels_); //cas par défaut (COLOR)
+	if(texture_.kind_ == TextureKind::DEPTH)
+	{
+		internal_format = GL_DEPTH_COMPONENT24;
+	}
+	else if(texture_.kind_ == TextureKind::DEPTH_STENCIL)
+	{
+		internal_format = GL_DEPTH24_STENCIL8;
+	}
+
 	GLsizei number_of_texture_levels = texture_.info_.should_have_mipmaps_ ? 1 + int(std::floor(std::log2(std::max(width, height)))) : 1;
 	glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, -1, "Entering texture storage code.");
 	glTextureStorage2D(info_.gl_id_, number_of_texture_levels, internal_format, width, height); //ici (cas .png), il faut mettre GL_RGBA8 et non GL_RGBA car il faut mettre un "Sized Internal Format" (voir https://registry.khronos.org/OpenGL-Refpages/gl4/html/glTexStorage2D.xhtml)

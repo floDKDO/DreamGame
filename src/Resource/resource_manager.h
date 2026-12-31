@@ -36,10 +36,10 @@ al::Source* get_al_source(std::size_t res_id);
 
 std::size_t add_mesh(std::string_view file_name, Mesh::Info mesh_info, int32_t mesh_index = Mesh::absent_mesh_file_index);
 std::size_t add_mesh(Mesh::Info mesh_info, int32_t mesh_index = Mesh::absent_mesh_file_index);
-std::size_t add_2d_text(std::string_view text, const sdl::Surface& surface, glm::vec4 color = glm::vec4(1.0f));
-std::size_t add_2d_image(std::string_view path);
-std::size_t add_cubemap(std::string_view directory_path);
-std::size_t add_fbo(int width, int height);
+std::size_t add_mesh_2d_text(std::string_view text, const sdl::Surface& surface, glm::vec4 color = glm::vec4(1.0f));
+std::size_t add_mesh_2d_image(std::string_view path);
+std::size_t add_mesh_cubemap(std::string_view directory_path);
+std::size_t add_mesh_color_buffer_fbo(int width, int height);
 Mesh* get_mesh(std::size_t res_id);
 
 std::size_t add_aabb_mesh(std::string_view file_name, Mesh::Info aabb_mesh_info, int32_t mesh_index);

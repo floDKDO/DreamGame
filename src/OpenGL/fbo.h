@@ -9,10 +9,12 @@ class FBO
 		FBO(int width, int height);
 
 		void bind() const;
+		void blit(GLuint dest_framebuffer_gl_id, GLbitfield mask, GLenum filter) const;
 		std::size_t get_mesh_res_id() const;
 
 	private:
 		int width_, height_;
-		std::size_t mesh_res_id_;
-		GLuint rbo_gl_id_, fbo_gl_id_;
+		std::size_t mesh_color_buffer_res_id_;
+		std::size_t texture_depth_buffer_res_id_;
+		GLuint fbo_gl_id_;
 };

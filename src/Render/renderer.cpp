@@ -3,8 +3,8 @@
 #include "Common/constants.h"
 
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
-	: backend_(backend), camera_(camera), textbox_(input_manager), test_image_(std::string(constants::images_path_) + "yuri_tea.png"), 
-	test_text_("Ceci est un texte de test !"), fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2)
+	: backend_(backend), camera_(camera), fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
+	textbox_(input_manager), test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !")
 {
 	textbox_.set_dialogues({
 		{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, 
@@ -211,7 +211,7 @@ void Renderer::fade_pass()
 
 void Renderer::add_fade(Fade::Info fade_info)
 {
-	pending_fades_.add_fade(fade_info);;
+	pending_fades_.add_fade(fade_info);
 }
 
 bool Renderer::is_fading() const

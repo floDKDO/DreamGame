@@ -51,8 +51,10 @@ class Renderer
 
 		RenderQueue render_queue_;
 		PendingFades pending_fades_;
+
+		FBO fbo_;
+
 		Textbox textbox_;
 		Image test_image_;
 		Text test_text_;
-		FBO fbo_;
 };

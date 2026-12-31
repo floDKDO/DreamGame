@@ -2,7 +2,7 @@
 #include "Resource/resource_manager.h"
 
 Cubemap::Cubemap(std::string_view directory_path)
-	: directory_path_(directory_path), mesh_res_id_(resource::add_cubemap(directory_path))
+	: directory_path_(directory_path), mesh_res_id_(resource::add_mesh_cubemap(directory_path))
 {}
 
 std::string Cubemap::get_directory_path() const

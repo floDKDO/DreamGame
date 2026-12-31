@@ -697,7 +697,9 @@ std::size_t get_texture(const tg3_model& model_tg3, int32_t texture_index)
 
 	Texture mesh_texture;
 	//mesh_texture.info_.texture_unit_ = 0; //TODO
-	ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_); //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte"
+	mesh_texture.specific_info_ = ImageTexture{}; //un fichier glTF ne peut contenir que des textures "image" et non des textures "texte" ou "cubemap"
+	ImageTexture& image_texture = std::get<ImageTexture>(mesh_texture.specific_info_);
+	
 	if(image_tg3.buffer_view == -1)
 	{
 		std::string image_str;

@@ -9,7 +9,7 @@ Text::Text(std::string_view text, glm::vec4 color, int wrap_length)
 {
 	init_surface_from_text();
 	transform_2d_.size_ = glm::vec2(surface_.get_width(), surface_.get_height());
-	render_info_ = Renderable::RenderInfo{"Text: " + std::string(text), utils::get_2d_model_matrix(transform_2d_), resource::add_2d_text(text, surface_, color), constants::undef_res_id_, true};
+	render_info_ = Renderable::RenderInfo{"Text: " + std::string(text), utils::get_2d_model_matrix(transform_2d_), resource::add_mesh_2d_text(text, surface_, color), constants::undef_res_id_, true};
 }
 
 void Text::init_surface_from_text()

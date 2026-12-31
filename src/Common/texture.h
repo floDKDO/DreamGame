@@ -65,6 +65,15 @@ enum class TextureType
 	TEXTURE_CUBE_MAP
 };
 
+//Ne vient pas de glTF
+enum class TextureKind
+{
+	COLOR, //valeur par défaut
+	DEPTH,
+	//STENCIL, //on ne peut pas attacher un stencil buffer seul à un framebuffer
+	DEPTH_STENCIL
+};
+
 struct Info
 {
 	int original_width_ = 0;
@@ -76,7 +85,11 @@ struct Info
 struct Texture
 {
 	TextureType type_ = TextureType::TEXTURE_2D; //TODO : soit placer autre part, soit utiliser les designated initializers de C++20
+	TextureKind kind_ = TextureKind::COLOR;
 	Info info_;
 	SamplingParams sampling_params_;
-	std::variant<ImageTexture, CubemapTexture, TextTexture> specific_info_;
+
+	std::variant<std::monostate, ImageTexture, CubemapTexture, TextTexture> specific_info_;
+	//attention, si on ne donne aucun type explicite à specific_info_, c'est le premier type qui est choisi ! D'où l'ajout de std::monostate pour ne pas prendre ImageTexture par défaut
+	//les textures d'un FBO utilisent le type std::monostate
 };

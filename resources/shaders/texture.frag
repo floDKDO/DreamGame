@@ -20,5 +20,6 @@ void main()
 	{
 		discard;
 	}
+
 	out_color_ = base_color_factor_ * frag_in_.color_ * texture_color;
 }
