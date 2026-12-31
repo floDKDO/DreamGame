@@ -49,7 +49,6 @@ class Backend
 			GLclampd depth_clear_value_ = 1.0;
 		};
 
-		void init_glew() const;
 		void init_pixel_processing_state() const;
 		void init_viewport() const;
 		void init_debug() const;
@@ -69,7 +68,7 @@ class Backend
 		ALCcontext* context_;
 		PixelProcessingState pixel_processing_state_;
 		bool texture_cubemap_seamless_;
-		UBO ubo_projection_matrix_; //TODO : à placer autre part
+		UBO ubo_projection_matrix_;
 };
 
 void AL_APIENTRY openal_message_callback(ALenum source, ALenum type, ALuint id, ALenum severity, ALsizei length, const ALchar* message, [[maybe_unused]] void* user_param) noexcept; //doit être noexcept sinon la fonction ne sera pas acceptée par alDebugMessageCallbackEXT()

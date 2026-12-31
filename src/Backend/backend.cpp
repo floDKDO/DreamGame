@@ -13,9 +13,8 @@
 #include <iostream>
 
 Backend::Backend()
-	: sdl_(), sdl_ttf_(), window_(), pixel_processing_state_()
+	: sdl_(), sdl_ttf_(), window_(), pixel_processing_state_(), ubo_projection_matrix_(PROJECTION_BINDING_INDEX_, 2 * sizeof(glm::mat4))
 {
-	init_glew();
 	init_shaders();
 	init_viewport();
 	init_ubos();
@@ -46,17 +45,6 @@ void Backend::handle_events(const SDL_Event& e)
 	}
 }
 
-void Backend::init_glew() const
-{
-	glewExperimental = GL_TRUE;
-	if(GLenum error = glewInit(); error != GLEW_OK)
-	{
-		logging::log("glewInit() returned the error '" + utils::get_string_from_unsigned_char_ptr(glewGetErrorString(error)) + "'!", logging::Severity::CRITICAL);
-		exit(EXIT_FAILURE);
-	}
-	logging::log("Using the version '" + utils::get_string_from_unsigned_char_ptr(glewGetString(GLEW_VERSION)) + "' of GLEW", logging::Severity::DEBUG);
-}
-
 void Backend::init_pixel_processing_state() const
 {
 	if(pixel_processing_state_.stencil_test_)
@@ -82,7 +70,6 @@ void Backend::init_viewport() const
 
 void Backend::init_ubos()
 {
-	ubo_projection_matrix_.init(PROJECTION_BINDING_INDEX_, 2 * sizeof(glm::mat4)); //TODO : construction ici et non dans la member initializer list car à ce moment là, GLEW n'est pas encore initialisé
 	ubo_projection_matrix_.set_uniform_variable(projection::get_perspective_matrix(), 0);
 	ubo_projection_matrix_.set_uniform_variable(projection::get_orthographic_matrix(), sizeof(glm::mat4));
 }

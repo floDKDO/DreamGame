@@ -1,6 +1,9 @@
 #include "window.h"
 #include "Common/constants.h"
+#include "Logging/logging.h"
+#include "Common/utils.h"
 
+#include <GL/glew.h>
 #include <string>
 #include <iostream>
 
@@ -118,6 +121,15 @@ void Window::set_opengl_context()
 	{
 		SDL_Log("(SDL_GL_MakeCurrent) %s\n", SDL_GetError());
 	}
+
+	//Initialisation de GLEW directement après que le contexte d'OpenGL ait été créé
+	glewExperimental = GL_TRUE;
+	if(GLenum error = glewInit(); error != GLEW_OK)
+	{
+		logging::log("glewInit() returned the error '" + utils::get_string_from_unsigned_char_ptr(glewGetErrorString(error)) + "'!", logging::Severity::CRITICAL);
+		exit(EXIT_FAILURE);
+	}
+	logging::log("Using the version '" + utils::get_string_from_unsigned_char_ptr(glewGetString(GLEW_VERSION)) + "' of GLEW", logging::Severity::DEBUG);
 }
 
 void Window::set_swap_interval() const
