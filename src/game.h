@@ -25,6 +25,6 @@ class Game
 		input::InputManager input_manager_;
 		Camera camera_;
 		Renderer renderer_;
-		UIManager ui_manager_;
+		//UIManager ui_manager_;
 		bool running_;
 };

@@ -80,6 +80,10 @@ class UIWidget
 		Transform2D get_transform() const;
 		void set_neighboring_widgets(NeighboringWidgets neighboring_widgets);
 		void set_selection_state(SelectionState selection_state);
+		void set_was_mouse_on_ui_before_drag_(bool value);
+		void set_has_mouse_entered(bool value);
+		State get_state() const;
+		NeighboringWidgets get_neighboring_widgets() const;
 
 	protected:
 		UIWidget(Transform2D transform, std::function<void([[maybe_unused]] UIWidget* widget)> callback_function);

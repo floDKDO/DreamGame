@@ -57,7 +57,7 @@ Info InputManager::get_input_info() const
 
 bool InputManager::is_interacting() const
 {
-	if(gamepad_input_.cross_pressed_ || (mouse_keyboard_input_.space_pressed_ || mouse_keyboard_input_.left_click_pressed_))
+	if(gamepad_input_.cross_pressed_ || (mouse_keyboard_input_.space_pressed_ || mouse_keyboard_input_.left_click_pressed_)) //TODO : mettre la touche Entrée aussi ?
 	{
 		return true;
 	}
@@ -65,6 +65,11 @@ bool InputManager::is_interacting() const
 	{
 		return false;
 	}
+}
+
+glm::ivec2 InputManager::get_mouse_pointer_position() const
+{
+	return mouse_keyboard_input_.mouse_pointer_position_; //TODO : pas ouf (mieux encapsuler)
 }
 
 }

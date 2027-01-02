@@ -9,6 +9,7 @@
 #include "Transition/pending_fades.h"
 #include "mesh.h"
 #include "2D/UI/button.h"
+#include "2D/UI/ui_manager.h"
 
 #include <map>
 
@@ -19,6 +20,7 @@ class Renderer
 
 		void render();
 		void update([[maybe_unused]] float delta_time); //TODO : pas ouf d'avoir une méthode update dans le Renderer
+		void handle_events(const SDL_Event& e); //TODO : à supprimer
 		void add_fade(Fade::Info fade_info);
 		bool is_fading() const;
 
@@ -49,6 +51,8 @@ class Renderer
 
 		Backend& backend_;
 		const Camera& camera_;
+
+		UIManager ui_manager_; //TODO : à supprimer
 
 		RenderQueue render_queue_;
 		PendingFades pending_fades_;

@@ -12,7 +12,7 @@ const float MouseKeyboard::max_rotation_intensity_ = 1.0f;
 const float MouseKeyboard::max_mouse_rel_value_ = 10.0f;
 
 MouseKeyboard::MouseKeyboard()
-	: mouse_motion_last_time_(0), space_pressed_(false), left_click_pressed_(false)
+	: mouse_pointer_position_(0, 0), mouse_motion_last_time_(0), space_pressed_(false), left_click_pressed_(false)
 {}
 
 void MouseKeyboard::handle_events(const SDL_Event& e)
@@ -84,6 +84,7 @@ void MouseKeyboard::handle_events(const SDL_Event& e)
 			break;
 
 		case SDL_EVENT_MOUSE_MOTION:
+			mouse_pointer_position_ = glm::vec2(e.motion.x, e.motion.y);
 			set_rotation_mouse(e.motion.xrel, e.motion.yrel);
 			break;
 

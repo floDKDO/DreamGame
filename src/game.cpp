@@ -8,7 +8,7 @@
 #include <iostream>
 
 Game::Game()
-	: backend_(), input_manager_(), camera_(input_manager_), renderer_(backend_, input_manager_, camera_), ui_manager_(input_manager_), running_(true)
+	: backend_(), input_manager_(), camera_(input_manager_), renderer_(backend_, input_manager_, camera_), /*ui_manager_(input_manager_),*/ running_(true)
 {
 	create_all_states(*this);
 }
@@ -70,6 +70,8 @@ void Game::handle_events()
 		}
 		backend_.handle_events(e);
 		input_manager_.handle_events(e);
+		//ui_manager_.handle_events(e);
+		renderer_.handle_events(e); //TODO : à supprimer
 
 		////////////////////////////////////////////////////////////////////////////////////////
 		//ImGui_ImplSDL3_ProcessEvent(&e); //TODO
@@ -120,4 +122,6 @@ void Game::update(float delta_time)
 	camera_.update(delta_time);
 	renderer_.update(delta_time);
 	get_current_state()->update(delta_time);
+
+	//ui_manager_.update(delta_time); //TODO
 }

@@ -2,33 +2,25 @@
 #include "Resource/resource_manager.h"
 #include "Common/constants.h"
 
-#include "2D/UI/ui_manager.h"
-
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
-	: backend_(backend), camera_(camera), fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
+	: backend_(backend), camera_(camera), ui_manager_(input_manager), fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
 	textbox_(input_manager), test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !"),
-	button1_(Button::Info{"BUTTON", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 300), 0.0f, glm::vec2(200, 200)}),
-	button2_(Button::Info{"RIGHT", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(400, 300), 0.0f, glm::vec2(200, 200)}),
-	button3_(Button::Info{"LEFT", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(0, 300), 0.0f, glm::vec2(200, 200)}),
-	button4_(Button::Info{"UP", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 100), 0.0f, glm::vec2(200, 200)}),
-	button5_(Button::Info{"DOWN", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 500), 0.0f, glm::vec2(200, 200)})
+	button1_(Button::Info{"BUTTON", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 300), 0.0f, glm::vec2(200, 200)}, [](UIWidget* widget){ std::cout << "BUTTON\n"; }),
+	button2_(Button::Info{"RIGHT", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(400, 300), 0.0f, glm::vec2(200, 200)}, [](UIWidget* widget){ std::cout << "RIGHT\n"; }),
+	button3_(Button::Info{"LEFT", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(0, 300), 0.0f, glm::vec2(200, 200)}, [](UIWidget* widget){ std::cout << "LEFT\n"; }),
+	button4_(Button::Info{"UP", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 100), 0.0f, glm::vec2(200, 200)}, [](UIWidget* widget){ std::cout << "UP\n"; }),
+	button5_(Button::Info{"DOWN", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 500), 0.0f, glm::vec2(200, 200)}, [](UIWidget* widget){ std::cout << "DOWN\n"; })
 {
 	textbox_.set_dialogues({
 		{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, 
 		{"Unknown", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}
 	});
 
-	//Tests : 
-	//- cas simple : OK
-	//- cas complexe : ?
-
-	UIManager ui_manager(input_manager);
-	ui_manager.add_widget(&button1_);
-	ui_manager.add_widget(&button2_);
-	ui_manager.add_widget(&button3_);
-	ui_manager.add_widget(&button4_);
-	ui_manager.add_widget(&button5_);
-	int i = 444;
+	ui_manager_.add_widget(&button1_);
+	ui_manager_.add_widget(&button2_);
+	ui_manager_.add_widget(&button3_);
+	ui_manager_.add_widget(&button4_);
+	ui_manager_.add_widget(&button5_);
 }
 
 void Renderer::build_phong_render_queues()
@@ -265,6 +257,11 @@ void Renderer::render()
 	fade_pass();
 }
 
+void Renderer::handle_events(const SDL_Event& e)
+{
+	ui_manager_.handle_events(e);
+}
+
 void Renderer::update([[maybe_unused]] float delta_time)
 {
 	textbox_.update(delta_time);
@@ -274,5 +271,6 @@ void Renderer::update([[maybe_unused]] float delta_time)
 		pending_fades_.get_current_fade().update(delta_time);
 	}
 
+	ui_manager_.update(delta_time);
 	//std::cout << glm::length(player_.get_model_instance()->get_position() - glm::vec3(4.0f, 0.0f, 3.0f)) << std::endl; //TODO : le joueur peut interagir avec des PNJs / objets (si la valeur retournée par glm::length() est en-dessous d'un certain seuil)
 }

@@ -100,3 +100,23 @@ void UIWidget::set_selection_state(SelectionState selection_state)
 {
 	state_.selection_state_ = selection_state;
 }
+
+void UIWidget::set_was_mouse_on_ui_before_drag_(bool value)
+{
+	state_.was_mouse_on_ui_before_drag_ = value;
+}
+
+void UIWidget::set_has_mouse_entered(bool value)
+{
+	state_.has_mouse_entered_ = value;
+}
+
+UIWidget::State UIWidget::get_state() const
+{
+	return state_;
+}
+
+UIWidget::NeighboringWidgets UIWidget::get_neighboring_widgets() const
+{
+	return neighboring_widgets_;
+}

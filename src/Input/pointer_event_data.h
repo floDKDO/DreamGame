@@ -6,6 +6,7 @@
 
 enum class MouseButton
 {
+	NO_BUTTON,
 	LEFT,
 	RIGHT,
 	MIDDLE

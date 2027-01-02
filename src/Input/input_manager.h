@@ -15,6 +15,7 @@ class InputManager
 		void update(float delta_time);
 		Info get_input_info() const;
 		bool is_interacting() const;
+		glm::ivec2 get_mouse_pointer_position() const;
 
 	private:
 		bool is_input_active(Info input_info) const;
