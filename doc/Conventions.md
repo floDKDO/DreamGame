@@ -1,4 +1,22 @@
 # Conventions
+- Quand une classe B hérite d'une classe de base A et que la classe A dispose de membres qu'il faut initialiser, la classe B doit appeler le constructeur de la classe de A, ce dernier doit permettre à la classe B d'initialiser les membres en question.
+```
+class A
+{
+    public:
+	A(int a, int b)
+	  : a_(a), b_(b)
+	{}
+        int a_, b_;
+};
+
+class B : public A
+{
+    public:
+        B() : A(42, 69)
+        {}
+};
+```
 - Dans les fichiers GLSL, écrire les ```#include``` juste après la ligne ```#version```
 - Dans les fichiers GLSL, utiliser l'extension .glsl pour ceux qui contiennent que des définitions de fonctions/variables
 - Dans les fichiers GLSL qui ont l'extension .glsl, ne pas écrire la ligne ```#version XXX```

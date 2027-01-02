@@ -5,6 +5,7 @@
 #include <glm/mat4x4.hpp>
 #include <string>
 
+//TODO : mieux si Text/Image/Node n'héritent pas de Renderable (utiliser de la composition) ?
 class Renderable
 {
 	public:

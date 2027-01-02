@@ -36,6 +36,7 @@ class Mesh
 		std::size_t get_material_res_id() const;
 		std::size_t get_texture_res_id() const;
 		bool has_transparent_material() const;
+		void set_base_base_color_factor(glm::vec4 new_base_color_factor);
 
 		static const int32_t absent_mesh_file_index;
 

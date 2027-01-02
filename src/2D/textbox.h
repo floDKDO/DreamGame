@@ -22,7 +22,7 @@ class Textbox
 			bool dialogue_finished_ = false;
 		};
 
-		explicit Textbox(const input::InputManager& input_manager);
+		explicit Textbox(const input::InputManager& input_manager); //TODO : possiblement indiquer la transform2d en paramètre du constructeur
 
 		void set_dialogues(const std::vector<Dialogue>& dialogues);
 		void update([[maybe_unused]] float delta_time);

@@ -12,7 +12,7 @@ struct Transform
 
 struct Transform2D
 {
-	glm::vec2 position_ = glm::vec2(0.0f);
+	glm::vec2 position_ = glm::vec2(0.0f); //TODO : normaliser dans le code les positions float (glm::vec2) et int (glm::ivec2)
 	float angle_ = 0.0f;
 	glm::vec2 size_ = glm::vec2(0.0f);
 };

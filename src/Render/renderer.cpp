@@ -2,14 +2,33 @@
 #include "Resource/resource_manager.h"
 #include "Common/constants.h"
 
+#include "2D/UI/ui_manager.h"
+
 Renderer::Renderer(Backend& backend, const input::InputManager& input_manager, const Camera& camera)
 	: backend_(backend), camera_(camera), fbo_(constants::initial_window_width_ / 2, constants::initial_window_height_ / 2),
-	textbox_(input_manager), test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !")
+	textbox_(input_manager), test_image_(std::string(constants::images_path_) + "yuri_tea.png"), test_text_("Ceci est un texte de test !"),
+	button1_(Button::Info{"BUTTON", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 300), 0.0f, glm::vec2(200, 200)}),
+	button2_(Button::Info{"RIGHT", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(400, 300), 0.0f, glm::vec2(200, 200)}),
+	button3_(Button::Info{"LEFT", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(0, 300), 0.0f, glm::vec2(200, 200)}),
+	button4_(Button::Info{"UP", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 100), 0.0f, glm::vec2(200, 200)}),
+	button5_(Button::Info{"DOWN", std::string(constants::images_path_) + "yuri_tea.png"}, Transform2D{glm::vec2(200, 500), 0.0f, glm::vec2(200, 200)})
 {
 	textbox_.set_dialogues({
 		{"Yuri", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, 
 		{"Unknown", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}
 	});
+
+	//Tests : 
+	//- cas simple : OK
+	//- cas complexe : ?
+
+	UIManager ui_manager(input_manager);
+	ui_manager.add_widget(&button1_);
+	ui_manager.add_widget(&button2_);
+	ui_manager.add_widget(&button3_);
+	ui_manager.add_widget(&button4_);
+	ui_manager.add_widget(&button5_);
+	int i = 444;
 }
 
 void Renderer::build_phong_render_queues()
@@ -31,8 +50,13 @@ void Renderer::build_phong_render_queues()
 void Renderer::build_2d_render_queue()
 {
 	render_queue_.render_queue_2d_.clear();
-	render_queue_.render_queue_2d_.push_back(test_image_.get_render_info());
-	render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
+	//render_queue_.render_queue_2d_.push_back(test_image_.get_render_info());
+	//render_queue_.render_queue_2d_.push_back(test_text_.get_render_info());
+	compute_button_render_info(button1_); //TODO : paramètre inutile pour l'instant
+	compute_button_render_info(button2_); //TODO : paramètre inutile pour l'instant
+	compute_button_render_info(button3_); //TODO : paramètre inutile pour l'instant
+	compute_button_render_info(button4_); //TODO : paramètre inutile pour l'instant
+	compute_button_render_info(button5_); //TODO : paramètre inutile pour l'instant
 	//compute_textbox_render_info(textbox_); //TODO : paramètre inutile pour l'instant
 }
 
@@ -86,6 +110,12 @@ void Renderer::compute_textbox_render_info(const Textbox& textbox)
 	render_queue_.render_queue_2d_.push_back(textbox_text.get_render_info());
 	render_queue_.render_queue_2d_.push_back(end_dialogue_indicator_image.get_render_info());
 	render_queue_.render_queue_2d_.push_back(textbox_image.get_render_info());
+}
+
+void Renderer::compute_button_render_info(const Button& button)
+{
+	render_queue_.render_queue_2d_.push_back(button.get_button_text().get_render_info());
+	render_queue_.render_queue_2d_.push_back(button.get_button_image().get_render_info());
 }
 
 void Renderer::render_mesh_with_texture(std::size_t mesh_res_id, ShaderProgram* shader_program, const std::string& sampler_uniform_name)

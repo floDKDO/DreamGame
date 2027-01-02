@@ -13,7 +13,7 @@ void create_all_states(Game& game)
 {
 	state_map_.insert({StateId::TITLE_SCREEN, std::make_unique<TitleScreenState>(game)});
 	state_map_.insert({StateId::IN_GAME , std::make_unique<InGameState>(game)});
-	push_state(StateId::IN_GAME);
+	push_state(StateId::IN_GAME); //TODO
 }
 
 void push_state(StateId state_id)
@@ -41,5 +41,12 @@ void pop_state()
 
 State* get_current_state()
 {
-	return state_stack_.top().second;
+	if(state_stack_.size() == 0ULL)
+	{
+		return nullptr;
+	}
+	else
+	{
+		return state_stack_.top().second;
+	}
 }

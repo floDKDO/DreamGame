@@ -3,6 +3,7 @@
 #include "Backend/backend.h"
 #include "Input/input_manager.h"
 #include "Render/renderer.h"
+#include "2D/UI/ui_manager.h"
 
 class Game
 {
@@ -24,5 +25,6 @@ class Game
 		input::InputManager input_manager_;
 		Camera camera_;
 		Renderer renderer_;
+		UIManager ui_manager_;
 		bool running_;
 };

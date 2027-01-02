@@ -185,10 +185,10 @@ void Window::set_title(std::string_view title) const
 
 void Window::set_relative_mouse_mode(bool enabled) const
 {
-	if(!SDL_SetWindowRelativeMouseMode(window_, enabled))
+	/*if(!SDL_SetWindowRelativeMouseMode(window_, enabled)) //TODO : à décommenter
 	{
 		SDL_Log("(SDL_SetWindowRelativeMouseMode) %s\n", SDL_GetError());
-	}
+	}*/
 }
 
 }

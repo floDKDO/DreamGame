@@ -5,7 +5,6 @@
 #include "Common/transform.h"
 
 #include <glm/vec2.hpp>
-#include <glm/mat4x4.hpp>
 #include <string>
 #include <string_view>
 
@@ -18,7 +17,15 @@ class Text : public Renderable
 			LCD
 		};
 
-		explicit Text(std::string_view text, glm::vec4 color = glm::vec4(1.0f), int wrap_length = 0);
+		explicit Text(std::string_view text, glm::vec4 color = glm::vec4(1.0f), int wrap_length = 0); //TODO : possiblement indiquer la transform2d en paramètre du constructeur
+
+		//TODO : devrait disposer d'une méthode set_size() ?
+
+		//TODO : trop de méthodes dupliquées avec la classe Image
+
+		glm::vec2 get_position() const;
+		float get_width() const;
+		float get_height() const;
 
 		void set_position(glm::vec2 position);
 		void set_font_size(float font_size);

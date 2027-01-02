@@ -4,11 +4,11 @@
 #include "Camera/camera.h"
 #include "OpenGL/fbo.h"
 #include "OpenGL/shader_program.h"
-#include "Render/cubemap.h"
 #include "2D/textbox.h"
 #include "glTF/node.h"
 #include "Transition/pending_fades.h"
 #include "mesh.h"
+#include "2D/UI/button.h"
 
 #include <map>
 
@@ -38,6 +38,7 @@ class Renderer
 		void bind_texture_of_mesh(const Mesh* mesh, ShaderProgram* shader_program, const std::string& uniform_variable); //utilisation de std::string car on veut s'assurer que la chaîne soit terminée par un '\0'
 		void compute_node_render_info(const gltf::Node* node, glm::mat4 model_matrix);
 		void compute_textbox_render_info(const Textbox& textbox);
+		void compute_button_render_info(const Button& button);
 		void render_mesh_with_texture(std::size_t mesh_res_id, ShaderProgram* shader_program, const std::string& sampler_uniform_name); //utilisation de std::string car on veut s'assurer que la chaîne soit terminée par un '\0'
 		void skybox_pass();
 		void render_phong(const Renderable::RenderInfo& render_info, ShaderProgram* shader_program);
@@ -57,4 +58,10 @@ class Renderer
 		Textbox textbox_;
 		Image test_image_;
 		Text test_text_;
+
+		Button button1_;
+		Button button2_;
+		Button button3_;
+		Button button4_;
+		Button button5_;
 };

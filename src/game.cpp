@@ -8,7 +8,7 @@
 #include <iostream>
 
 Game::Game()
-	: backend_(), input_manager_(), camera_(input_manager_), renderer_(backend_, input_manager_, camera_), running_(true)
+	: backend_(), input_manager_(), camera_(input_manager_), renderer_(backend_, input_manager_, camera_), ui_manager_(input_manager_), running_(true)
 {
 	create_all_states(*this);
 }

@@ -156,6 +156,14 @@ bool Mesh::has_transparent_material() const
 	return material->alpha_mode_ == "BLEND";
 }
 
+void Mesh::set_base_base_color_factor(glm::vec4 new_base_color_factor)
+{
+	if(Material* material = resource::get_material(mesh_info_.material_res_id_); material != nullptr)
+	{
+		material->base_color_factor_ = new_base_color_factor;
+	}
+}
+
 void Mesh::render(GLenum mode) const
 {
 	glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, -1, "Entering binding VAO and drawing code.");

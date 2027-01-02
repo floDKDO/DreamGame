@@ -55,6 +55,21 @@ void Text::recreate_text()
 	render_info_.model_matrix_ = utils::get_2d_model_matrix(transform_2d_);
 }
 
+glm::vec2 Text::get_position() const
+{
+	return transform_2d_.position_;
+}
+
+float Text::get_width() const
+{
+	return transform_2d_.size_.x;
+}
+
+float Text::get_height() const
+{
+	return transform_2d_.size_.y;
+}
+
 //convention : l'origine est en haut à gauche de l'écran
 void Text::set_position(glm::vec2 position)
 {
